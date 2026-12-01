@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT4593E – Study Program &amp; A4 Cheatsheet (Chapters 1–4)</title>
+<style>
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --surface-2:#f4f6fa; --ink:#111827; --muted:#4b5563; --faint:#8a94a3;
+  --line:#dde3ec; --line-2:#c7d0dd;
+  --accent:#3b34c4; --accent-soft:#eceafe; --accent-line:#c3bdf6;
+  --c1:#0b7a4b; --c1s:#e6f6ee; --c2:#b3540a; --c2s:#fdf1e3;
+  --c3:#0f6ea8; --c3s:#e7f3fb; --c4:#a8174a; --c4s:#fdeaf1;
+  --warn:#9a6200; --warn-soft:#fdf3dd; --bad:#c4372c; --bad-soft:#fceceb; --good:#15864a; --good-soft:#e9f7ef;
+  --sans:"Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:"Cascadia Code",Consolas,"SF Mono","Roboto Mono",ui-monospace,monospace;
+  --shadow:0 1px 2px rgba(17,24,39,.05),0 10px 26px -14px rgba(17,24,39,.2);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1117; --surface:#161c24; --surface-2:#1c232c; --ink:#e6ebf2; --muted:#9aa7b6; --faint:#6b7787;
+    --line:#28313d; --line-2:#36414f;
+    --accent:#a79bff; --accent-soft:#201d3d; --accent-line:#413a78;
+    --c1:#4bd69c; --c1s:#12291f; --c2:#f0a54b; --c2s:#2b2011;
+    --c3:#63b8ec; --c3s:#102434; --c4:#f077a6; --c4s:#2c1420;
+    --warn:#f0b64a; --warn-soft:#2b2412; --bad:#ff8177; --bad-soft:#2d1715; --good:#4bd69c; --good-soft:#122a1f;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -16px rgba(0,0,0,.7);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans)}
+h1,h2,h3,h4{line-height:1.22;letter-spacing:-.01em;margin:0}
+h1{font-size:29px;font-weight:800}
+h2{font-size:22px;font-weight:800;margin-bottom:4px}
+h3{font-size:17px;font-weight:750}
+h4{font-size:14.5px;font-weight:700}
+p{margin:.45em 0}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.92em}
+:not(pre)>code{background:var(--surface-2);border:1px solid var(--line);padding:.05em .35em;border-radius:5px;white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+
+/* ---- layout ---- */
+.wrap{max-width:1180px;margin:0 auto;padding:26px 22px 80px}
+header.hero{background:linear-gradient(135deg,var(--accent),#6b5cf0);color:#fff;border-radius:18px;padding:28px 30px;box-shadow:var(--shadow)}
+header.hero h1{color:#fff}
+header.hero .sub{color:#ece9ff;margin-top:6px;font-size:15.5px;max-width:78ch}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hero-tags span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 11px;border-radius:99px;font-size:12.5px;font-weight:600}
+.lang-switch{margin-top:16px}
+.lang-switch a{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;text-decoration:none;padding:8px 15px;border-radius:99px;font-weight:650;font-size:13px}
+.lang-switch a:hover{background:rgba(255,255,255,.3)}
+/* ---- tabs / pages ---- */
+.tabbar{position:sticky;top:0;z-index:60;display:flex;gap:6px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;margin:18px 0 10px;box-shadow:var(--shadow)}
+.tabbar button{font:650 13px var(--sans);padding:8px 13px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;transition:.13s;white-space:nowrap}
+.tabbar button:hover{background:var(--surface-2);color:var(--ink)}
+.tabbar button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabbar button .n{font:700 11px var(--mono);opacity:.85;margin-right:6px}
+.panel{display:none}
+.panel.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+section.block{margin-top:34px;scroll-margin-top:14px}
+.block-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.pill{font:700 11.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:20px 22px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+
+/* ---- session cards ---- */
+.session{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+.session .shead{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.session .snum{font:800 22px/1 var(--mono);color:var(--accent);flex:none}
+.session .stitle{flex:1;min-width:220px}
+.session .stitle b{display:block;font-size:16.5px;font-weight:750}
+.session .stitle small{color:var(--muted);font-size:12.5px;font-family:var(--mono)}
+.tag{font:600 11px/1 var(--mono);padding:5px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:var(--surface-2);white-space:nowrap}
+.subhead{margin:14px 0 5px;font:700 12px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+ul.tight{margin:4px 0;padding-left:20px}
+ul.tight li{margin:3px 0}
+.objectives li{font-weight:550}
+.mistake{background:var(--warn-soft);border-radius:10px;padding:10px 13px;font-size:13.6px;border:1px solid #f0dcae}
+.mistake b{color:var(--warn)}
+.example{background:var(--surface-2);border-radius:10px;padding:11px 14px;border:1px solid var(--line);font-size:13.6px}
+.example .lbl{font:700 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--c3);display:block;margin-bottom:5px}
+.practice{background:var(--accent-soft);border-radius:10px;padding:10px 13px;font-size:13.6px;border:1px solid var(--accent-line)}
+.practice .lbl{font:700 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:5px}
+
+/* ---- tables ---- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow);margin-bottom:18px}
+table.cmp{border-collapse:collapse;font-size:13.4px;min-width:640px}
+table.cmp caption{caption-side:top;text-align:left;font-weight:750;font-size:15px;padding:12px 14px 8px;color:var(--ink)}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 11px;vertical-align:top;text-align:left}
+table.cmp thead th{background:var(--surface-2);font-weight:700;font-size:12.5px;position:sticky;top:0}
+table.cmp tbody th{background:var(--surface-2);font-weight:650;white-space:nowrap}
+table.cmp tr:nth-child(even) td{background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+.bad{color:var(--bad);font-weight:600}
+.good{color:var(--good);font-weight:600}
+.no{color:var(--bad);font-weight:700}
+.yes{color:var(--good);font-weight:700}
+
+/* ---- question types ---- */
+.qtype{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+.qtype .qh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qtype .qcode{font:700 12px/1 var(--mono);background:var(--accent);color:#fff;padding:6px 9px;border-radius:8px}
+.qtype .qname{font-weight:750;font-size:15.5px}
+.qtype .qcount{margin-left:auto;font:600 12px var(--mono);color:var(--muted);background:var(--surface-2);border:1px solid var(--line);padding:5px 9px;border-radius:99px}
+.qmeta{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13.6px;margin-top:12px}
+.qmeta dt{font-weight:700;color:var(--muted)}
+.qmeta dd{margin:0}
+.template{font-family:var(--mono);font-size:12.5px;background:var(--surface-2);border:1px dashed var(--line-2);border-radius:9px;padding:10px 12px;white-space:pre-wrap;margin-top:8px}
+
+/* ---- cheatsheet A4 ---- */
+.cs-note{background:var(--warn-soft);border:1px solid #f0dcae;border-radius:12px;padding:12px 15px;font-size:13.5px;margin-bottom:16px}
+.sheet-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:var(--surface);border-radius:99px;padding:9px 16px;font-weight:650;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* A4 sheet: 8 cells/side (2 columns × 4 rows). The cheatsheet has 2 sides = 16 cells. */
+.sheet{
+  width:210mm;height:297mm;background:#fff;color:#111;
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);
+  gap:2mm;padding:2.2mm;margin:0 auto;box-shadow:var(--shadow);border:1px solid var(--line);
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+.sheet+.sheet{margin-top:10mm}
+.sheet-label{max-width:210mm;margin:14px auto 6px;font:700 12.5px var(--mono);color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.cell{border:1.1px solid #334155;border-radius:1.6mm;padding:1.3mm 1.6mm;overflow:hidden;display:flex;flex-direction:column;background:#fff;scroll-margin-top:64px}
+.cell h3{font-size:6.6pt;font-weight:800;color:#fff;background:#3b34c4;border-radius:1mm;padding:.8mm 1.5mm;margin:-0.15mm -0.15mm .9mm;letter-spacing:.01em;line-height:1.12}
+.cell.c1 h3{background:#0b7a4b}.cell.c2 h3{background:#b3540a}.cell.c3 h3{background:#0f6ea8}.cell.c4 h3{background:#a8174a}
+.cell .bd{flex:1;overflow:hidden;font-size:6.1pt;line-height:1.26;column-fill:auto}
+.cell .bd p{margin:.4mm 0}
+.cell .bd ul{margin:.4mm 0;padding-left:2.6mm}
+.cell .bd li{margin:.18mm 0}
+.cell .bd b{color:#111}
+.cell .k{color:#0f6ea8;font-weight:700}
+.cell .w{color:#c4372c;font-weight:700}
+.cell .g{color:#0b7a4b;font-weight:700}
+.cell table{width:100%;border-collapse:collapse;font-size:5.75pt;margin:.5mm 0}
+.cell table th,.cell table td{border:.5px solid #94a3b8;padding:.3mm .7mm;text-align:left;vertical-align:top;line-height:1.18}
+.cell table th{background:#eef1f6;font-weight:700}
+.code{font-family:Consolas,monospace;font-size:5.85pt;background:#f1f5f9;border-left:1.2mm solid #3b34c4;padding:.6mm 1.1mm;border-radius:.8mm;margin:.6mm 0;line-height:1.28;white-space:pre-wrap}
+.mini{font-family:Consolas,monospace;background:#eef1f6;padding:.1mm .6mm;border-radius:.6mm}
+
+/* ---- print ---- */
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff}
+  .no-print,.tabbar,header.hero{display:none!important}
+  .wrap{max-width:none;padding:0;margin:0}
+  /* Print only the cheatsheet section (#p4); hide every theory panel */
+  .panel{display:none!important}
+  #p4{display:block!important;margin:0!important}
+  #p4>.block-head,.cs-note,.sheet-label{display:none!important}
+  .sheet{box-shadow:none;border:0;margin:0!important;width:210mm;height:297mm}
+  #p4 .sheet{page-break-after:always;break-after:page}
+  #p4 .sheet:last-of-type{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>IT4593E – Computer Networks · Study Program &amp; A4 Cheatsheet</h1>
+  <p class="sub">Compiled from <b>Chapter 1–4</b> (Concept, Physical, Data link, Network layer) and the question bank <b>IT4593E Revision Hub</b>. Includes 4 parts: (1) Study program by session, (2) Comparison tables of easily-confused points, (3) Classification &amp; assessment of question types, (4) A4 Cheatsheet — 2 sides × 8 cells = 16 equal parts.</p>
+  <div class="hero-tags">
+    <span>40 core concepts</span>
+    <span>15 sessions</span>
+    <span>~990 questions / 8 question types</span>
+    <span>Cheatsheet prints on 2 A4 pages (16 cells)</span>
+  </div>
+  <div class="lang-switch no-print"><a href="IT4593E-Study-Program-and-Cheatsheet.html" hreflang="vi">Vietnamese version &rarr;</a></div>
+</header>
+
+<nav class="tabbar no-print" id="tabbar">
+  <button type="button" data-tab="c1" class="active"><span class="n">1</span>Chapter 1 · Foundations</button>
+  <button type="button" data-tab="c2"><span class="n">2</span>Chapter 2 · Physical</button>
+  <button type="button" data-tab="c3"><span class="n">3</span>Chapter 3 · Data Link</button>
+  <button type="button" data-tab="c4"><span class="n">4</span>Chapter 4 · Network</button>
+  <button type="button" data-tab="p2"><span class="n">5</span>Common pitfalls</button>
+  <button type="button" data-tab="p3"><span class="n">6</span>Question types &amp; tips</button>
+  <button type="button" data-tab="p4"><span class="n">7</span>A4 Cheatsheet</button>
+</nav>
+
+<!-- ============================= PART 1 / CH1 ============================= -->
+<div class="panel active" id="c1">
+  <div class="block-head">
+    <span class="pill">Part 1</span>
+    <h2>Detailed study program by session</h2>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <p><b>Structure of each session:</b> <i>Learning objectives</i> (measurable) → <i>Core content</i> → <i>Common mistakes</i> → <i>Illustrative example</i> → <i>Practice steps</i>. The path goes from concept → mechanism → calculation → application, following the exact layer order (Ch.1 overview → Ch.2 physical → Ch.3 data link → Ch.4 network).</p>
+  </div>
+
+  <!-- CH1 -->
+  <h3 style="margin:20px 0 10px;color:var(--c1)">Chapter 1 — Concept of Computer Networks (3 sessions)</h3>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">01</div>
+      <div class="stitle"><b>Network concepts, architecture &amp; protocol, topology</b><small>ch1-c1 · ch1-c2 · ch1-c3</small></div>
+      <span class="tag">Foundations</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Define "computer network" and "protocol" (syntax – semantics – timing).</li>
+      <li>Distinguish the <b>network edge</b> (host/end system) from the <b>network core</b> (router/switch) — note that a switch is <i>not</i> an end device.</li>
+      <li>Identify and compare the 6 topologies: bus, ring, star, tree, mesh, hybrid.</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>History: ARPANET 1969 (2 nodes → 4 nodes UCLA/SRI/UCSB/Utah, 56 kbps) → NSFNET 1981 → TCP/IP since 1980.</li>
+      <li>Network architecture = <b>topology</b> (how nodes are connected) + <b>protocol</b> (rules of exchange).</li>
+      <li>Functional models: client–server (centralized) vs peer-to-peer (equal peers); the PSTN places "intelligence" inside the network, the Internet places it at the edge.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> topology is the physical/logical "shape" of the nodes, <i>not</i> a protocol; and <b>hub/switch/router are all not</b> end systems even though they are attached to the network.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Example</span>Office LAN: PCs connected to one central switch → <b>star topology</b>; the switch is the network core, the PCs are the network edge.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>1) Redraw the 6 topologies and note their pros/cons (cabling cost, fault tolerance). 2) Name 3 familiar protocols (HTTP, TCP, IP) and point out where they sit in the network.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">02</div>
+      <div class="stitle"><b>Classification by scale; Circuit switching vs Packet switching</b><small>ch1-c4 · ch1-c5 · ch1-c6</small></div>
+      <span class="tag">Mechanism</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Classify networks by scale: PAN &lt; LAN &lt; MAN &lt; WAN &lt; Internet (including the speed ↔ range relationship).</li>
+      <li>Describe the 4 steps of circuit switching (circuit request → resource reservation → transfer → release).</li>
+      <li>Explain why packet switching uses the channel more efficiently (shared, on demand).</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>Circuit switching: reserves resources, guarantees quality, but wastes capacity when silent. Example: the PSTN telephone network.</li>
+      <li>Packet switching: splits data into packets, shares the link (statistical multiplexing) → high efficiency, but packets may be delayed/lost.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> "10 Mb/s for users at 1 Mb/s" — circuit accepts only <b>10</b> users (reserves peak capacity), packet can accept ~<b>30</b> users because the probability of being busy at the same time is very small.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Worked example</span>Link 1 Mb/s; each user needs 100 kb/s, busy 10% of the time → circuit: 10 users; packet: ~35 users.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>Build a circuit vs packet table along 5 criteria: resource reservation, number of users, delay, packet loss, example application.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">03</div>
+      <div class="stitle"><b>Delay/RTT, bandwidth–throughput, OSI/TCP-IP model, encapsulation</b><small>ch1-c7 · ch1-c8 · ch1-c9 · ch1-c10</small></div>
+      <span class="tag">Calculation + Models</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Compute the 4 components of nodal delay and the RTT; identify the <b>bottleneck</b> link.</li>
+      <li>Order the 7 OSI layers and the 4/5 TCP/IP layers correctly; map protocols to layers.</li>
+      <li>State the encapsulation principle: <b>PDU(N) = PCI(N) + SDU(N)</b>, and <b>SDU(N−1) = PDU(N)</b>.</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li><span class="mono">d_nodal = d_proc + d_queue + d_trans + d_prop</span>; <span class="mono">d_trans = L/R</span>; <span class="mono">d_prop = d/s</span>.</li>
+      <li>End-to-end throughput = <b>min(R1…Rn)</b>; store-and-forward over N hops ⇒ <span class="mono">N·(L/R)</span>.</li>
+      <li>RTT = round-trip time (there + back + processing at the destination); TCP uses RTT to compute the RTO.</li>
+      <li>MTU, BER, bandwidth: MTU is the maximum payload size of a frame.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> bandwidth ≠ throughput (bandwidth is the link's capacity, throughput is the actual measured rate, capped by the bottleneck); <b>transmission</b> delay depends on packet size, <b>propagation</b> delay depends on distance.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Worked example</span>Packet 1000 bytes, R=10 Mb/s, d=400 km, s=2×10⁸ m/s. L/R = 8000/10⁷ = 800 µs; d/s = 400000/2×10⁸ = 2000 µs ⇒ total <b>2800 µs</b>.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>1) Draw a table of the 7 OSI layers ↔ 5 TCP/IP layers and fill in the PDU of each layer. 2) Put in order: HTTP → TCP segment → IP datagram → Ethernet frame → Signal.</div>
+  </article>
+
+</div>
+
+<!-- ============================= CH2 ============================= -->
+<div class="panel" id="c2">
+  <h3 style="margin:26px 0 10px;color:var(--c2)">Chapter 2 — Physical Layer (3 sessions)</h3>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">04</div>
+      <div class="stitle"><b>Role of the physical layer; copper media (twisted pair, coax, UTP)</b><small>ch2-c1 · ch2-c2 · ch2-c3</small></div>
+      <span class="tag">Transmission</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>State the functions of the physical layer: transmit the raw bit stream over a medium, define the interface &amp; data rate.</li>
+      <li>Compare twisted-pair cable (STP/UTP) and coaxial cable; read UTP standards (Cat5e/Cat6) and the T568A/B wiring.</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>Twisted pair: twisting reduces noise (crosstalk/EMI); UTP is common in LANs, STP resists noise better and costs more.</li>
+      <li>Coaxial: core + braided shield, good noise immunity, used for TV/legacy cable (10BASE2/5).</li>
+      <li>Cable standards: 10BASE-T, 100BASE-TX, 1000BASE-T; length limit 100 m.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> STP = <i>Shielded</i> Twisted Pair (has a noise-shielding jacket), not "Spanning Tree Protocol" in this context.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Example</span>1000BASE-T runs over UTP Cat5e/6 up to 100 m; for longer distances you must use fiber optic cable.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>Build a table of the 3 cable types: speed, distance, noise immunity, cost, application.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">05</div>
+      <div class="stitle"><b>Fiber optic &amp; wireless; transmission modes; DTE/DCE interface</b><small>ch2-c4 · ch2-c5 · ch2-c6</small></div>
+      <span class="tag">Transmission</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Distinguish multimode (stepped/graded index) and single-mode; state the advantages of fiber (bandwidth, noise immunity, security).</li>
+      <li>Distinguish simplex / half-duplex / full-duplex; serial vs parallel; DTE (terminal equipment) vs DCE (transmission equipment).</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>Wireless: radio (penetrates obstacles, multipath), microwave (line of sight), infrared (short range, cannot penetrate walls).</li>
+      <li>Serial: 1 bit at a time, long distance, cheap ⇒ used in WANs; Parallel: many bits at a time, fast but bit skew ⇒ short distance.</li>
+      <li>DTE (PC, router) ↔ DCE (modem, CSU/DSU) provides the clock; interface standards RS-232, V.35.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> full-duplex transmits in both directions simultaneously (like a telephone), half-duplex alternates (like a walkie-talkie), simplex is one-way (like broadcast TV).</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Example</span>Single-mode fiber carries backbone traffic for tens of km; multimode is used inside buildings over shorter distances.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>Draw a DTE–DCE–DTE diagram for a leased line and note who provides the clock.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">06</div>
+      <div class="stitle"><b>Line coding, Nyquist, modulation &amp; PCM</b><small>ch2-c7 · ch2-c8 · ch2-c9 · ch2-c10</small></div>
+      <span class="tag">Calculation + Signals</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Draw the waveforms of 6 line codes: NRZ-L, NRZ-I, Bipolar AMI, Pseudoternary, Manchester, Differential Manchester.</li>
+      <li>Apply the Nyquist rate = 2B and the baud ↔ bit rate relationship.</li>
+      <li>Distinguish digital–analog modulation (ASK/OOK, FSK, PSK) and analog-to-digital conversion (PCM).</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>NRZ-L: level depends on the bit; NRZ-I: invert the level on a 1 bit; AMI: 0 = no signal, 1 = alternating sign; Pseudoternary: the inverse of AMI.</li>
+      <li>Manchester: transition in the middle of the bit (self-synchronizing); Differential Manchester: always transitions in the middle of the bit, a 0 adds a transition at the start of the bit.</li>
+      <li>Nyquist rate = <b>2B</b> (pulses/s); data rate = <span class="mono">2B·log₂M</span> bps (M signal levels).</li>
+      <li>PCM: sampling (Nyquist–Shannon: fs ≥ 2f_max) → quantization → encoding. Delta Modulation: encodes the amount of change.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> baud (symbols/second) ≠ bit rate (bits/second); bit rate = baud × log₂M. Manchester has low bandwidth efficiency but good self-synchronization.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Worked example</span>B = 3 kHz, M = 4 levels ⇒ Nyquist rate = 6k baud; data rate = 6000×log₂4 = <b>12 000 bps</b>.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>Given the bit sequence <span class="mono">1 0 1 1 0 0 1</span>, draw the waveform for each line code and point out which code resists DC best.</div>
+  </article>
+
+</div>
+
+<!-- ============================= CH3 ============================= -->
+<div class="panel" id="c3">
+  <h3 style="margin:26px 0 10px;color:var(--c3)">Chapter 3 — Data Link Layer (4 sessions)</h3>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">07</div>
+      <div class="stitle"><b>Role of the data link layer; LLC/MAC; MAC address</b><small>ch3-c1 · ch3-c2</small></div>
+      <span class="tag">Foundations</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>State the 5 data link layer services: framing, addressing, error detection, error control/ARQ, flow control.</li>
+      <li>Distinguish the LLC sublayer (logical) from MAC (access control + addressing); describe the 48-bit MAC address.</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>48-bit MAC: 24-bit OUI (manufacturer) + 24-bit card number; hex form <span class="mono">AA:BB:CC:DD:EE:FF</span>.</li>
+      <li>MAC is "flat" (flat, not hierarchical), used <b>hop-by-hop</b> within the same LAN; IP is hierarchical, used end-to-end.</li>
+      <li>Broadcast MAC <span class="mono">FF:FF:FF:FF:FF:FF</span>.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> the MAC address changes at each hop (each router strips the old frame and encapsulates a new one), while the source/destination IP addresses stay the same for the whole journey.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Example</span>A (Hanoi) sends to B (Ho Chi Minh City): the source/destination IP does not change across 5 routers, but the source/destination MAC changes 5 times per hop.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>Draw an Ethernet frame and point out the position of the source/destination MAC, type/length, FCS.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">08</div>
+      <div class="stitle"><b>Error detection: parity, checksum, CRC</b><small>ch3-c3 · ch3-c4</small></div>
+      <span class="tag">Calculation</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Distinguish single/two-dimensional parity, the Internet checksum, and CRC.</li>
+      <li>Compute CRC: choose R so that &lt;D,R&gt; is divisible by G (mod 2); know that it detects burst errors shorter than r+1 bits.</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>Single parity: detects a 1-bit error (odd/even count of 1 bits); 2D parity can <b>correct</b> errors.</li>
+      <li>Checksum: 16-bit addition (1's complement), used at the transport layer (UDP/TCP).</li>
+      <li>CRC: G has r+1 bits; R = the remainder of <span class="mono">D·2ʳ ÷ G</span> (mod 2). Used in Ethernet/802.11. A longer G → better error detection.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> CRC uses binary division <b>mod 2 (XOR)</b>, without borrowing as in decimal arithmetic. Check: if &lt;D,R&gt; % G ≠ 0 ⇒ there is an error.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Example</span>D = 101110, G = 1001 (r=3): append 3 zero bits → 101110000 ÷ 1001 (XOR) ⇒ R = 011 ⇒ transmit 101110<b>011</b>.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>Given specific D and G, perform the mod-2 division by hand to find R; then verify by dividing &lt;D,R&gt; by G.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">09</div>
+      <div class="stitle"><b>Error control (ARQ) &amp; flow control (sliding window)</b><small>ch3-c5 · ch3-c6</small></div>
+      <span class="tag">Protocol</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Distinguish Stop-and-Wait ARQ, Go-Back-N (GBN), Selective Reject (SR).</li>
+      <li>Compute efficiency/pipelining with the window size; understand piggybacking.</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>Stop-and-Wait: send 1 frame, wait for the ACK; low efficiency when the RTT is large.</li>
+      <li>GBN: window W, cumulative ACK, resend from the errored frame onward; W ≤ 2ⁿ−1 (n-bit sequence number).</li>
+      <li>Selective Reject: resends only the errored frame, needs a buffer + individual ACK; W ≤ 2ⁿ⁻¹.</li>
+      <li>Piggybacking: attach the ACK to a data frame in the reverse direction.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> GBN resends <i>many</i> frames, SR resends <i>one</i>; max window size GBN = 2ⁿ−1, SR = 2ⁿ⁻¹ (because it must distinguish new/old frames).</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Example</span>If the RTT is many times the transmission time of 1 frame, Stop-and-Wait uses only ~10% of the channel; increasing the window W raises utilization.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>Given a sequence of frames, simulate an error at frame #3; draw a timeline for all 3 mechanisms and compare the number of resent frames.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">10</div>
+      <div class="stitle"><b>Medium access control; Ethernet/802.11/VLAN; switch &amp; LAN devices</b><small>ch3-c7 · ch3-c8 · ch3-c9 · ch3-c10</small></div>
+      <span class="tag">Synthesis</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Divide the 3 MAC groups: channel division (FDMA/TDMA/CDMA), random access (ALOHA, CSMA, CSMA/CA, CSMA/CD), taking turns (polling, Token Ring).</li>
+      <li>Compare the operation of Ethernet (802.3), WiFi (802.11), VLAN (802.1Q); distinguish repeater/hub/bridge/switch.</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>Pure ALOHA max efficiency 18.4% (1/2e); Slotted ALOHA 36.8% (1/e).</li>
+      <li>CSMA/CD (wired): listen before sending, detect collisions, binary exponential backoff. CSMA/CA (wireless): avoid collisions, use ACK, DIFS/SIFS, RTS/CTS.</li>
+      <li>Switch self-learning of MAC: record the source in the table, forward by destination, flood if unknown. Each port is 1 collision domain; VLAN 802.1Q separates logical broadcast domains.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> CD is used only when collisions can be <i>detected</i> (wired); WiFi cannot detect collisions well, so it uses CA (avoidance). Hub = 1 collision domain, switch = each port is 1 collision domain, router separates broadcast domains.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Example</span>8 machines connected to 1 hub ⇒ 1 collision domain (must use CSMA/CD); replace it with a switch ⇒ 8 collision domains, can be full-duplex.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>Draw a comparison table of hub/switch/bridge/router by: layer, collision/broadcast domain, forwarding table, full-duplex.</div>
+  </article>
+
+</div>
+
+<!-- ============================= CH4 ============================= -->
+<div class="panel" id="c4">
+  <h3 style="margin:26px 0 10px;color:var(--c4)">Chapter 4 — Network Layer (4 sessions)</h3>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">11</div>
+      <div class="stitle"><b>IPv4 addressing, classful, subnetting &amp; CIDR</b><small>ch4-c1 · ch4-c2</small></div>
+      <span class="tag">Calculation</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Read/write IPv4 addresses, classify A/B/C/D/E and the default mask.</li>
+      <li>Subnet, compute the number of subnets/hosts, determine network &amp; broadcast; use CIDR and VLSM.</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>32 bits; Class A /8 (0–127), B /16 (128–191), C /24 (192–223), D multicast (224–239), E reserved.</li>
+      <li>The network address (all host bits = 0) and the broadcast (all host bits = 1) are not assigned to hosts.</li>
+      <li>Number of subnets = 2^(borrowed bits); number of hosts/subnet = 2^(host bits) − 2.</li>
+      <li>CIDR: <span class="mono">a.b.c.d/n</span>; VLSM allows different masks.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> "usable hosts" must subtract 2 (network + broadcast); the mask <span class="mono">/26</span> = 255.255.255.192 gives 4 subnets, 62 hosts each.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Worked example</span>192.168.1.0/26 → step 64: the ranges .0, .64, .128, .192; each range has 62 hosts; the broadcast of the first subnet is 192.168.1.63.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>Given 172.16.0.0/16, divide it into /22 subnets; list the network/broadcast/range of the first 3 subnets.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">12</div>
+      <div class="stitle"><b>IP packet, fragmentation; routing, forwarding &amp; longest prefix matching</b><small>ch4-c3 · ch4-c4</small></div>
+      <span class="tag">Calculation + Mechanism</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Read the IPv4 header (20–60 bytes) and its main fields; fragment according to the MTU.</li>
+      <li>Distinguish routing (global, path selection) and forwarding (local, packet delivery); apply longest prefix matching.</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>Fields: version, IHL, TTL, protocol, checksum, source/dest IP, flags (DF/MF), fragment offset (unit of 8 bytes).</li>
+      <li>Ethernet MTU 1500 bytes; the fragment payload must be a multiple of 8.</li>
+      <li>Forwarding table: match the longest prefix. Destination-based, may have a default route.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> fragment offset is in units of <b>8 bytes</b> (so the payload split must be a multiple of 8); TTL decreases at each router, TTL reaching 0 ⇒ ICMP time exceeded (not a routing error).</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Worked example</span>Datagram 3000 bytes + header 20 ⇒ 3020 bytes, MTU 1500 ⇒ payload per fragment ≤ 1480. Split 1480/1480/20 ⇒ offset 0, 185, 370 (1480/8=185).</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>The forwarding table has the prefixes 10.0.0.0/8, 10.1.0.0/16, 10.1.2.0/24; for destination 10.1.2.5 → choose /24 (longest match).</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">13</div>
+      <div class="stitle"><b>ICMP/TTL/ping/traceroute, NAT, ARP, DHCP, IPv6</b><small>ch4-c5 · ch4-c6 · ch4-c7 · ch4-c8</small></div>
+      <span class="tag">Support protocols</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Explain ICMP and how ping/traceroute use it; distinguish static/dynamic NAT/PAT.</li>
+      <li>Describe ARP (IP→MAC), DHCP (DORA), and IPv6 characteristics.</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>ICMP: error reporting &amp; diagnostics; ping uses echo request/reply; traceroute increments the TTL.</li>
+      <li>NAT: static (1–1), dynamic (pool), PAT/overload (many inside → 1 outside, using ports).</li>
+      <li>ARP: within the same LAN, IP→MAC; DHCP: DISCOVER/OFFER/REQUEST/ACK (DORA), assigns dynamic IP.</li>
+      <li>IPv6: 128-bit, removes the header checksum, no fragmentation at routers, supports SLAAC, fixed 40-byte header.</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> ARP operates within 1 LAN (broadcast), it is not routed across routers; NAT breaks end-to-end transparency (the internal address is hidden).</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Example</span>Opening a web page: DHCP assigns an IP → ARP finds the gateway MAC → DNS resolves the name → TCP handshake → HTTP.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>Write a comparison table of IPv4 vs IPv6 (length, header, checksum, fragmentation, configuration, NAT).</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">14</div>
+      <div class="stitle"><b>Routing algorithms (LS/DV); AS, RIP, OSPF, BGP</b><small>ch4-c9 · ch4-c10</small></div>
+      <span class="tag">Algorithm</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Run Dijkstra (link-state) and Bellman-Ford (distance-vector) by hand; understand convergence &amp; count-to-infinity.</li>
+      <li>Distinguish intra-AS (RIP/OSPF) and inter-AS (BGP); read the AS-PATH, LOCAL_PREF, MED fields.</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>LS: each router knows the entire topology, runs Dijkstra, O(n²); O(nE) messages.</li>
+      <li>DV: a friend of a friend is a friend — <span class="mono">Dx(y) = min_v { c(x,v) + Dv(y) }</span>; "good news travels fast, bad news travels slow".</li>
+      <li>RIP: DV, metric = hop (max 15, 16 = infinity), update 30s, invalid 180s, flush 240s; split horizon/poison reverse.</li>
+      <li>OSPF: LS, cost = 10⁸/bandwidth, areas/backbone, DR/BDR, Hello 10s, authentication.</li>
+      <li>BGP: path-vector, eBGP/iBGP, path selection by LOCAL_PREF → AS-PATH → ORIGIN → MED → …</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> DV can count to infinity (bad news travels slow) → needs split horizon/poison reverse/15-hop limit; OSPF uses cost (bandwidth), RIP uses hop count.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Example</span>The link-cost changes from 4 → 60 between y–x: y hears z report a path of 5 so it thinks "6 via z", then loops up to 7,8,9… (count-to-infinity).</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>Given a weighted 5–6 node topology, run Dijkstra from the source node and build a step-by-step distance vector table; compare the results.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">15</div>
+      <div class="stitle"><b>Review &amp; practice exams (mock exam)</b><small>All of ch1–c4</small></div>
+      <span class="tag">Review</span>
+    </div>
+    <div class="subhead">Learning objectives</div>
+    <ul class="tight objectives">
+      <li>Reorganize the 40 concepts with a layer mind map.</li>
+      <li>Practice the 8 question types under time pressure; self-grade with a rubric.</li>
+    </ul>
+    <div class="subhead">Core content</div>
+    <ul class="tight">
+      <li>20-minute sprint: write out on blank paper every formula (delay, Nyquist, CRC, subnetting, OSPF cost) and comparison table.</li>
+      <li>Do 10 mixed questions (mcq/multi), 3 calculation problems (delay, subnetting, CRC), 2 essay questions (comparison/explanation).</li>
+    </ul>
+    <div class="mistake"><b>Common mistake:</b> an essay question must give a <i>two-way comparison</i> and an example; a calculation question must state the units and the steps.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Example</span>Prompt "Compare CSMA/CD and CSMA/CA": answer with a table (medium, mechanism, ACK, when to use) + 1 example of each.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Practice steps</span>Grade with the Revision Hub rubric; record wrong answers in an error log and classify them by the 40 concepts to review again.</div>
+  </article>
+</div>
+
+<!-- ============================= PART 2 ============================= -->
+<div class="panel" id="p2">
+  <div class="block-head">
+    <span class="pill">Part 2</span>
+    <h2>Analysis tables of easily-confused points &amp; comparison of similar concepts</h2>
+  </div>
+  <div class="card" style="margin-bottom:18px"><p>Each table below places two or more <i>easily-confused</i> concepts side by side along the same criteria. The <b class="bad">red</b> column is a common trap, the <b class="good">green</b> column is a point to remember.</p></div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>1. Circuit switching vs Packet switching</caption>
+      <thead><tr><th>Criterion</th><th>Circuit switching</th><th>Packet switching</th></tr></thead>
+      <tbody>
+        <tr><th>Resource reservation</th><td class="yes">Yes (circuit setup)</td><td class="no">No (used on demand)</td></tr>
+        <tr><th>Link sharing</th><td>Dedicated, exclusive channel</td><td>Statistical (statistical multiplexing)</td></tr>
+        <tr><th>Delay / quality</th><td>Stable, guaranteed</td><td>Variable, packets may be lost</td></tr>
+        <tr><th>Channel efficiency</th><td>Low when silent</td><td>High</td></tr>
+        <tr><th>Number of users (10 Mb/s, each user 1 Mb/s)</th><td>10</td><td>~30</td></tr>
+        <tr><th>Example</th><td>PSTN (telephone)</td><td>Internet</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>2. Connection-oriented vs Connectionless</caption>
+      <thead><tr><th>Criterion</th><th>Connection-oriented</th><th>Connectionless</th></tr></thead>
+      <tbody>
+        <tr><th>Setup</th><td>Handshake before transmission</td><td>None, send directly</td></tr>
+        <tr><th>Order / reliability</th><td>Guarantees order, reliable</td><td>Not guaranteed</td></tr>
+        <tr><th>Representatives</th><td>TCP, circuit switching</td><td>UDP, IP, packet switching</td></tr>
+        <tr><th>State</th><td>Stateful at both ends</td><td>Stateless</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>3. OSI model (7 layers) vs TCP/IP (4–5 layers) — and protocols by layer</caption>
+      <thead><tr><th>OSI</th><th>TCP/IP (5 layers)</th><th>PDU</th><th>Protocol / example</th></tr></thead>
+      <tbody>
+        <tr><th>7 Application</th><td rowspan="3">Application</td><td rowspan="3">Message/Data</td><td rowspan="3">HTTP, DNS, SMTP, FTP, DHCP</td></tr>
+        <tr><th>6 Presentation</th></tr>
+        <tr><th>5 Session</th></tr>
+        <tr><th>4 Transport</th><td>Transport</td><td>Segment (TCP) / Datagram (UDP)</td><td>TCP, UDP</td></tr>
+        <tr><th>3 Network</th><td>Internet/Network</td><td>Packet/Datagram</td><td>IP, ICMP, ARP, RIP, OSPF, BGP</td></tr>
+        <tr><th>2 Data link</th><td rowspan="2">Network access</td><td>Frame</td><td>Ethernet 802.3, 802.11, PPP, CSMA/CD</td></tr>
+        <tr><th>1 Physical</th><td>Bit</td><td>10BASE-T, fiber, radio</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>4. Four kinds of "address/identity" — extremely easy to confuse</caption>
+      <thead><tr><th>Type</th><th>Layer</th><th>Length</th><th>Scope</th><th>Used by / example</th></tr></thead>
+      <tbody>
+        <tr><th>MAC address</th><td>Data link (2)</td><td>48-bit, hex</td><td>Local to 1 LAN (hop-by-hop)</td><td>Network card; changes each hop</td></tr>
+        <tr><th>IP address</th><td>Network (3)</td><td>32-bit (v4) / 128-bit (v6)</td><td>End-to-end, hierarchical</td><td>Routing; unchanged along the path</td></tr>
+        <tr><th>Port number</th><td>Transport (4)</td><td>16-bit</td><td>Within 1 host</td><td>Distinguishes processes; HTTP 80, HTTPS 443, DNS 53</td></tr>
+        <tr><th>Domain name</th><td>Application (7)</td><td>Character string</td><td>Global (DNS)</td><td>www.hust.edu.vn → IP</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>5. Data units: SDU / PCI / PDU (encapsulation relationship)</caption>
+      <thead><tr><th>Term</th><th>Meaning</th><th>Example IP → Ethernet</th></tr></thead>
+      <tbody>
+        <tr><th>SDU(N)</th><td>Data received from the upper layer, viewed by layer N as "transparent"</td><td>IP datagram when handed to Ethernet</td></tr>
+        <tr><th>PCI(N)</th><td>Header (and trailer at layer 2) added by layer N</td><td>Ethernet header (Dest/Src/Type) + FCS</td></tr>
+        <tr><th>PDU(N)</th><td>= PCI(N) + SDU(N)</td><td>Complete Ethernet frame</td></tr>
+        <tr><th>Relationship</th><td class="good">PDU(N) = PCI(N)+SDU(N); SDU(N−1)=PDU(N)</td><td>PDU(3) becomes SDU(2)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>6. Transmission modes &amp; transmission formats</caption>
+      <thead><tr><th>Concept</th><th>Characteristics</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><th>Simplex</th><td>One-way</td><td>Broadcast TV, radio</td></tr>
+        <tr><th>Half-duplex</th><td>Two-way alternating (not simultaneous)</td><td>Walkie-talkie radio</td></tr>
+        <tr><th>Full-duplex</th><td>Two-way simultaneous</td><td>Telephone, Ethernet switch</td></tr>
+        <tr><th>Serial</th><td>1 bit at a time, long distance, cheap</td><td>WAN, USB</td></tr>
+        <tr><th>Parallel</th><td>n bits at a time, fast but skewed (skew)</td><td>Legacy printer cable</td></tr>
+        <tr><th>DTE / DCE</th><td>DTE: terminal (PC, router); DCE: modem/CSU-DSU provides the clock</td><td>Interface RS-232, V.35</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>7. Line coding — the most easily-confused point of chapter 2</caption>
+      <thead><tr><th>Code</th><th>Bit 0</th><th>Bit 1</th><th>Self-sync</th><th>Issue</th></tr></thead>
+      <tbody>
+        <tr><th>NRZ-L</th><td>1 level</td><td>The other level</td><td class="no">No</td><td>Has DC, loses sync on long runs</td></tr>
+        <tr><th>NRZ-I</th><td>No change</td><td class="good">Level inversion</td><td>Partial</td><td>Has DC with many 0s</td></tr>
+        <tr><th>Bipolar AMI</th><td>No signal</td><td>Alternating sign (+/−)</td><td>Weak</td><td>No DC</td></tr>
+        <tr><th>Pseudoternary</th><td>Alternating sign</td><td>No signal</td><td>Weak</td><td>Inverse of AMI</td></tr>
+        <tr><th>Manchester</th><td>Transition mid-bit (one direction)</td><td>Transition mid-bit (opposite direction)</td><td class="yes">Yes</td><td>Consumes bandwidth</td></tr>
+        <tr><th>Diff. Manchester</th><td>Extra transition at the start of the bit</td><td>None added</td><td class="yes">Yes</td><td>Always transitions mid-bit</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>8. LAN devices: Repeater / Hub / Bridge / Switch / Router</caption>
+      <thead><tr><th>Device</th><th>Layer</th><th>Collision domain</th><th>Broadcast domain</th><th>Characteristics</th></tr></thead>
+      <tbody>
+        <tr><th>Repeater</th><td>1</td><td>Shared</td><td>Shared</td><td>Amplifies/regenerates the signal</td></tr>
+        <tr><th>Hub</th><td>1</td><td class="bad">1 single domain</td><td>Shared</td><td>Broadcasts every bit to every port</td></tr>
+        <tr><th>Bridge</th><td>2</td><td>Split by port</td><td>Shared</td><td>Forward/filter by MAC</td></tr>
+        <tr><th>Switch</th><td>2</td><td class="good">1 domain per port</td><td>Shared</td><td>Self-learns MAC, full-duplex</td></tr>
+        <tr><th>Router</th><td>3</td><td>Per port</td><td class="good">Separates broadcast (subnet)</td><td>Routes IP</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>9. Error detection: Parity vs Checksum vs CRC</caption>
+      <thead><tr><th>Criterion</th><th>Parity</th><th>Checksum</th><th>CRC</th></tr></thead>
+      <tbody>
+        <tr><th>Mechanism</th><td>Add 1 bit (even/odd)</td><td>16-bit 1's complement addition</td><td>Divide mod 2 by G</td></tr>
+        <tr><th>Detection</th><td>1-bit error (2D parity can correct)</td><td>Simple errors</td><td class="good">Burst &lt; r+1 bits</td></tr>
+        <tr><th>Used in</th><td>Legacy/combined</td><td>TCP/UDP (transport)</td><td>Ethernet/802.11 (link)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>10. ARQ: Stop-and-Wait vs Go-Back-N vs Selective Reject</caption>
+      <thead><tr><th>Criterion</th><th>Stop-and-Wait</th><th>Go-Back-N</th><th>Selective Reject</th></tr></thead>
+      <tbody>
+        <tr><th>Resend</th><td>1 frame</td><td class="bad">From the errored frame onward</td><td class="good">Only the errored frame</td></tr>
+        <tr><th>Max window (n-bit)</th><td>1</td><td>2ⁿ − 1</td><td>2ⁿ⁻¹</td></tr>
+        <tr><th>Receive buffer</th><td>Not needed</td><td>No</td><td class="good">Yes</td></tr>
+        <tr><th>ACK</th><td>Individual</td><td>Cumulative</td><td>Individual per frame</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>11. Multiple access: ALOHA vs CSMA/CD vs CSMA/CA</caption>
+      <thead><tr><th>Criterion</th><th>Slotted ALOHA</th><th>CSMA/CD</th><th>CSMA/CA</th></tr></thead>
+      <tbody>
+        <tr><th>Carrier sensing</th><td>No</td><td>Yes</td><td>Yes</td></tr>
+        <tr><th>Collision detection</th><td>No</td><td class="good">Yes (can see)</td><td class="bad">Hard to see → avoid</td></tr>
+        <tr><th>ACK confirmation</th><td>—</td><td>Not required</td><td class="good">Required</td></tr>
+        <tr><th>Max efficiency</th><td>36.8% (1/e)</td><td>High</td><td>Lower (has ACK/RTS/CTS)</td></tr>
+        <tr><th>Used in</th><td>—</td><td>Wired Ethernet</td><td>WiFi 802.11</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>12. Link-state vs Distance-vector</caption>
+      <thead><tr><th>Criterion</th><th>Link-state (LS)</th><th>Distance-vector (DV)</th></tr></thead>
+      <tbody>
+        <tr><th>Topology knowledge</th><td class="yes">The whole network</td><td>Only neighbors</td></tr>
+        <tr><th>Algorithm</th><td>Dijkstra</td><td>Bellman-Ford</td></tr>
+        <tr><th>Exchange</th><td>Flood LSA, O(nE) messages</td><td>Only with neighbors</td></tr>
+        <tr><th>Complexity</th><td>O(n²)</td><td>Varies</td></tr>
+        <tr><th>Drawback</th><td>Consumes large memory/CPU</td><td class="bad">Count-to-infinity</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>13. RIP vs OSPF vs BGP</caption>
+      <thead><tr><th>Criterion</th><th>RIP</th><th>OSPF</th><th>BGP</th></tr></thead>
+      <tbody>
+        <tr><th>Type</th><td>IGP (intra-AS)</td><td>IGP (intra-AS)</td><td>EGP (inter-AS)</td></tr>
+        <tr><th>Algorithm</th><td>Distance-vector</td><td>Link-state</td><td>Path-vector</td></tr>
+        <tr><th>Metric</th><td>Hop count (≤15)</td><td>Cost = 10⁸/bw</td><td>Policy</td></tr>
+        <tr><th>Update</th><td>30s</td><td>Hello 10s</td><td>Event-driven</td></tr>
+        <tr><th>Convergence</th><td class="bad">Slow</td><td class="good">Fast</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>14. IPv4 vs IPv6 &amp; NAT (static/dynamic/PAT)</caption>
+      <thead><tr><th>Criterion</th><th>IPv4</th><th>IPv6</th></tr></thead>
+      <tbody>
+        <tr><th>Length</th><td>32-bit</td><td>128-bit</td></tr>
+        <tr><th>Header</th><td>20–60 bytes, has checksum</td><td>Fixed 40 bytes, no checksum</td></tr>
+        <tr><th>Fragmentation</th><td>Routers may fragment</td><td>Only the source fragments</td></tr>
+        <tr><th>Configuration</th><td>Manual/DHCP</td><td>SLAAC (autoconfiguration)</td></tr>
+        <tr><th>NAT</th><td>Common</td><td>Not needed</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>15. Routing vs Forwarding &amp; other "easily-confused pairs"</caption>
+      <thead><tr><th>Concept pair</th><th>Concept A</th><th>Concept B</th></tr></thead>
+      <tbody>
+        <tr><th>Routing / Forwarding</th><td>Global: build the routing table (run the algorithm)</td><td>Local: forward packets by the table (longest prefix match)</td></tr>
+        <tr><th>Bandwidth / Throughput</th><td>Maximum capacity of the link</td><td>Actually achieved (capped by the bottleneck)</td></tr>
+        <tr><th>Transmission / Propagation delay</th><td>L/R — depends on packet size &amp; link rate</td><td>d/s — depends on distance &amp; signal speed</td></tr>
+        <tr><th>Pure / Slotted ALOHA</th><td>Send at any time — 18.4%</td><td>Send in slots — 36.8%</td></tr>
+        <tr><th>MTU / MSS</th><td>Maximum payload size of a frame (link)</td><td>Maximum payload size of a segment (TCP)</td></tr>
+        <tr><th>Neighbor / Adjacency (OSPF)</th><td>Has a direct link</td><td>Have exchanged routing information (stricter)</td></tr>
+        <tr><th>Static / Dynamic / PAT (NAT)</th><td>Static: fixed 1–1</td><td>Dynamic: pool; PAT: many inside → 1 outside by port</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================= PART 3 ============================= -->
+<div class="panel" id="p3">
+  <div class="block-head">
+    <span class="pill">Part 3</span>
+    <h2>Classification &amp; assessment of question types (standardizing how to present answers)</h2>
+  </div>
+  <div class="card" style="margin-bottom:18px"><p>The IT4593E question bank (Ch.1–4) has <b>~990 questions</b> across <b>8 types</b>. Each type below covers: what it tests · strategy · <b>standard answer template</b> · example · common traps.</p></div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">MCQ</span><span class="qname">Single-answer multiple choice (single choice)</span><span class="qcount">540 questions · Choose 1/4</span></div>
+    <dl class="qmeta">
+      <dt>Tests</dt><dd>Recognizing concepts, quick one-step computation (delay, number of subnets, number of users).</dd>
+      <dt>Strategy</dt><dd>Read the units carefully (byte↔bit, ms↔µs); eliminate answers that are wrong in essence; watch out for the "usable hosts" trap (must subtract 2).</dd>
+      <dt>Answer template</dt><dd>Choose the answer + 1 line of brief reasoning (if the exam allows explanation).</dd>
+    </dl>
+    <div class="template">Example: "10 Mb/s link, each user 1 Mb/s, active 10% — how many users does circuit accept?"
+→ Answer: 10 (because circuit reserves a peak 1 Mb/s per user: 10/1 = 10).</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">MULTI</span><span class="qname">Multiple-answer multiple choice (select all)</span><span class="qcount">200 questions · Choose ≥1</span></div>
+    <dl class="qmeta">
+      <dt>Tests</dt><dd>Fully understanding a concept (e.g. which layers TCP/IP merges), avoiding rote learning.</dd>
+      <dt>Strategy</dt><dd>Evaluate <i>each</i> option independently; do not reason "choosing 2 is enough"; options often deliberately mix in correct concepts from another layer.</dd>
+      <dt>Answer template</dt><dd>List the correct choices, with a bullet of reasoning for each.</dd>
+    </dl>
+    <div class="template">Example: "The Application layer of TCP/IP performs the functions of which OSI layers?"
+→ Correct: Presentation, Session, Application — does NOT include Transport/Data-link.</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">ORDER</span><span class="qname">Put in order (ordering)</span><span class="qcount">8 questions · Drag-and-drop</span></div>
+    <dl class="qmeta">
+      <dt>Tests</dt><dd>Layer order, protocol step order (e.g. DORA, encapsulation, circuit setup).</dd>
+      <dt>Strategy</dt><dd>Identify the start point (the application user) and the end point (the signal on the wire); remember the tip "each layer wraps what it receives from the layer above".</dd>
+      <dt>Answer template</dt><dd>Write the numbered sequence 1→n.</dd>
+    </dl>
+    <div class="template">Example: HTTP message → TCP segment → IP datagram → Ethernet frame → Signal.</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">MATCH</span><span class="qname">Match the pairs (matching)</span><span class="qcount">8 questions · Connect</span></div>
+    <dl class="qmeta">
+      <dt>Tests</dt><dd>Mapping concept–definition (layer ↔ identifier, delay ↔ cause).</dd>
+      <dt>Strategy</dt><dd>Match the certain pairs first, then eliminate; watch out for "similar" pairs placed next to each other to distract.</dd>
+      <dt>Answer template</dt><dd>A two-column A–B table.</dd>
+    </dl>
+    <div class="template">Application↔Domain name · Transport↔Port · Network↔IP · Data link↔MAC.</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">FILL</span><span class="qname">Fill in the missing formula (fill-in-the-blank)</span><span class="qcount">5 questions · Fill in</span></div>
+    <dl class="qmeta">
+      <dt>Tests</dt><dd>Recalling the core formulas/quantities.</dd>
+      <dt>Strategy</dt><dd>Memorize the base formula set: d_trans=L/R, d_prop=d/s, throughput=min(R).</dd>
+      <dt>Answer template</dt><dd>Fill in the correct symbols, keep the units.</dd>
+    </dl>
+    <div class="template">d_trans = L / __ (R) ; d_prop = d / __ (s) ; throughput = __ (min) (R1…Rn).</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">OUTPUT</span><span class="qname">Numeric computation (numeric output)</span><span class="qcount">7 questions · Produce 1 value</span></div>
+    <dl class="qmeta">
+      <dt>Tests</dt><dd>Accurate computation skills (delay, RTT, number of hosts, CRC…).</dd>
+      <dt>Strategy</dt><dd>Write the formula → substitute numbers in consistent units → compute step by step; convert byte→bit (×8); be careful with ms/µs.</dd>
+      <dt>Answer template</dt><dd>Show the steps, then write the final answer (with units).</dd>
+    </dl>
+    <div class="template">L=1000B, R=10Mb/s → L/R=8000/10⁷=800µs ; d=400km, s=2×10⁸ → d/s=2000µs → total 2800µs.</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">BUG</span><span class="qname">Find the wrong line / fix the error (spot-the-bug)</span><span class="qcount">3 questions · Point out the line</span></div>
+    <dl class="qmeta">
+      <dt>Tests</dt><dd>Detecting a conceptual misunderstanding (e.g. using an average rate instead of the bottleneck).</dd>
+      <dt>Strategy</dt><dd>Check each line against the physical reality; be suspicious of any "average" on a serial link.</dd>
+      <dt>Answer template</dt><dd>Point out the wrong line number + the corrected line + a 1-sentence explanation.</dd>
+    </dl>
+    <div class="template">Wrong: R=(8+2+4)/3 → Correct: R=min(8,2,4)=2 (bottleneck).</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">ESSAY</span><span class="qname">Essay / written answer (with rubric)</span><span class="qcount">219 questions · Scored by criteria</span></div>
+    <dl class="qmeta">
+      <dt>Tests</dt><dd>Deep understanding, reasoning, comparison, explaining mechanisms; often tied to "final exam" prompts.</dd>
+      <dt>Strategy</dt><dd>Answer with the exact <i>keywords</i> the rubric looks for; structure by parts a/b; always include definition → mechanism → example.</dd>
+      <dt>Answer template</dt><dd>(1) Short definition; (2) Comparison table/listed points; (3) Illustrative example; (4) One-sentence conclusion.</dd>
+    </dl>
+    <div class="template">Sample comparison: "Same: both are layered… | Different: OSI 7 layers, TCP/IP 4–5; OSI theoretical, TCP/IP practical; TCP/IP merges the top 3 layers… | Example: HTTP belongs to Application…".</div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>Summary table of the 8 question types — difficulty, frequency &amp; tips</caption>
+      <thead><tr><th>Type</th><th>Questions (Ch.1–4)</th><th>Difficulty</th><th>What to achieve</th><th>Quick tips</th></tr></thead>
+      <tbody>
+        <tr><th>mcq</th><td>540</td><td>Low–Mid</td><td>Fast &amp; accurate</td><td>Eliminate; check units</td></tr>
+        <tr><th>multi</th><td>200</td><td>Mid</td><td>Don't miss any</td><td>Evaluate each choice</td></tr>
+        <tr><th>essay</th><td>219</td><td>Mid–High</td><td>Enough rubric keywords</td><td>Definition→mechanism→example</td></tr>
+        <tr><th>order</th><td>8</td><td>Mid</td><td>Correct order</td><td>Identify both ends</td></tr>
+        <tr><th>match</th><td>8</td><td>Mid</td><td>Match the correct pairs</td><td>Match certain ones first</td></tr>
+        <tr><th>fill</th><td>5</td><td>Low</td><td>Correct symbols</td><td>Memorize the formula set</td></tr>
+        <tr><th>output</th><td>7</td><td>Mid–High</td><td>Correct number &amp; units</td><td>Compute step by step</td></tr>
+        <tr><th>bug</th><td>3</td><td>High</td><td>Point out the right line</td><td>Suspect a wrong average</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>4-step problem-solving process (applies to every type)</h3>
+    <ol style="margin:8px 0 0;padding-left:22px">
+      <li><b>Identify the question type</b> &amp; narrow down the knowledge (which layer, which concept).</li>
+      <li><b>Write the formula / original concept</b> before substituting numbers or reasoning.</li>
+      <li><b>Substitute numbers / build the table</b> with consistent units; present step by step.</li>
+      <li><b>Check &amp; conclude</b>: are the units reasonable? any trap like "−2 hosts", "min instead of avg"? state the result clearly.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ============================= PART 4 ============================= -->
+<div class="panel" id="p4">
+  <div class="block-head">
+    <span class="pill">Part 4</span>
+    <h2>A4 Cheatsheet — 2 sides × 8 cells = 16 equal parts</h2>
+  </div>
+  <div class="cs-note no-print">Layout: A4 portrait (210×297 mm), each side a grid of <b>2 columns × 4 rows = 8 equal cells</b>; the cheatsheet has <b>2 sides = 16 cells</b> (Side 1: Foundations · Layer 1 · Layer 2 — Side 2: Layer 2 · Layer 3 · Protocols · Exam review). The content fills each cell. Click <b>Print cheatsheet</b> (or Ctrl+P, choose A4, 100% scale, remove header/footer) to get exactly 2 pages. In the printed version, the theory sections above are hidden automatically.</div>
+  <div class="sheet-toolbar no-print">
+    <button class="btn primary" onclick="window.print()">Print cheatsheet (Ctrl+P)</button>
+    <span class="btn" style="cursor:default">2 sides · 16 equal cells · font ~5.8pt · line 1.24</span>
+  </div>
+
+  <div class="sheet-label no-print">Side 1 / 2 — Foundations · Layer 1 · Layer 2 (cells 1–8)</div>
+  <div class="sheet" id="sheet1">
+    <!-- 1 -->
+    <div id="cs1" class="cell c1">
+      <h3>1 · LAYERS &amp; OSI / TCP-IP MODEL</h3>
+      <div class="bd">
+        <table>
+          <tr><th>#</th><th>OSI</th><th>Function</th><th>PDU</th><th>TCP/IP</th></tr>
+          <tr><td>7</td><td>Application</td><td>User services</td><td>Data</td><td rowspan="3">Application</td></tr>
+          <tr><td>6</td><td>Presentation</td><td>Encoding/compression/translation</td><td>Data</td></tr>
+          <tr><td>5</td><td>Session</td><td>Sessions &amp; synchronization</td><td>Data</td></tr>
+          <tr><td>4</td><td>Transport</td><td>End-to-end, ports</td><td>Segment</td><td>Transport</td></tr>
+          <tr><td>3</td><td>Network</td><td>Routing, IP</td><td>Packet</td><td>Internet</td></tr>
+          <tr><td>2</td><td>Data link</td><td>Frames, MAC, errors</td><td>Frame</td><td rowspan="2">Net access</td></tr>
+          <tr><td>1</td><td>Physical</td><td>Bits &amp; signals</td><td>Bit</td></tr>
+        </table>
+        <p><b>Why layering:</b> reduces complexity; each layer uses the services of the layer below and provides services to the layer above; easier to standardize &amp; replace.</p>
+        <p><b>Service classification:</b> connection-oriented ↔ connectionless · reliable ↔ unreliable · with/without acknowledgement.</p>
+        <p><b>Mnemonic for the 7 layers:</b> All People Seem To Need Data Processing.</p>
+        <p><b>Data flow:</b> HTTP → TCP → IP → Ethernet → Bit; each layer only cares about the adjacent layer.</p>
+        <table>
+          <tr><th>Function</th><th>Layer</th></tr>
+          <tr><td>Framing, error detection</td><td>Data link</td></tr>
+          <tr><td>Inter-network routing</td><td>Network</td></tr>
+          <tr><td>End-to-end flow control</td><td>Transport</td></tr>
+          <tr><td>Data encoding/compression</td><td>Presentation</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div id="cs2" class="cell c1">
+      <h3>2 · ENCAPSULATION &amp; ADDRESSING</h3>
+      <div class="bd">
+        <p><b>Encapsulation:</b> going down, each layer adds a header; going up, it strips it off (decapsulation).</p>
+        <div class="code">PDU(N)   = PCI(N) + SDU(N)
+SDU(N-1) = PDU(N)
+Data → Segment(+TCP) → Packet(+IP)
+     → Frame(+MAC hdr/trailer) → Bit</div>
+        <table>
+          <tr><th>Layer</th><th>Address</th><th>Example</th><th>Scope</th></tr>
+          <tr><td>App</td><td>Domain</td><td>abc.com</td><td>Global</td></tr>
+          <tr><td>Transport</td><td>Port</td><td>80, 443</td><td>1 host</td></tr>
+          <tr><td>Network</td><td>IP</td><td>192.168.1.1</td><td>Inter-network</td></tr>
+          <tr><td>Link</td><td>MAC</td><td>00:1A:2B:…</td><td>1 LAN</td></tr>
+        </table>
+        <p><b>Delivery types:</b> unicast (1–1) · broadcast (1–all) · multicast (1–group) · anycast (nearest).</p>
+        <p><b>Header vs Trailer:</b> the trailer (FCS/CRC) exists only at the link layer.</p>
+        <p><b>Transparency:</b> MAC changes at each hop; IP stays the same end-to-end (except NAT).</p>
+        <p><b>Port ranges:</b> 0–1023 well-known · 1024–49151 registered · 49152–65535 dynamic.</p>
+        <p><b>Broadcast:</b> MAC <span class="mini">FF:FF:FF:FF:FF:FF</span> · IPv4 = last address of the subnet.</p>
+        <p><b>Overhead:</b> each layer's header increases the packet size (TCP 20B, IP 20B, Eth 14B+4B).</p>
+        <p><b>Frame structure:</b> Header | Payload (= SDU) | Trailer; the payload is exactly the upper layer's PDU.</p>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div id="cs3" class="cell c1">
+      <h3>3 · FOUNDATIONAL CONCEPTS</h3>
+      <div class="bd">
+        <p><b>Network edge</b> (host/end system) — <b>core</b> (routers interconnected) — <b>access network</b> (DSL/cable/fiber/WiFi). Hierarchical ISPs: tier-1 → regional → local → IXP.</p>
+        <table>
+          <tr><th></th><th>Circuit</th><th>Packet</th></tr>
+          <tr><td>Bandwidth</td><td>Dedicated</td><td>Shared</td></tr>
+          <tr><td>Multiplexing</td><td>FDM/TDM</td><td>Statistical mux</td></tr>
+          <tr><td>Pros</td><td>Stable, QoS</td><td>Efficient, flexible</td></tr>
+          <tr><td>Cons</td><td>Wasteful when idle</td><td>Delay, packet loss</td></tr>
+        </table>
+        <p><b>Protocol =</b> syntax (format) + semantics (meaning) + timing (order/rate).</p>
+        <p><b>Client–server vs P2P:</b> centralized, easy to manage ↔ peer-to-peer, scales well, hard to manage.</p>
+        <p><b>History:</b> ARPANET (1969) → TCP/IP (1983) → WWW (1990s).</p>
+        <table>
+          <tr><th>Network type</th><th>Scope</th></tr>
+          <tr><td>PAN / LAN</td><td>Personal / building</td></tr>
+          <tr><td>MAN / WAN</td><td>City / country</td></tr>
+          <tr><td>Internet</td><td>Global internetwork</td></tr>
+        </table>
+        <p><b>Topology:</b> bus · star · ring · mesh (good redundancy but high cost).</p>
+        <p><b>FDM/TDM:</b> division by frequency / by time slot; when idle it can be reused for other flows.</p>
+        <p><b>Access network:</b> DSL (telephone), coaxial cable, FTTH, WiFi, 4G/5G.</p>
+        <p><b>Packet loss:</b> occurs when the router queue is full (buffer overflow).</p>
+        <p><b>ISP &amp; IXP:</b> ISPs peer at Internet Exchange Points (IXPs) to reduce cost.</p>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div id="cs4" class="cell c1">
+      <h3>4 · NETWORK PARAMETERS &amp; DELAY FORMULAS</h3>
+      <div class="bd">
+        <div class="code">d_trans = L / R      (L bits, R bps)
+d_prop  = d / s      (d meters, s m/s)
+d_proc  = processing time
+d_queue = queueing (variable)
+d_nodal = proc + queue + trans + prop
+store-and-forward N hops ≈ N·(L/R)
+throughput = min(R1..Rn)  ← bottleneck
+RTT = outbound delay + return delay (+ destination processing)
+BDP = R × RTT (bits "in flight")</div>
+        <table>
+          <tr><th>Quantity</th><th>Meaning</th></tr>
+          <tr><td>Bandwidth</td><td>Maximum capacity (bps)</td></tr>
+          <tr><td>Throughput</td><td>Actually achieved</td></tr>
+          <tr><td>Latency</td><td>Total delay</td></tr>
+          <tr><td>Jitter</td><td>Delay variation</td></tr>
+        </table>
+        <p><b>Units:</b> byte↔bit <b>×8</b>; kB=10³B, MB=10⁶B, kbit=10³bit.</p>
+        <p><b>Trap:</b> throughput takes the <b>min</b>, not the average; trans = L/R ≠ prop = d/s.</p>
+        <p><b>Propagation speed:</b> s ≈ 2·10⁸ m/s (copper) up to 3·10⁸ m/s (vacuum).</p>
+        <p><b>Queueing delay:</b> grows as traffic approaches capacity → packet loss.</p>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div id="cs5" class="cell c2">
+      <h3>5 · LAYER 1 · MEDIA &amp; MODES</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Medium</th><th>Characteristics</th></tr>
+          <tr><td>UTP/STP</td><td>Twisted pair, cheap; Cat5/6/7; STP resists interference</td></tr>
+          <tr><td>Coaxial</td><td>Decent bandwidth, old, rarely used</td></tr>
+          <tr><td>Fiber optic</td><td>Large bandwidth, long distance, immune to EMI; single/multimode</td></tr>
+          <tr><td>Wireless</td><td>Radio/microwave/infrared; attenuation, noise</td></tr>
+        </table>
+        <p><b>Modes:</b> simplex (1 direction) · half-duplex (2 directions alternating) · full-duplex (2 directions simultaneous).</p>
+        <p><b>Serial vs Parallel:</b> 1 bit at a time ↔ many bits in parallel; long distance uses serial (less skew).</p>
+        <p><b>DTE/DCE:</b> DTE = terminal equipment (PC); DCE = transmission equipment (modem) that generates the clock.</p>
+        <p><b>Attenuation:</b> attenuation (weakening) · distortion (shape change) · noise (interference).</p>
+        <p><b>Decibel:</b> SNR_dB = 10·log₁₀(P_s/P_n); P_dB = 10·log₁₀(P2/P1).</p>
+        <table>
+          <tr><th>Cable</th><th>Typical bandwidth</th></tr>
+          <tr><td>Cat5e</td><td>1 Gbps / 100 m</td></tr>
+          <tr><td>Cat6</td><td>10 Gbps / 55 m</td></tr>
+          <tr><td>Fiber</td><td>10–100 Gbps, long distance</td></tr>
+        </table>
+        <p><b>Connectors:</b> RJ-45 (UTP) · BNC (coax) · SC/ST/LC (optical).</p>
+        <p><b>Noise &amp; noise resistance:</b> twisted pair + shielding (STP); optical is immune to EMI.</p>
+        <p><b>Interface standard:</b> RS-232 (DTE–DCE) is a common serial transmission standard.</p>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div id="cs6" class="cell c2">
+      <h3>6 · LAYER 1 · LINE CODING &amp; MODULATION</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Code</th><th>Rule</th><th>Sync</th></tr>
+          <tr><td>NRZ-L</td><td>Level ↔ bit (0/1)</td><td>No</td></tr>
+          <tr><td>NRZ-I</td><td>Invert on bit 1</td><td>No</td></tr>
+          <tr><td>Bipolar AMI</td><td>0 = 0V; 1 = alternating ±</td><td>No</td></tr>
+          <tr><td>Pseudoternary</td><td>1 = 0V; 0 = alternating ±</td><td>No</td></tr>
+          <tr><td>Manchester</td><td>Transition in the middle of each bit</td><td>Yes</td></tr>
+          <tr><td>Diff. Manch.</td><td>Transition at the start of bit 0</td><td>Yes</td></tr>
+        </table>
+        <div class="code">Nyquist rate = 2B  (B = Hz)
+Data rate = 2B·log₂ M   (M levels)
+Shannon: C = B·log₂(1+SNR)
+baud (symbols/s) ≠ bps (bits/s)</div>
+        <p><b>Modulation (analog):</b> ASK/OOK (amplitude) · FSK (frequency) · PSK/BPSK/QPSK (phase) · QAM (amplitude+phase).</p>
+        <p><b>PCM:</b> sample ≥2·f_max → quantize → encode; bit rate = f_s × n.</p>
+        <p><b>Delta Modulation:</b> 1 bit/sample, tracks the slope; prone to slope overload.</p>
+        <p><b>Why synchronization is needed:</b> long runs of 0/1 in NRZ lose the clock reference → Manchester fixes this.</p>
+        <p><b>Bit rate vs baud:</b> with M levels, bit rate = baud × log₂M.</p>
+        <p><b>Trade-off:</b> a code with good sync (Manchester) costs twice the bandwidth.</p>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div id="cs7" class="cell c3">
+      <h3>7 · LAYER 2 · FRAMING &amp; ERROR DETECTION</h3>
+      <div class="bd">
+        <p><b>Framing:</b> splits the bit stream into frames. Delimiting: char count · byte stuffing (FLAG/ESC) · bit stuffing (insert 0 after 5 ones).</p>
+        <table>
+          <tr><th>Method</th><th>Idea</th><th>Strength</th></tr>
+          <tr><td>Parity</td><td>Add an even/odd bit</td><td>1 bit</td></tr>
+          <tr><td>2D parity</td><td>Row + column parity</td><td>Corrects 1 bit</td></tr>
+          <tr><td>Checksum</td><td>1's complement sum</td><td>Weak (Internet)</td></tr>
+          <tr><td>CRC</td><td>Mod-2 polynomial division</td><td>Burst &lt; r+1</td></tr>
+        </table>
+        <div class="code">CRC: G = r+1 bit
+transmit:  D·2^r  mod2  G  → R (r bit)
+check:  data+R  ⋮  G (mod 2)
+CRC-8/12 · CRC-16-CCITT · CRC-32</div>
+        <p><b>Errors:</b> single-bit (1 bit wrong) vs burst (a cluster of wrong bits).</p>
+        <p><b>Bit stuffing:</b> 011111<b>0</b>10 → after 5 ones, insert one 0.</p>
+        <p><b>Detection ≠ correction:</b> to correct you must use ARQ (retransmission).</p>
+        <p><b>Byte stuffing:</b> FLAG in the data → ESC+FLAG; ESC → ESC+ESC.</p>
+        <p><b>Modulo-2:</b> XOR without carries; the check = data+R must divide evenly by G.</p>
+        <p><b>FCS:</b> the trailer field carries the frame's check code (CRC/checksum).</p>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div id="cs8" class="cell c3">
+      <h3>8 · LAYER 2 · ARQ &amp; SLIDING WINDOW</h3>
+      <div class="bd">
+        <table>
+          <tr><th></th><th>Stop&amp;Wait</th><th>Go-Back-N</th><th>Sel. Repeat</th></tr>
+          <tr><td>Window</td><td>1</td><td>2ⁿ−1</td><td>2ⁿ⁻¹</td></tr>
+          <tr><td>ACK</td><td>1 packet</td><td>Cumulative</td><td>Per packet</td></tr>
+          <tr><td>Retransmit</td><td>1</td><td>Whole window</td><td>Only the lost packet</td></tr>
+          <tr><td>Buffer</td><td>1</td><td>1</td><td>N</td></tr>
+        </table>
+        <div class="code">a = t_prop / t_trans
+U_S&amp;W = 1/(1+2a)
+U_GBN = W/(1+2a)   (W ≤ 2ⁿ−1)
+U_SR  = W/(1+2a)   (W ≤ 2ⁿ⁻¹)</div>
+        <p><b>Piggybacking:</b> attach the ACK to a reverse-direction data frame to save bandwidth.</p>
+        <p><b>Sequence number:</b> enough bits to distinguish new vs old packets.</p>
+        <p><b>Choice:</b> good channel → SR · many errors → GBN · simplest → S&amp;W.</p>
+        <p><b>Stop-and-Wait:</b> simple but low efficiency when <span class="mini">a</span> is large (high bandwidth × delay).</p>
+        <p><b>GBN receive:</b> only accepts in order; a wrong packet is discarded → retransmit the whole window.</p>
+        <p><b>SR receive:</b> buffers correctly-received out-of-order packets; may use NAK to report a bad packet.</p>
+        <p><b>Choose n sequence-number bits:</b> GBN max 2ⁿ−1 · SR max 2ⁿ⁻¹.</p>
+        <p><b>Intuition:</b> large RTT with small frames → large a → S&amp;W is very inefficient.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-label no-print">Side 2 / 2 — Layer 2 · Layer 3 · Protocols · Exam review (cells 9–16)</div>
+  <div class="sheet" id="sheet2">
+    <!-- 9 -->
+    <div id="cs9" class="cell c3">
+      <h3>9 · LAYER 2 · MULTIPLE ACCESS (MAC)</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Method</th><th>Mechanism</th><th>Efficiency</th></tr>
+          <tr><td>Pure ALOHA</td><td>Send anytime</td><td>18.4% (1/2e)</td></tr>
+          <tr><td>Slotted ALOHA</td><td>Send on slot boundaries</td><td>36.8% (1/e)</td></tr>
+          <tr><td>CSMA</td><td>Listen before sending</td><td>Higher than ALOHA</td></tr>
+          <tr><td>CSMA/CD</td><td>Detect collisions</td><td>Wired Ethernet</td></tr>
+          <tr><td>CSMA/CA</td><td>Avoid collisions + ACK</td><td>WiFi 802.11</td></tr>
+        </table>
+        <p><b>Controlled:</b> FDMA (frequency) · TDMA (time) · CDMA (code) · polling · token passing.</p>
+        <p><b>CSMA/CD:</b> listen → send → detect collision → jam → random back-off (binary exponential).</p>
+        <p><b>CSMA/CA:</b> listen → wait IFS → back-off → RTS/CTS → ACK (because collisions can't be detected).</p>
+        <p><b>Hidden terminal:</b> nodes hidden from each other cause collisions → need RTS/CTS.</p>
+        <div class="code">ALOHA:      S = G·e^(−2G) → max 18.4%
+Slotted:    S = G·e^(−G)  → max 36.8%
+CSMA/CD: minimum frame ≥ 2·t_prop</div>
+        <p><b>CSMA variants:</b> 1-persistent · non-persistent · p-persistent (how persistent when the channel is busy).</p>
+        <p><b>WiFi 802.11:</b> DCF uses CSMA/CA; PCF can be enabled under AP control.</p>
+        <p><b>Token passing:</b> rotates the right to transmit, avoids collisions, suits heavily loaded networks.</p>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div id="cs10" class="cell c3">
+      <h3>10 · LAYER 2 · LAN DEVICES &amp; SWITCH</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Device</th><th>Layer</th><th>Collision domain</th><th>Broadcast domain</th></tr>
+          <tr><td>Repeater</td><td>1</td><td>Amplifies (shared)</td><td>Shared</td></tr>
+          <tr><td>Hub</td><td>1</td><td>1 (shared)</td><td>Shared</td></tr>
+          <tr><td>Bridge</td><td>2</td><td>Splits in two</td><td>Shared</td></tr>
+          <tr><td>Switch</td><td>2</td><td>Per port</td><td>Shared</td></tr>
+          <tr><td>Router</td><td>3</td><td>Per port</td><td>Separate</td></tr>
+        </table>
+        <p><b>Switch self-learning:</b> records <span class="mini">source MAC → port</span>; unknown destination → flood; known → forward to the exact port.</p>
+        <p><b>MAC 48 bit:</b> 24-bit OUI (vendor) + 24-bit NIC; <span class="mini">00:1A:2B:3C:4D:5E</span>.</p>
+        <p><b>VLAN:</b> splits a logical LAN on one switch; reduces broadcast, increases security; 802.1Q trunk.</p>
+        <p><b>Ethernet 802.3</b> frame: Preamble · SFD · DA · SA · Type · Data · FCS.</p>
+        <p><b>Collision vs broadcast domain:</b> a switch splits the collision domain per port but keeps one broadcast domain; a router splits both.</p>
+        <p><b>Bridge/Switch learn the MAC table</b> → selective forwarding, fewer collisions.</p>
+        <p><b>Spanning Tree (STP):</b> blocks redundant ports to avoid loops in a multi-switch LAN.</p>
+        <p><b>802.11 frames:</b> add AP/BSSID addresses; every unicast frame is ACKed.</p>
+        <p><b>Full-duplex switch:</b> each port is its own collision domain → no more collisions.</p>
+        <p><b>Hub:</b> only amplifies; all ports share one collision domain and shared bandwidth.</p>
+      </div>
+    </div>
+
+    <!-- 11 -->
+    <div id="cs11" class="cell c4">
+      <h3>11 · LAYER 3 · IP ADDRESSING &amp; SUBNETTING</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Class</th><th>First bits</th><th>Prefix</th><th>Range</th></tr>
+          <tr><td>A</td><td>0</td><td>/8</td><td>1–126</td></tr>
+          <tr><td>B</td><td>10</td><td>/16</td><td>128–191</td></tr>
+          <tr><td>C</td><td>110</td><td>/24</td><td>192–223</td></tr>
+          <tr><td>D</td><td>1110</td><td>—</td><td>224–239 multicast</td></tr>
+          <tr><td>E</td><td>1111</td><td>—</td><td>240–255 reserved</td></tr>
+        </table>
+        <div class="code">borrow m bits → 2^m subnets
+hosts/subnet = 2^h − 2
+mask /26 = 255.255.255.192 (step 64)
+/25=.128 /27=.224 /28=.240 /30=.252</div>
+        <p><b>Special:</b> 127.x loopback · 169.254.x APIPA · 10/8, 172.16/12, 192.168/16 private · 255.255.255.255 broadcast.</p>
+        <p><b>CIDR/VLSM:</b> variable-length mask, flexible, route aggregation (supernetting).</p>
+        <div class="code">E.g.: 192.168.1.0/26 → 4 subnets, step 64
+ .0–.63 (host .1–.62, BC .63)
+ .64–.127 · .128–.191 · .192–.255</div>
+        <p><b>Process:</b> ① new prefix → number of subnets ② block size = 2^(8−last borrowed bit) ③ list subnets/hosts/broadcast.</p>
+      </div>
+    </div>
+
+    <!-- 12 -->
+    <div id="cs12" class="cell c4">
+      <h3>12 · LAYER 3 · DATAGRAM &amp; FRAGMENT</h3>
+      <div class="bd">
+        <p><b>IPv4 header (20–60B):</b> Version · IHL · TOS · Total Length · ID · Flags (DF/MF) · Fragment Offset · TTL · Protocol · Header Checksum · Src/Dst IP.</p>
+        <div class="code">Ethernet MTU = 1500 B
+offset field = byte/8  (unit of 8 bytes)
+num fragments = ceil((data+20)/MTU)
+MF=1 if more fragments; last MF=0
+TTL −1 each router; 0 → ICMP</div>
+        <table>
+          <tr><th>Protocol#</th><th>Protocol</th></tr>
+          <tr><td>1</td><td>ICMP</td></tr>
+          <tr><td>6</td><td>TCP</td></tr>
+          <tr><td>17</td><td>UDP</td></tr>
+        </table>
+        <p><b>Forwarding table + LPM:</b> longest prefix match.</p>
+        <p><b>Fragment</b> at host/router; <b>reassembly</b> only at the destination host (IPv4).</p>
+        <p><b>Header checksum:</b> checks the header only, recomputed at each router (because TTL changes).</p>
+        <p><b>DF flag:</b> forbids fragmentation → a packet larger than the MTU is dropped, returning ICMP "fragmentation needed".</p>
+        <p><b>ID:</b> fragments share an ID for reassembly; the smallest MTU along the path determines the fragment size.</p>
+        <p><b>Why not reassemble at routers:</b> reduces processing load, and fragments may take different paths.</p>
+        <p><b>IPv6 drops router fragmentation:</b> uses Path MTU Discovery; only the source host fragments.</p>
+      </div>
+    </div>
+
+    <!-- 13 -->
+    <div id="cs13" class="cell c4">
+      <h3>13 · SUPPORT PROTOCOLS</h3>
+      <div class="bd">
+        <p><b>DNS:</b> name↔IP (UDP 53); hierarchical root→TLD→authoritative; records A/AAAA/MX/CNAME; cache reduces load.</p>
+        <p><b>ARP:</b> IP→MAC within one LAN; broadcast request, unicast reply; has a cache.</p>
+        <p><b>DHCP:</b> dynamic IP assignment, Discover→Offer→Request→Ack (DORA); UDP 67/68.</p>
+        <p><b>ICMP:</b> error reporting &amp; diagnostics — echo (ping), time-exceeded (traceroute incrementing TTL), dest-unreachable.</p>
+        <p><b>NAT:</b> static 1–1 · dynamic (pool) · PAT many→1 by port; saves IPv4.</p>
+        <p><b>IPv6:</b> 128 bit, fixed 40B header, no checksum, no router fragmentation, SLAAC.</p>
+        <p><b>DNS query:</b> recursive (client→server) vs iterative (server→server); record TTL determines caching.</p>
+        <p><b>ARP cache:</b> kept a few minutes; on expiry re-broadcast.</p>
+        <p><b>DHCP lease:</b> time-limited, with renewal before expiry.</p>
+        <p><b>Traceroute:</b> sends TTL = 1,2,3… → each router returns ICMP time exceeded.</p>
+        <p><b>NAT table:</b> maps (inside IP, inside port) ↔ (public IP, public port); removed when the session ends.</p>
+        <p><b>Well-known vs registered:</b> system ports 0–1023 assigned by IANA.</p>
+        <table>
+          <tr><th>Port</th><th>Service</th><th>Port</th><th>Service</th></tr>
+          <tr><td>20/21</td><td>FTP</td><td>53</td><td>DNS</td></tr>
+          <tr><td>22</td><td>SSH</td><td>67/68</td><td>DHCP</td></tr>
+          <tr><td>25</td><td>SMTP</td><td>80</td><td>HTTP</td></tr>
+          <tr><td>110</td><td>POP3</td><td>443</td><td>HTTPS</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 14 -->
+    <div id="cs14" class="cell c4">
+      <h3>14 · ROUTING ALGORITHMS</h3>
+      <div class="bd">
+        <table>
+          <tr><th></th><th>LS (Link-State)</th><th>DV (Distance-Vector)</th></tr>
+          <tr><td>Information</td><td>Whole topology</td><td>Neighbors only</td></tr>
+          <tr><td>Algorithm</td><td>Dijkstra O(n²)</td><td>Bellman-Ford</td></tr>
+          <tr><td>Messages</td><td>O(n·E)</td><td>Exchange vectors</td></tr>
+          <tr><td>Failure</td><td>—</td><td>Count-to-infinity</td></tr>
+        </table>
+        <div class="code">Dijkstra: pick min unvisited → update
+Bellman-Ford: Dx(y)=min_v{c(x,v)+Dv(y)}
+OSPF cost = 10^8 / bandwidth
+RIP: hop≤15, 16=∞, update 30s
+     invalid 180s, flush 240s</div>
+        <p><b>Fixing count-to-∞:</b> split horizon · poison reverse · triggered update.</p>
+        <p><b>AS &amp; hierarchy:</b> intra-domain IGP (RIP/OSPF) vs inter-domain EGP (BGP).</p>
+        <p><b>Convergence:</b> LS converges fast with few loops; DV is slower and prone to count-to-infinity.</p>
+        <table>
+          <tr><th>Protocol</th><th>Type</th><th>Metric</th></tr>
+          <tr><td>RIP</td><td>DV</td><td>Hop count</td></tr>
+          <tr><td>OSPF</td><td>LS</td><td>Cost (bandwidth)</td></tr>
+          <tr><td>BGP</td><td>Path-vector</td><td>Policy (AS-PATH)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 15 -->
+    <div id="cs15" class="cell c2">
+      <h3>15 · QUICK COMPARISON &amp; EXAM TRAPS</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Comparison</th><th>Core difference</th></tr>
+          <tr><td>TCP ↔ UDP</td><td>Connection-oriented, reliable ↔ connectionless, fast</td></tr>
+          <tr><td>IPv4 ↔ IPv6</td><td>32 ↔ 128 bit; with ↔ without checksum</td></tr>
+          <tr><td>Circuit ↔ Packet</td><td>Dedicated ↔ shared</td></tr>
+          <tr><td>Routing ↔ Forwarding</td><td>Global (table) ↔ local (LPM)</td></tr>
+          <tr><td>Hub ↔ Switch</td><td>1 collision domain ↔ split per port</td></tr>
+          <tr><td>OSPF ↔ RIP</td><td>LS, cost ↔ DV, hop</td></tr>
+          <tr><td>NAT ↔ PAT</td><td>1–1 ↔ many→1 by port</td></tr>
+          <tr><td>Manchester ↔ NRZ</td><td>Synchronous ↔ asynchronous</td></tr>
+        </table>
+        <ul>
+          <li>Host = 2^h <b>−2</b> (minus network &amp; broadcast).</li>
+          <li>Throughput takes the <b>min</b>, not the average.</li>
+          <li>Fragment offset unit is <b>8 bytes</b>.</li>
+          <li>CRC uses <b>XOR (mod 2)</b>, no borrow.</li>
+          <li>GBN <b>2ⁿ−1</b> vs SR <b>2ⁿ⁻¹</b>.</li>
+          <li>MAC changes each hop, IP does not.</li>
+          <li>ARP only within one LAN (broadcast).</li>
+          <li>Bandwidth ≠ throughput; trans ≠ prop.</li>
+          <li>byte↔bit multiply/divide by <b>8</b>; half ≠ full duplex.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 16 -->
+    <div id="cs16" class="cell c1">
+      <h3>16 · QUESTION TYPES &amp; EXAM TIPS</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Type</th><th>Strategy</th></tr>
+          <tr><td>mcq</td><td>Eliminate options, check units &amp; "−2"</td></tr>
+          <tr><td>multi</td><td>Evaluate each choice independently</td></tr>
+          <tr><td>order</td><td>Sequence: DORA, encapsulation, D-A-S</td></tr>
+          <tr><td>match</td><td>Pair concept–layer–function</td></tr>
+          <tr><td>fill</td><td>Fill in the standard term/formula</td></tr>
+          <tr><td>output</td><td>Compute step by step, state units clearly</td></tr>
+          <tr><td>bug</td><td>Suspect averaging, units, "−2"</td></tr>
+          <tr><td>essay</td><td>Definition → comparison → example</td></tr>
+        </table>
+        <p><b>4-step process:</b> ① identify type &amp; concept ② write the original formula/definition ③ substitute/table it, unify units ④ check traps → conclude.</p>
+        <p><b>Memorize:</b> 4 delay types · Nyquist · CRC · subnetting/mask · OSPF cost · LS-DV · ALOHA 18.4/36.8% · GBN/SR window.</p>
+        <p><b>Strategy:</b> do easy questions first; for computation questions write the formula to earn step marks; for essay questions present a clear structure.</p>
+        <p><b>Time allocation:</b> prioritize high-mark questions; leave ~10% of time to recheck units and traps.</p>
+        <p><b>Essay questions:</b> give a short definition → comparison table → a concise numeric/example to earn full marks.</p>
+        <p><b>Final checklist:</b> units (bit/byte, s/ms) · "−2 hosts" · offset ×8 · correct algorithm (LS or DV).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="no-print" style="text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px">IT4593E – Computer Networks · Study Program &amp; A4 Cheatsheet · compiled from Chapters 1–4 &amp; Revision Hub.</p>
+</div>
+<script>
+(function(){
+  var bar=document.getElementById('tabbar'); if(!bar) return;
+  var tabs=[].slice.call(bar.querySelectorAll('button'));
+  var panels=[].slice.call(document.querySelectorAll('.panel'));
+  function show(id,keep){
+    panels.forEach(function(p){p.classList.toggle('active',p.id===id)});
+    tabs.forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===id)});
+    if(history.replaceState){history.replaceState(null,'','#'+id)}
+    if(!keep) window.scrollTo({top:0,behavior:'smooth'});
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-tab'))})});
+  var h=location.hash.replace(/^#/,'');
+  var el=h?document.getElementById(h):null;
+  if(el&&el.classList.contains('panel')) show(h);
+  else if(el&&el.closest('.panel')){ show(el.closest('.panel').id,true); requestAnimationFrame(function(){ el.scrollIntoView({block:'start'}); }); }
+})();
+</script>
+</body>
+</html>

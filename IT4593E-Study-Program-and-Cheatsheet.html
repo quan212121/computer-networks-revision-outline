@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT4593E – Chương trình học &amp; Cheatsheet A4 (Chương 1–4)</title>
+<style>
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --surface-2:#f4f6fa; --ink:#111827; --muted:#4b5563; --faint:#8a94a3;
+  --line:#dde3ec; --line-2:#c7d0dd;
+  --accent:#3b34c4; --accent-soft:#eceafe; --accent-line:#c3bdf6;
+  --c1:#0b7a4b; --c1s:#e6f6ee; --c2:#b3540a; --c2s:#fdf1e3;
+  --c3:#0f6ea8; --c3s:#e7f3fb; --c4:#a8174a; --c4s:#fdeaf1;
+  --warn:#9a6200; --warn-soft:#fdf3dd; --bad:#c4372c; --bad-soft:#fceceb; --good:#15864a; --good-soft:#e9f7ef;
+  --sans:"Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:"Cascadia Code",Consolas,"SF Mono","Roboto Mono",ui-monospace,monospace;
+  --shadow:0 1px 2px rgba(17,24,39,.05),0 10px 26px -14px rgba(17,24,39,.2);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1117; --surface:#161c24; --surface-2:#1c232c; --ink:#e6ebf2; --muted:#9aa7b6; --faint:#6b7787;
+    --line:#28313d; --line-2:#36414f;
+    --accent:#a79bff; --accent-soft:#201d3d; --accent-line:#413a78;
+    --c1:#4bd69c; --c1s:#12291f; --c2:#f0a54b; --c2s:#2b2011;
+    --c3:#63b8ec; --c3s:#102434; --c4:#f077a6; --c4s:#2c1420;
+    --warn:#f0b64a; --warn-soft:#2b2412; --bad:#ff8177; --bad-soft:#2d1715; --good:#4bd69c; --good-soft:#122a1f;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -16px rgba(0,0,0,.7);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans)}
+h1,h2,h3,h4{line-height:1.22;letter-spacing:-.01em;margin:0}
+h1{font-size:29px;font-weight:800}
+h2{font-size:22px;font-weight:800;margin-bottom:4px}
+h3{font-size:17px;font-weight:750}
+h4{font-size:14.5px;font-weight:700}
+p{margin:.45em 0}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.92em}
+:not(pre)>code{background:var(--surface-2);border:1px solid var(--line);padding:.05em .35em;border-radius:5px;white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+
+/* ---- layout ---- */
+.wrap{max-width:1180px;margin:0 auto;padding:26px 22px 80px}
+header.hero{background:linear-gradient(135deg,var(--accent),#6b5cf0);color:#fff;border-radius:18px;padding:28px 30px;box-shadow:var(--shadow)}
+header.hero h1{color:#fff}
+header.hero .sub{color:#ece9ff;margin-top:6px;font-size:15.5px;max-width:78ch}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hero-tags span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 11px;border-radius:99px;font-size:12.5px;font-weight:600}
+.lang-switch{margin-top:16px}
+.lang-switch a{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;text-decoration:none;padding:8px 15px;border-radius:99px;font-weight:650;font-size:13px}
+.lang-switch a:hover{background:rgba(255,255,255,.3)}
+/* ---- tabs / pages ---- */
+.tabbar{position:sticky;top:0;z-index:60;display:flex;gap:6px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;margin:18px 0 10px;box-shadow:var(--shadow)}
+.tabbar button{font:650 13px var(--sans);padding:8px 13px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;transition:.13s;white-space:nowrap}
+.tabbar button:hover{background:var(--surface-2);color:var(--ink)}
+.tabbar button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabbar button .n{font:700 11px var(--mono);opacity:.85;margin-right:6px}
+.panel{display:none}
+.panel.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+section.block{margin-top:34px;scroll-margin-top:14px}
+.block-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.pill{font:700 11.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:20px 22px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+
+/* ---- session cards ---- */
+.session{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+.session .shead{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.session .snum{font:800 22px/1 var(--mono);color:var(--accent);flex:none}
+.session .stitle{flex:1;min-width:220px}
+.session .stitle b{display:block;font-size:16.5px;font-weight:750}
+.session .stitle small{color:var(--muted);font-size:12.5px;font-family:var(--mono)}
+.tag{font:600 11px/1 var(--mono);padding:5px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:var(--surface-2);white-space:nowrap}
+.subhead{margin:14px 0 5px;font:700 12px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+ul.tight{margin:4px 0;padding-left:20px}
+ul.tight li{margin:3px 0}
+.objectives li{font-weight:550}
+.mistake{background:var(--warn-soft);border-radius:10px;padding:10px 13px;font-size:13.6px;border:1px solid #f0dcae}
+.mistake b{color:var(--warn)}
+.example{background:var(--surface-2);border-radius:10px;padding:11px 14px;border:1px solid var(--line);font-size:13.6px}
+.example .lbl{font:700 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--c3);display:block;margin-bottom:5px}
+.practice{background:var(--accent-soft);border-radius:10px;padding:10px 13px;font-size:13.6px;border:1px solid var(--accent-line)}
+.practice .lbl{font:700 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:5px}
+
+/* ---- tables ---- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow);margin-bottom:18px}
+table.cmp{border-collapse:collapse;font-size:13.4px;min-width:640px}
+table.cmp caption{caption-side:top;text-align:left;font-weight:750;font-size:15px;padding:12px 14px 8px;color:var(--ink)}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 11px;vertical-align:top;text-align:left}
+table.cmp thead th{background:var(--surface-2);font-weight:700;font-size:12.5px;position:sticky;top:0}
+table.cmp tbody th{background:var(--surface-2);font-weight:650;white-space:nowrap}
+table.cmp tr:nth-child(even) td{background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+.bad{color:var(--bad);font-weight:600}
+.good{color:var(--good);font-weight:600}
+.no{color:var(--bad);font-weight:700}
+.yes{color:var(--good);font-weight:700}
+
+/* ---- question types ---- */
+.qtype{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+.qtype .qh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qtype .qcode{font:700 12px/1 var(--mono);background:var(--accent);color:#fff;padding:6px 9px;border-radius:8px}
+.qtype .qname{font-weight:750;font-size:15.5px}
+.qtype .qcount{margin-left:auto;font:600 12px var(--mono);color:var(--muted);background:var(--surface-2);border:1px solid var(--line);padding:5px 9px;border-radius:99px}
+.qmeta{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13.6px;margin-top:12px}
+.qmeta dt{font-weight:700;color:var(--muted)}
+.qmeta dd{margin:0}
+.template{font-family:var(--mono);font-size:12.5px;background:var(--surface-2);border:1px dashed var(--line-2);border-radius:9px;padding:10px 12px;white-space:pre-wrap;margin-top:8px}
+
+/* ---- cheatsheet A4 ---- */
+.cs-note{background:var(--warn-soft);border:1px solid #f0dcae;border-radius:12px;padding:12px 15px;font-size:13.5px;margin-bottom:16px}
+.sheet-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:var(--surface);border-radius:99px;padding:9px 16px;font-weight:650;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* A4 sheet: 8 ô/mặt (2 cột × 4 hàng). Cheatsheet gồm 2 mặt = 16 ô. */
+.sheet{
+  width:210mm;height:297mm;background:#fff;color:#111;
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);
+  gap:2mm;padding:2.2mm;margin:0 auto;box-shadow:var(--shadow);border:1px solid var(--line);
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+.sheet+.sheet{margin-top:10mm}
+.sheet-label{max-width:210mm;margin:14px auto 6px;font:700 12.5px var(--mono);color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.cell{border:1.1px solid #334155;border-radius:1.6mm;padding:1.3mm 1.6mm;overflow:hidden;display:flex;flex-direction:column;background:#fff;scroll-margin-top:64px}
+.cell h3{font-size:6.6pt;font-weight:800;color:#fff;background:#3b34c4;border-radius:1mm;padding:.8mm 1.5mm;margin:-0.15mm -0.15mm .9mm;letter-spacing:.01em;line-height:1.12}
+.cell.c1 h3{background:#0b7a4b}.cell.c2 h3{background:#b3540a}.cell.c3 h3{background:#0f6ea8}.cell.c4 h3{background:#a8174a}
+.cell .bd{flex:1;overflow:hidden;font-size:6.1pt;line-height:1.26;column-fill:auto}
+.cell .bd p{margin:.4mm 0}
+.cell .bd ul{margin:.4mm 0;padding-left:2.6mm}
+.cell .bd li{margin:.18mm 0}
+.cell .bd b{color:#111}
+.cell .k{color:#0f6ea8;font-weight:700}
+.cell .w{color:#c4372c;font-weight:700}
+.cell .g{color:#0b7a4b;font-weight:700}
+.cell table{width:100%;border-collapse:collapse;font-size:5.75pt;margin:.5mm 0}
+.cell table th,.cell table td{border:.5px solid #94a3b8;padding:.3mm .7mm;text-align:left;vertical-align:top;line-height:1.18}
+.cell table th{background:#eef1f6;font-weight:700}
+.code{font-family:Consolas,monospace;font-size:5.85pt;background:#f1f5f9;border-left:1.2mm solid #3b34c4;padding:.6mm 1.1mm;border-radius:.8mm;margin:.6mm 0;line-height:1.28;white-space:pre-wrap}
+.mini{font-family:Consolas,monospace;background:#eef1f6;padding:.1mm .6mm;border-radius:.6mm}
+
+/* ---- print ---- */
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff}
+  .no-print,.tabbar,header.hero{display:none!important}
+  .wrap{max-width:none;padding:0;margin:0}
+  /* Chỉ in phần cheatsheet (#p4); ẩn mọi panel lý thuyết */
+  .panel{display:none!important}
+  #p4{display:block!important;margin:0!important}
+  #p4>.block-head,.cs-note,.sheet-label{display:none!important}
+  .sheet{box-shadow:none;border:0;margin:0!important;width:210mm;height:297mm}
+  #p4 .sheet{page-break-after:always;break-after:page}
+  #p4 .sheet:last-of-type{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>IT4593E – Computer Networks · Chương trình học &amp; Cheatsheet A4</h1>
+  <p class="sub">Tài liệu tổng hợp từ <b>Chapter 1–4</b> (Concept, Physical, Data link, Network layer) và ngân hàng đề <b>IT4593E Revision Hub</b>. Gồm 4 phần: (1) Chương trình học theo buổi, (2) Bảng so sánh điểm dễ nhầm, (3) Phân loại &amp; đánh giá dạng bài, (4) Cheatsheet A4 — 2 mặt × 8 ô = 16 phần đều nhau.</p>
+  <div class="hero-tags">
+    <span>40 khái niệm trọng tâm</span>
+    <span>15 buổi học</span>
+    <span>~990 câu hỏi / 8 dạng bài</span>
+    <span>Cheatsheet in 2 trang A4 (16 ô)</span>
+  </div>
+  <div class="lang-switch no-print"><a href="IT4593E-Study-Program-and-Cheatsheet-EN.html" hreflang="en">English version &rarr;</a></div>
+</header>
+
+<nav class="tabbar no-print" id="tabbar">
+  <button type="button" data-tab="c1" class="active"><span class="n">1</span>Chương 1 · Nền tảng</button>
+  <button type="button" data-tab="c2"><span class="n">2</span>Chương 2 · Physical</button>
+  <button type="button" data-tab="c3"><span class="n">3</span>Chương 3 · Data Link</button>
+  <button type="button" data-tab="c4"><span class="n">4</span>Chương 4 · Network</button>
+  <button type="button" data-tab="p2"><span class="n">5</span>Điểm dễ nhầm</button>
+  <button type="button" data-tab="p3"><span class="n">6</span>Dạng bài &amp; mẹo</button>
+  <button type="button" data-tab="p4"><span class="n">7</span>Cheatsheet A4</button>
+</nav>
+
+<!-- ============================= PART 1 / CH1 ============================= -->
+<div class="panel active" id="c1">
+  <div class="block-head">
+    <span class="pill">Phần 1</span>
+    <h2>Chương trình học chi tiết theo từng buổi</h2>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <p><b>Cấu trúc mỗi buổi:</b> <i>Mục tiêu học tập</i> (đo lường được) → <i>Nội dung trọng tâm</i> → <i>Điểm dễ nhầm</i> → <i>Ví dụ minh họa</i> → <i>Bước thực hành</i>. Lộ trình đi từ khái niệm → cơ chế → tính toán → vận dụng, theo đúng thứ tự tầng (Ch.1 tổng quan → Ch.2 vật lý → Ch.3 liên kết dữ liệu → Ch.4 mạng).</p>
+  </div>
+
+  <!-- CH1 -->
+  <h3 style="margin:20px 0 10px;color:var(--c1)">Chương 1 — Concept of Computer Networks (3 buổi)</h3>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">01</div>
+      <div class="stitle"><b>Khái niệm mạng, kiến trúc &amp; protocol, topology</b><small>ch1-c1 · ch1-c2 · ch1-c3</small></div>
+      <span class="tag">Nền tảng</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Định nghĩa được "mạng máy tính" và "protocol" (cú pháp – ngữ nghĩa – thời điểm).</li>
+      <li>Phân biệt <b>network edge</b> (host/end system) với <b>network core</b> (router/switch) — lưu ý switch <i>không</i> là end device.</li>
+      <li>Nhận diện và so sánh 6 topology: bus, ring, star, tree, mesh, hybrid.</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>Lịch sử: ARPANET 1969 (2 nút → 4 nút UCLA/SRI/UCSB/Utah, 56 kbps) → NSFNET 1981 → TCP/IP từ 1980.</li>
+      <li>Kiến trúc mạng = <b>topology</b> (cách nối) + <b>protocol</b> (luật trao đổi).</li>
+      <li>Mô hình chức năng: client–server (tập trung) vs peer-to-peer (ngang hàng); PSTN đặt "trí tuệ" trong mạng, Internet đặt ở biên.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> topology là "hình dạng" vật lý/logic của các nút, <i>không</i> phải giao thức; và <b>hub/switch/router đều không phải</b> end system dù có gắn vào mạng.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ</span>Mạng LAN văn phòng: các PC nối vào 1 switch trung tâm → <b>star topology</b>; switch là network core, PC là network edge.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>1) Vẽ lại 6 topology và ghi ưu/nhược (chi phí cáp, khả năng chịu lỗi). 2) Kể tên 3 protocol quen thuộc (HTTP, TCP, IP) và chỉ ra nó nằm ở đâu trong mạng.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">02</div>
+      <div class="stitle"><b>Phân loại theo quy mô; Circuit switching vs Packet switching</b><small>ch1-c4 · ch1-c5 · ch1-c6</small></div>
+      <span class="tag">Cơ chế</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Phân loại mạng theo quy mô: PAN &lt; LAN &lt; MAN &lt; WAN &lt; Internet (kèm quan hệ tốc độ ↔ phạm vi).</li>
+      <li>Trình bày 4 bước chuyển mạch kênh (yêu cầu kênh → dành trước tài nguyên → truyền → giải phóng).</li>
+      <li>Giải thích vì sao chuyển mạch gói dùng kênh hiệu quả hơn (dùng chung, theo nhu cầu).</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>Circuit switching: dành trước tài nguyên, đảm bảo chất lượng, nhưng lãng phí khi im lặng. Ví dụ: mạng điện thoại PSTN.</li>
+      <li>Packet switching: chia dữ liệu thành gói, dùng chung đường (statistical multiplexing) → hiệu suất cao, có thể trễ/mất gói.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> "10 Mb/s cho user 1 Mb/s" — circuit chỉ nhận <b>10</b> user (giữ chỗ đỉnh), packet có thể nhận ~<b>30</b> user vì xác suất cùng bận rất nhỏ.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ tính</span>Link 1 Mb/s; mỗi user cần 100 kb/s, bận 10% thời gian → circuit: 10 user; packet: ~35 user.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Lập bảng circuit vs packet theo 5 tiêu chí: dành trước tài nguyên, số user, trễ, mất gói, ví dụ ứng dụng.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">03</div>
+      <div class="stitle"><b>Delay/RTT, bandwidth–throughput, mô hình OSI/TCP-IP, encapsulation</b><small>ch1-c7 · ch1-c8 · ch1-c9 · ch1-c10</small></div>
+      <span class="tag">Tính toán + Mô hình</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Tính 4 thành phần nodal delay và RTT; xác định đường truyền <b>bottleneck</b>.</li>
+      <li>Xếp đúng 7 tầng OSI và 4/5 tầng TCP/IP; ánh xạ protocol vào tầng.</li>
+      <li>Phát biểu nguyên lý đóng gói: <b>PDU(N) = PCI(N) + SDU(N)</b>, và <b>SDU(N−1) = PDU(N)</b>.</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li><span class="mono">d_nodal = d_proc + d_queue + d_trans + d_prop</span>; <span class="mono">d_trans = L/R</span>; <span class="mono">d_prop = d/s</span>.</li>
+      <li>Throughput end-to-end = <b>min(R1…Rn)</b>; store-and-forward N hop ⇒ <span class="mono">N·(L/R)</span>.</li>
+      <li>RTT = trễ khứ hồi (đi + về + xử lý tại đích); TCP dùng RTT để tính RTO.</li>
+      <li>MTU, BER, bandwidth: MTU là kích thước payload tối đa của một frame.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> bandwidth ≠ throughput (bandwidth là khả năng của link, throughput là thực tế đo được, bị chặn bởi bottleneck); delay <b>transmission</b> phụ thuộc kích thước gói, delay <b>propagation</b> phụ thuộc khoảng cách.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ tính</span>Gói 1000 byte, R=10 Mb/s, d=400 km, s=2×10⁸ m/s. L/R = 8000/10⁷ = 800 µs; d/s = 400000/2×10⁸ = 2000 µs ⇒ tổng <b>2800 µs</b>.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>1) Vẽ bảng 7 tầng OSI ↔ 5 tầng TCP/IP và điền PDU từng tầng. 2) Xếp thứ tự: HTTP → TCP segment → IP datagram → Ethernet frame → Signal.</div>
+  </article>
+
+</div>
+
+<!-- ============================= CH2 ============================= -->
+<div class="panel" id="c2">
+  <h3 style="margin:26px 0 10px;color:var(--c2)">Chương 2 — Physical Layer (3 buổi)</h3>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">04</div>
+      <div class="stitle"><b>Vai trò tầng vật lý; môi trường đồng (twisted pair, coax, UTP)</b><small>ch2-c1 · ch2-c2 · ch2-c3</small></div>
+      <span class="tag">Truyền dẫn</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Nêu chức năng tầng vật lý: truyền chuỗi bit thô qua môi trường, định nghĩa giao diện &amp; tốc độ.</li>
+      <li>So sánh cáp xoắn đôi (STP/UTP) và cáp đồng trục; đọc chuẩn UTP (Cat5e/Cat6) và cách bấm T568A/B.</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>Twisted pair: xoắn để giảm nhiễu (crosstalk/EMI); UTP phổ biến LAN, STP chống nhiễu tốt hơn, đắt hơn.</li>
+      <li>Coaxial: lõi + lưới bọc, chống nhiễu tốt, dùng truyền hình/cáp cũ (10BASE2/5).</li>
+      <li>Chuẩn cáp: 10BASE-T, 100BASE-TX, 1000BASE-T; giới hạn chiều dài 100 m.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> STP = <i>Shielded</i> Twisted Pair (có vỏ chống nhiễu), không phải "Spanning Tree Protocol" trong ngữ cảnh này.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ</span>1000BASE-T chạy trên UTP Cat5e/6, tối đa 100 m; muốn xa hơn phải dùng cáp quang.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Lập bảng 3 loại cáp: tốc độ, khoảng cách, chống nhiễu, chi phí, ứng dụng.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">05</div>
+      <div class="stitle"><b>Cáp quang &amp; vô tuyến; chế độ truyền; giao diện DTE/DCE</b><small>ch2-c4 · ch2-c5 · ch2-c6</small></div>
+      <span class="tag">Truyền dẫn</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Phân biệt multimode (stepped/graded index) và single-mode; nêu ưu điểm quang (băng thông, chống nhiễu, bảo mật).</li>
+      <li>Phân biệt simplex / half-duplex / full-duplex; serial vs parallel; DTE (thiết bị đầu cuối) vs DCE (thiết bị truyền dẫn).</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>Vô tuyến: radio (xuyên vật cản, đa đường), microwave (tầm nhìn thẳng), infrared (ngắn, không xuyên tường).</li>
+      <li>Serial: 1 bit/lần, đi xa, rẻ ⇒ dùng WAN; Parallel: nhiều bit/lần, nhanh nhưng lệch bit (skew) ⇒ khoảng cách ngắn.</li>
+      <li>DTE (PC, router) ↔ DCE (modem, CSU/DSU) cung cấp clock; chuẩn giao diện RS-232, V.35.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> full-duplex truyền đồng thời 2 chiều (như điện thoại), half-duplex luân phiên (như bộ đàm), simplex một chiều (như TV phát).</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ</span>Cáp quang single-mode truyền hàng chục km trục xương sống; multimode dùng trong tòa nhà, khoảng cách ngắn hơn.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Vẽ sơ đồ DTE–DCE–DTE cho đường thuê bao và ghi ai cấp clock.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">06</div>
+      <div class="stitle"><b>Mã đường (line coding), Nyquist, điều chế &amp; PCM</b><small>ch2-c7 · ch2-c8 · ch2-c9 · ch2-c10</small></div>
+      <span class="tag">Tính toán + Tín hiệu</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Vẽ dạng sóng 6 mã đường: NRZ-L, NRZ-I, Bipolar AMI, Pseudoternary, Manchester, Differential Manchester.</li>
+      <li>Áp dụng Nyquist rate = 2B và quan hệ baud ↔ bit rate.</li>
+      <li>Phân biệt điều chế số–tương tự (ASK/OOK, FSK, PSK) và số hóa tương tự (PCM).</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>NRZ-L: mức theo bit; NRZ-I: đảo mức khi gặp bit 1; AMI: 0 = không tín hiệu, 1 = đảo dấu luân phiên; Pseudoternary: ngược lại AMI.</li>
+      <li>Manchester: chuyển mức giữa bit (tự đồng bộ); Differential Manchester: luôn chuyển giữa bit, 0 thêm chuyển ở đầu bit.</li>
+      <li>Nyquist rate = <b>2B</b> (pulse/s); tốc độ dữ liệu = <span class="mono">2B·log₂M</span> bps (M mức tín hiệu).</li>
+      <li>PCM: lấy mẫu (Nyquist–Shannon: fs ≥ 2f_max) → lượng tử hóa → mã hóa. Delta Modulation: mã hóa độ biến thiên.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> baud (số ký hiệu/giây) ≠ bit rate (số bit/giây); bit rate = baud × log₂M. Manchester có độ hiệu quả băng thông thấp nhưng tự đồng bộ tốt.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ tính</span>B = 3 kHz, M = 4 mức ⇒ Nyquist rate = 6k baud; data rate = 6000×log₂4 = <b>12 000 bps</b>.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Cho chuỗi bit <span class="mono">1 0 1 1 0 0 1</span>, vẽ dạng sóng cho từng mã đường và chỉ ra mã nào chống DC tốt nhất.</div>
+  </article>
+
+</div>
+
+<!-- ============================= CH3 ============================= -->
+<div class="panel" id="c3">
+  <h3 style="margin:26px 0 10px;color:var(--c3)">Chương 3 — Data Link Layer (4 buổi)</h3>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">07</div>
+      <div class="stitle"><b>Vai trò tầng liên kết dữ liệu; LLC/MAC; địa chỉ MAC</b><small>ch3-c1 · ch3-c2</small></div>
+      <span class="tag">Nền tảng</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Nêu 5 dịch vụ tầng datalink: framing, địa chỉ hóa, phát hiện lỗi, điều khiển lỗi/ARQ, điều khiển luồng.</li>
+      <li>Phân biệt sublayer LLC (logic) và MAC (điều khiển truy cập + địa chỉ); mô tả địa chỉ MAC 48-bit.</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>MAC 48-bit: 24-bit OUI (nhà sản xuất) + 24-bit số card; dạng hex <span class="mono">AA:BB:CC:DD:EE:FF</span>.</li>
+      <li>MAC là "phẳng" (phẳng, không phân cấp), dùng <b>hop-by-hop</b> trong cùng LAN; IP phân cấp, dùng end-to-end.</li>
+      <li>Broadcast MAC <span class="mono">FF:FF:FF:FF:FF:FF</span>.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> địa chỉ MAC đổi theo từng hop (mỗi router gỡ frame cũ, đóng gói frame mới), còn địa chỉ IP nguồn/đích giữ nguyên suốt hành trình.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ</span>A (HN) gửi cho B (TP.HCM): IP nguồn/đích không đổi qua 5 router, nhưng MAC nguồn/đích đổi 5 lần theo từng chặng.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Vẽ khung Ethernet và chỉ rõ vị trí MAC nguồn/đích, type/length, FCS.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">08</div>
+      <div class="stitle"><b>Phát hiện lỗi: parity, checksum, CRC</b><small>ch3-c3 · ch3-c4</small></div>
+      <span class="tag">Tính toán</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Phân biệt parity đơn/2 chiều, Internet checksum, và CRC.</li>
+      <li>Tính CRC: chọn R sao cho &lt;D,R&gt; chia hết cho G (mod 2); biết khả năng phát hiện burst error &lt; r+1 bit.</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>Parity đơn: phát hiện lỗi 1 bit (số bit 1 lẻ/chẵn); 2D parity có thể <b>sửa</b> lỗi.</li>
+      <li>Checksum: cộng 16-bit (bù 1), dùng ở tầng transport (UDP/TCP).</li>
+      <li>CRC: G có r+1 bit; R = phần dư của <span class="mono">D·2ʳ ÷ G</span> (mod 2). Dùng trong Ethernet/802.11. G dài → phát hiện lỗi tốt hơn.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> CRC dùng phép chia nhị phân <b>mod 2 (XOR)</b>, không mượn như chia số học thập phân. Kiểm tra: nếu &lt;D,R&gt; % G ≠ 0 ⇒ có lỗi.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ</span>D = 101110, G = 1001 (r=3): nối 3 bit 0 → 101110000 ÷ 1001 (XOR) ⇒ R = 011 ⇒ truyền 101110<b>011</b>.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Cho D và G cụ thể, tự tay chia mod 2 để tìm R; sau đó kiểm tra lại bằng cách chia &lt;D,R&gt; cho G.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">09</div>
+      <div class="stitle"><b>Điều khiển lỗi (ARQ) &amp; điều khiển luồng (sliding window)</b><small>ch3-c5 · ch3-c6</small></div>
+      <span class="tag">Giao thức</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Phân biệt Stop-and-Wait ARQ, Go-Back-N (GBN), Selective Reject (SR).</li>
+      <li>Tính hiệu suất/đường ống (pipelining) với kích thước cửa sổ; hiểu piggybacking.</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>Stop-and-Wait: gửi 1 frame, đợi ACK; hiệu suất thấp khi RTT lớn.</li>
+      <li>GBN: cửa sổ W, ACK tích lũy, gửi lại từ frame lỗi trở đi; W ≤ 2ⁿ−1 (n-bit số thứ tự).</li>
+      <li>Selective Reject: chỉ gửi lại frame lỗi, cần buffer + ACK riêng; W ≤ 2ⁿ⁻¹.</li>
+      <li>Piggybacking: gắn ACK vào frame dữ liệu chiều ngược lại.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> GBN gửi lại <i>nhiều</i> frame, SR gửi lại <i>một</i>; kích thước cửa sổ tối đa GBN = 2ⁿ−1, SR = 2ⁿ⁻¹ (vì cần phân biệt frame mới/cũ).</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ</span>Nếu RTT lớn hơn thời gian truyền 1 frame nhiều lần, Stop-and-Wait chỉ dùng ~10% kênh; tăng cửa sổ W sẽ tăng hiệu dụng.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Cho chuỗi frame và mô phỏng lỗi ở frame #3; vẽ timeline cho cả 3 cơ chế và so sánh số frame gửi lại.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">10</div>
+      <div class="stitle"><b>Điều khiển truy cập đường truyền; Ethernet/802.11/VLAN; switch &amp; thiết bị LAN</b><small>ch3-c7 · ch3-c8 · ch3-c9 · ch3-c10</small></div>
+      <span class="tag">Tổng hợp</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Phân 3 nhóm MAC: channel division (FDMA/TDMA/CDMA), random access (ALOHA, CSMA, CSMA/CA, CSMA/CD), taking turns (polling, Token Ring).</li>
+      <li>So sánh hoạt động Ethernet (802.3), WiFi (802.11), VLAN (802.1Q); phân biệt repeater/hub/bridge/switch.</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>Pure ALOHA hiệu suất tối đa 18.4% (1/2e); Slotted ALOHA 36.8% (1/e).</li>
+      <li>CSMA/CD (hữu tuyến): nghe trước khi gửi, phát hiện xung đột, backoff nhị phân lũy tiến. CSMA/CA (vô tuyến): tránh xung đột, dùng ACK, DIFS/SIFS, RTS/CTS.</li>
+      <li>Switch tự học MAC: ghi nguồn vào bảng, forward theo đích, flood nếu chưa biết. Mỗi port là 1 collision domain; VLAN 802.1Q tách broadcast domain logic.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> CD chỉ dùng khi <i>phát hiện</i> được xung đột (hữu tuyến); WiFi không phát hiện xung đột tốt nên dùng CA (tránh). Hub = 1 collision domain, switch = mỗi port 1 collision domain, router tách broadcast domain.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ</span>8 máy nối 1 hub ⇒ 1 miền xung đột (phải CSMA/CD); thay bằng switch ⇒ 8 miền xung đột, có thể full-duplex.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Vẽ bảng so sánh hub/switch/bridge/router theo: tầng, miền xung đột/broadcast, bảng chuyển tiếp, full-duplex.</div>
+  </article>
+
+</div>
+
+<!-- ============================= CH4 ============================= -->
+<div class="panel" id="c4">
+  <h3 style="margin:26px 0 10px;color:var(--c4)">Chương 4 — Network Layer (4 buổi)</h3>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">11</div>
+      <div class="stitle"><b>Địa chỉ IPv4, classful, subnetting &amp; CIDR</b><small>ch4-c1 · ch4-c2</small></div>
+      <span class="tag">Tính toán</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Đọc/viết địa chỉ IPv4, phân lớp A/B/C/D/E và mặt nạ mặc định.</li>
+      <li>Chia subnet, tính số subnet/host, xác định network &amp; broadcast; dùng CIDR và VLSM.</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>32 bit; Class A /8 (0–127), B /16 (128–191), C /24 (192–223), D multicast (224–239), E dự trữ.</li>
+      <li>Địa chỉ mạng (tất cả bit host = 0) và broadcast (tất cả bit host = 1) không gán cho host.</li>
+      <li>Số subnet = 2^(bit mượn); số host/subnet = 2^(bit host) − 2.</li>
+      <li>CIDR: <span class="mono">a.b.c.d/n</span>; VLSM cho phép mặt nạ khác nhau.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> "host khả dụng" phải trừ 2 (network + broadcast); mặt nạ <span class="mono">/26</span> = 255.255.255.192 cho 4 subnet, mỗi subnet 62 host.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ tính</span>192.168.1.0/26 → bước nhảy 64: các dải .0, .64, .128, .192; mỗi dải 62 host; broadcast của subnet đầu là 192.168.1.63.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Cho 172.16.0.0/16, chia thành các subnet /22; liệt kê network/broadcast/range của 3 subnet đầu.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">12</div>
+      <div class="stitle"><b>Gói IP, phân mảnh; routing, forwarding &amp; longest prefix matching</b><small>ch4-c3 · ch4-c4</small></div>
+      <span class="tag">Tính toán + Cơ chế</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Đọc header IPv4 (20–60 byte) và các trường chính; phân mảnh theo MTU.</li>
+      <li>Phân biệt routing (toàn cục, chọn đường) và forwarding (cục bộ, chuyển gói); áp dụng longest prefix matching.</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>Trường: version, IHL, TTL, protocol, checksum, source/dest IP, flags (DF/MF), fragment offset (đơn vị 8 byte).</li>
+      <li>MTU Ethernet 1500 byte; payload mảnh phải là bội số của 8.</li>
+      <li>Forwarding table: match tiền tố dài nhất. Destination-based, có thể có default route.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> fragment offset tính theo đơn vị <b>8 byte</b> (nên chia payload phải bội 8); TTL giảm mỗi router, hết TTL ⇒ ICMP time exceeded (không phải lỗi định tuyến).</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ tính</span>Datagram 3000 byte + header 20 ⇒ 3020 byte, MTU 1500 ⇒ payload mỗi mảnh ≤ 1480. Chia 1480/1480/20 ⇒ offset 0, 185, 370 (1480/8=185).</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Bảng chuyển tiếp có các tiền tố 10.0.0.0/8, 10.1.0.0/16, 10.1.2.0/24; cho đích 10.1.2.5 → chọn /24 (longest match).</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">13</div>
+      <div class="stitle"><b>ICMP/TTL/ping/traceroute, NAT, ARP, DHCP, IPv6</b><small>ch4-c5 · ch4-c6 · ch4-c7 · ch4-c8</small></div>
+      <span class="tag">Giao thức hỗ trợ</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Giải thích ICMP và cách ping/traceroute dùng nó; phân biệt NAT tĩnh/động/PAT.</li>
+      <li>Mô tả ARP (IP→MAC), DHCP (DORA), và đặc điểm IPv6.</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>ICMP: thông báo lỗi &amp; chẩn đoán; ping dùng echo request/reply; traceroute tăng dần TTL.</li>
+      <li>NAT: tĩnh (1–1), động (pool), PAT/overload (nhiều trong → 1 ngoài, dùng cổng).</li>
+      <li>ARP: trong cùng LAN, IP→MAC; DHCP: DISCOVER/OFFER/REQUEST/ACK (DORA), cấp IP động.</li>
+      <li>IPv6: 128-bit, bỏ checksum header, không phân mảnh ở router, hỗ trợ SLAAC, header cố định 40 byte.</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> ARP hoạt động trong 1 LAN (broadcast), không định tuyến qua router; NAT làm mất tính end-to-end (địa chỉ trong bị ẩn).</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ</span>Mở web: DHCP cấp IP → ARP tìm MAC gateway → DNS phân giải tên → TCP handshake → HTTP.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Viết bảng so sánh IPv4 vs IPv6 (độ dài, header, checksum, phân mảnh, cấu hình, NAT).</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">14</div>
+      <div class="stitle"><b>Thuật toán định tuyến (LS/DV); AS, RIP, OSPF, BGP</b><small>ch4-c9 · ch4-c10</small></div>
+      <span class="tag">Thuật toán</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Chạy tay Dijkstra (link-state) và Bellman-Ford (distance-vector); hiểu hội tụ &amp; count-to-infinity.</li>
+      <li>Phân biệt intra-AS (RIP/OSPF) và inter-AS (BGP); đọc trường AS-PATH, LOCAL_PREF, MED.</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>LS: mỗi router biết toàn bộ topology, chạy Dijkstra, O(n²); thông điệp O(nE).</li>
+      <li>DV: bạn của bạn là bạn — <span class="mono">Dx(y) = min_v { c(x,v) + Dv(y) }</span>; "good news travels fast, bad news travels slow".</li>
+      <li>RIP: DV, metric = hop (tối đa 15, 16 = vô cực), cập nhật 30s, invalid 180s, flush 240s; split horizon/poison reverse.</li>
+      <li>OSPF: LS, cost = 10⁸/bandwidth, vùng/backbone, DR/BDR, Hello 10s, xác thực.</li>
+      <li>BGP: path-vector, eBGP/iBGP, chọn đường theo LOCAL_PREF → AS-PATH → ORIGIN → MED → …</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> DV có thể đếm tới vô cực (bad news slow) → cần split horizon/poison reverse/giới hạn 15 hop; OSPF dùng cost (băng thông), RIP dùng hop count.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ</span>Link-cost đổi từ 4 → 60 giữa y–x: y nghe z nói đường 5 nên tưởng "6 via z", rồi vòng lặp lên 7,8,9… (count-to-infinity).</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Cho topology 5–6 nút có trọng số, chạy Dijkstra từ nút nguồn và lập bảng distance vector từng bước; so sánh kết quả.</div>
+  </article>
+
+  <article class="session">
+    <div class="shead">
+      <div class="snum">15</div>
+      <div class="stitle"><b>Tổng ôn &amp; luyện đề (mock exam)</b><small>Toàn bộ ch1–c4</small></div>
+      <span class="tag">Ôn tập</span>
+    </div>
+    <div class="subhead">Mục tiêu học tập</div>
+    <ul class="tight objectives">
+      <li>Hệ thống lại 40 khái niệm bằng sơ đồ tư duy tầng.</li>
+      <li>Luyện 8 dạng bài với áp lực thời gian; tự chấm bằng rubric.</li>
+    </ul>
+    <div class="subhead">Nội dung trọng tâm</div>
+    <ul class="tight">
+      <li>Sprint 20 phút: viết ra giấy trắng mọi công thức (delay, Nyquist, CRC, subnetting, OSPF cost) và bảng so sánh.</li>
+      <li>Làm 10 câu hỏi hỗn hợp (mcq/multi), 3 bài tính (delay, subnetting, CRC), 2 câu tự luận (so sánh/giải thích).</li>
+    </ul>
+    <div class="mistake"><b>Dễ nhầm:</b> câu tự luận phải nêu <i>so sánh 2 chiều</i> và ví dụ; câu tính phải ghi đơn vị và các bước.</div>
+    <div class="example" style="margin-top:10px"><span class="lbl">Ví dụ</span>Đề "So sánh CSMA/CD và CSMA/CA": trả lời theo bảng (môi trường, cơ chế, ACK, khi nào dùng) + 1 ví dụ mỗi loại.</div>
+    <div class="practice" style="margin-top:10px"><span class="lbl">Bước thực hành</span>Chấm theo rubric của Revision Hub; ghi lại câu sai vào sổ lỗi và phân loại theo 40 concept để ôn lại.</div>
+  </article>
+</div>
+
+<!-- ============================= PART 2 ============================= -->
+<div class="panel" id="p2">
+  <div class="block-head">
+    <span class="pill">Phần 2</span>
+    <h2>Bảng phân tích điểm dễ nhầm lẫn &amp; so sánh khái niệm tương đồng</h2>
+  </div>
+  <div class="card" style="margin-bottom:18px"><p>Mỗi bảng dưới đây đặt hai hay nhiều khái niệm <i>dễ nhầm</i> cạnh nhau theo cùng tiêu chí. Cột <b class="bad">đỏ</b> là bẫy thường gặp, cột <b class="good">xanh</b> là điểm cần nhớ.</p></div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>1. Circuit switching vs Packet switching</caption>
+      <thead><tr><th>Tiêu chí</th><th>Circuit switching</th><th>Packet switching</th></tr></thead>
+      <tbody>
+        <tr><th>Dành trước tài nguyên</th><td class="yes">Có (thiết lập kênh)</td><td class="no">Không (dùng theo nhu cầu)</td></tr>
+        <tr><th>Chia sẻ đường</th><td>Kênh riêng, độc quyền</td><td>Thống kê (statistical multiplexing)</td></tr>
+        <tr><th>Trễ / chất lượng</th><td>Ổn định, đảm bảo</td><td>Biến động, có thể mất gói</td></tr>
+        <tr><th>Hiệu quả kênh</th><td>Thấp khi im lặng</td><td>Cao</td></tr>
+        <tr><th>Số user (10 Mb/s, mỗi user 1 Mb/s)</th><td>10</td><td>~30</td></tr>
+        <tr><th>Ví dụ</th><td>PSTN (điện thoại)</td><td>Internet</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>2. Connection-oriented vs Connectionless</caption>
+      <thead><tr><th>Tiêu chí</th><th>Connection-oriented</th><th>Connectionless</th></tr></thead>
+      <tbody>
+        <tr><th>Thiết lập</th><td>Có bắt tay trước khi truyền</td><td>Không, gửi trực tiếp</td></tr>
+        <tr><th>Thứ tự / tin cậy</th><td>Đảm bảo thứ tự, tin cậy</td><td>Không đảm bảo</td></tr>
+        <tr><th>Đại diện</th><td>TCP, circuit switching</td><td>UDP, IP, packet switching</td></tr>
+        <tr><th>Trạng thái</th><td>Có trạng thái ở 2 đầu</td><td>Không trạng thái</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>3. Mô hình OSI (7 tầng) vs TCP/IP (4–5 tầng) — và protocol theo tầng</caption>
+      <thead><tr><th>OSI</th><th>TCP/IP (5 tầng)</th><th>PDU</th><th>Protocol / ví dụ</th></tr></thead>
+      <tbody>
+        <tr><th>7 Application</th><td rowspan="3">Application</td><td rowspan="3">Message/Data</td><td rowspan="3">HTTP, DNS, SMTP, FTP, DHCP</td></tr>
+        <tr><th>6 Presentation</th></tr>
+        <tr><th>5 Session</th></tr>
+        <tr><th>4 Transport</th><td>Transport</td><td>Segment (TCP) / Datagram (UDP)</td><td>TCP, UDP</td></tr>
+        <tr><th>3 Network</th><td>Internet/Network</td><td>Packet/Datagram</td><td>IP, ICMP, ARP, RIP, OSPF, BGP</td></tr>
+        <tr><th>2 Data link</th><td rowspan="2">Network access</td><td>Frame</td><td>Ethernet 802.3, 802.11, PPP, CSMA/CD</td></tr>
+        <tr><th>1 Physical</th><td>Bit</td><td>10BASE-T, quang, radio</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>4. Bốn loại "địa chỉ/danh tính" — cực dễ nhầm</caption>
+      <thead><tr><th>Loại</th><th>Tầng</th><th>Độ dài</th><th>Phạm vi</th><th>Ai dùng / ví dụ</th></tr></thead>
+      <tbody>
+        <tr><th>MAC address</th><td>Data link (2)</td><td>48-bit, hex</td><td>Cục bộ 1 LAN (hop-by-hop)</td><td>Card mạng; đổi mỗi chặng</td></tr>
+        <tr><th>IP address</th><td>Network (3)</td><td>32-bit (v4) / 128-bit (v6)</td><td>End-to-end, có phân cấp</td><td>Định tuyến; không đổi dọc đường</td></tr>
+        <tr><th>Port number</th><td>Transport (4)</td><td>16-bit</td><td>Trong 1 host</td><td>Phân biệt tiến trình; HTTP 80, HTTPS 443, DNS 53</td></tr>
+        <tr><th>Domain name</th><td>Application (7)</td><td>Chuỗi ký tự</td><td>Toàn cầu (DNS)</td><td>www.hust.edu.vn → IP</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>5. Đơn vị dữ liệu: SDU / PCI / PDU (quan hệ đóng gói)</caption>
+      <thead><tr><th>Thuật ngữ</th><th>Ý nghĩa</th><th>Ví dụ IP → Ethernet</th></tr></thead>
+      <tbody>
+        <tr><th>SDU(N)</th><td>Dữ liệu nhận từ tầng trên, tầng N coi là "trong suốt"</td><td>IP datagram khi giao cho Ethernet</td></tr>
+        <tr><th>PCI(N)</th><td>Header (và trailer ở tầng 2) do tầng N thêm vào</td><td>Header Ethernet (Dest/Src/Type) + FCS</td></tr>
+        <tr><th>PDU(N)</th><td>= PCI(N) + SDU(N)</td><td>Ethernet frame hoàn chỉnh</td></tr>
+        <tr><th>Quan hệ</th><td class="good">PDU(N) = PCI(N)+SDU(N); SDU(N−1)=PDU(N)</td><td>PDU(3) trở thành SDU(2)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>6. Chế độ truyền &amp; định dạng truyền</caption>
+      <thead><tr><th>Khái niệm</th><th>Đặc điểm</th><th>Ví dụ</th></tr></thead>
+      <tbody>
+        <tr><th>Simplex</th><td>Một chiều</td><td>TV phát, radio</td></tr>
+        <tr><th>Half-duplex</th><td>Hai chiều luân phiên (không đồng thời)</td><td>Bộ đàm walkie-talkie</td></tr>
+        <tr><th>Full-duplex</th><td>Hai chiều đồng thời</td><td>Điện thoại, Ethernet switch</td></tr>
+        <tr><th>Serial</th><td>1 bit/lần, đi xa, rẻ</td><td>WAN, USB</td></tr>
+        <tr><th>Parallel</th><td>n bit/lần, nhanh nhưng lệch (skew)</td><td>Cáp máy in cũ</td></tr>
+        <tr><th>DTE / DCE</th><td>DTE: đầu cuối (PC, router); DCE: modem/CSU-DSU cấp clock</td><td>Giao diện RS-232, V.35</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>7. Mã đường (line coding) — điểm dễ nhầm nhất chương 2</caption>
+      <thead><tr><th>Mã</th><th>Bit 0</th><th>Bit 1</th><th>Tự đồng bộ</th><th>Vấn đề</th></tr></thead>
+      <tbody>
+        <tr><th>NRZ-L</th><td>1 mức</td><td>Mức còn lại</td><td class="no">Không</td><td>Có DC, mất đồng bộ chuỗi dài</td></tr>
+        <tr><th>NRZ-I</th><td>Không đổi</td><td class="good">Đảo mức</td><td>Một phần</td><td>Có DC khi nhiều 0</td></tr>
+        <tr><th>Bipolar AMI</th><td>Không tín hiệu</td><td>Đảo dấu luân phiên (+/−)</td><td>Yếu</td><td>Không DC</td></tr>
+        <tr><th>Pseudoternary</th><td>Đảo dấu luân phiên</td><td>Không tín hiệu</td><td>Yếu</td><td>Ngược AMI</td></tr>
+        <tr><th>Manchester</th><td>Chuyển mức giữa bit (hướng nhất định)</td><td>Chuyển mức giữa bit (hướng ngược)</td><td class="yes">Có</td><td>Tốn băng thông</td></tr>
+        <tr><th>Diff. Manchester</th><td>Thêm chuyển ở đầu bit</td><td>Không thêm</td><td class="yes">Có</td><td>Luôn chuyển giữa bit</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>8. Thiết bị LAN: Repeater / Hub / Bridge / Switch / Router</caption>
+      <thead><tr><th>Thiết bị</th><th>Tầng</th><th>Miền xung đột</th><th>Miền broadcast</th><th>Đặc điểm</th></tr></thead>
+      <tbody>
+        <tr><th>Repeater</th><td>1</td><td>Chung</td><td>Chung</td><td>Khuếch đại/tái tạo tín hiệu</td></tr>
+        <tr><th>Hub</th><td>1</td><td class="bad">1 miền duy nhất</td><td>Chung</td><td>Quảng bá mọi bit ra mọi port</td></tr>
+        <tr><th>Bridge</th><td>2</td><td>Tách theo port</td><td>Chung</td><td>Forward/filter theo MAC</td></tr>
+        <tr><th>Switch</th><td>2</td><td class="good">Mỗi port 1 miền</td><td>Chung</td><td>Tự học MAC, full-duplex</td></tr>
+        <tr><th>Router</th><td>3</td><td>Mỗi port</td><td class="good">Tách broadcast (subnet)</td><td>Định tuyến IP</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>9. Phát hiện lỗi: Parity vs Checksum vs CRC</caption>
+      <thead><tr><th>Tiêu chí</th><th>Parity</th><th>Checksum</th><th>CRC</th></tr></thead>
+      <tbody>
+        <tr><th>Cơ chế</th><td>Thêm 1 bit (chẵn/lẻ)</td><td>Cộng 16-bit bù 1</td><td>Chia mod 2 cho G</td></tr>
+        <tr><th>Phát hiện</th><td>Lỗi 1 bit (2D parity sửa được)</td><td>Lỗi đơn giản</td><td class="good">Burst &lt; r+1 bit</td></tr>
+        <tr><th>Dùng ở</th><td>Cũ/kết hợp</td><td>TCP/UDP (transport)</td><td>Ethernet/802.11 (link)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>10. ARQ: Stop-and-Wait vs Go-Back-N vs Selective Reject</caption>
+      <thead><tr><th>Tiêu chí</th><th>Stop-and-Wait</th><th>Go-Back-N</th><th>Selective Reject</th></tr></thead>
+      <tbody>
+        <tr><th>Gửi lại</th><td>1 frame</td><td class="bad">Từ frame lỗi trở đi</td><td class="good">Chỉ frame lỗi</td></tr>
+        <tr><th>Cửa sổ tối đa (n-bit)</th><td>1</td><td>2ⁿ − 1</td><td>2ⁿ⁻¹</td></tr>
+        <tr><th>Buffer nhận</th><td>Không cần</td><td>Không</td><td class="good">Có</td></tr>
+        <tr><th>ACK</th><td>Riêng</td><td>Tích lũy</td><td>Riêng từng frame</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>11. Đa truy cập: ALOHA vs CSMA/CD vs CSMA/CA</caption>
+      <thead><tr><th>Tiêu chí</th><th>Slotted ALOHA</th><th>CSMA/CD</th><th>CSMA/CA</th></tr></thead>
+      <tbody>
+        <tr><th>Nghe kênh</th><td>Không</td><td>Có</td><td>Có</td></tr>
+        <tr><th>Phát hiện xung đột</th><td>Không</td><td class="good">Có (thấy được)</td><td class="bad">Khó thấy → tránh</td></tr>
+        <tr><th>Xác nhận ACK</th><td>—</td><td>Không bắt buộc</td><td class="good">Bắt buộc</td></tr>
+        <tr><th>Hiệu suất tối đa</th><td>36.8% (1/e)</td><td>Cao</td><td>Thấp hơn (có ACK/RTS/CTS)</td></tr>
+        <tr><th>Dùng ở</th><td>—</td><td>Ethernet hữu tuyến</td><td>WiFi 802.11</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>12. Link-state vs Distance-vector</caption>
+      <thead><tr><th>Tiêu chí</th><th>Link-state (LS)</th><th>Distance-vector (DV)</th></tr></thead>
+      <tbody>
+        <tr><th>Hiểu biết topology</th><td class="yes">Toàn bộ mạng</td><td>Chỉ biết hàng xóm</td></tr>
+        <tr><th>Thuật toán</th><td>Dijkstra</td><td>Bellman-Ford</td></tr>
+        <tr><th>Trao đổi</th><td>Flood LSA, O(nE) thông điệp</td><td>Chỉ với hàng xóm</td></tr>
+        <tr><th>Độ phức tạp</th><td>O(n²)</td><td>Thay đổi</td></tr>
+        <tr><th>Nhược điểm</th><td>Tốn bộ nhớ/CPU lớn</td><td class="bad">Count-to-infinity</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>13. RIP vs OSPF vs BGP</caption>
+      <thead><tr><th>Tiêu chí</th><th>RIP</th><th>OSPF</th><th>BGP</th></tr></thead>
+      <tbody>
+        <tr><th>Loại</th><td>IGP (intra-AS)</td><td>IGP (intra-AS)</td><td>EGP (inter-AS)</td></tr>
+        <tr><th>Thuật toán</th><td>Distance-vector</td><td>Link-state</td><td>Path-vector</td></tr>
+        <tr><th>Metric</th><td>Số hop (≤15)</td><td>Cost = 10⁸/bw</td><td>Chính sách (policy)</td></tr>
+        <tr><th>Cập nhật</th><td>30s</td><td>Hello 10s</td><td>Theo sự kiện</td></tr>
+        <tr><th>Hội tụ</th><td class="bad">Chậm</td><td class="good">Nhanh</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>14. IPv4 vs IPv6 &amp; NAT (tĩnh/động/PAT)</caption>
+      <thead><tr><th>Tiêu chí</th><th>IPv4</th><th>IPv6</th></tr></thead>
+      <tbody>
+        <tr><th>Độ dài</th><td>32-bit</td><td>128-bit</td></tr>
+        <tr><th>Header</th><td>20–60 byte, có checksum</td><td>40 byte cố định, bỏ checksum</td></tr>
+        <tr><th>Phân mảnh</th><td>Router có thể phân mảnh</td><td>Chỉ nguồn phân mảnh</td></tr>
+        <tr><th>Cấu hình</th><td>Thủ công/DHCP</td><td>SLAAC (tự cấu hình)</td></tr>
+        <tr><th>NAT</th><td>Phổ biến</td><td>Không cần</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>15. Routing vs Forwarding &amp; các "cặp dễ lẫn" khác</caption>
+      <thead><tr><th>Cặp khái niệm</th><th>Khái niệm A</th><th>Khái niệm B</th></tr></thead>
+      <tbody>
+        <tr><th>Routing / Forwarding</th><td>Toàn cục: xây bảng định tuyến (chạy thuật toán)</td><td>Cục bộ: chuyển gói theo bảng (longest prefix match)</td></tr>
+        <tr><th>Bandwidth / Throughput</th><td>Khả năng tối đa của link</td><td>Thực tế đạt được (bị bottleneck chặn)</td></tr>
+        <tr><th>Transmission / Propagation delay</th><td>L/R — phụ thuộc kích thước gói &amp; tốc độ link</td><td>d/s — phụ thuộc khoảng cách &amp; tốc độ sóng</td></tr>
+        <tr><th>Pure / Slotted ALOHA</th><td>Gửi bất kỳ lúc nào — 18.4%</td><td>Gửi theo khe — 36.8%</td></tr>
+        <tr><th>MTU / MSS</th><td>Kích thước payload tối đa của frame (link)</td><td>Kích thước payload tối đa của segment (TCP)</td></tr>
+        <tr><th>Neighbor / Adjacency (OSPF)</th><td>Có link trực tiếp</td><td>Đã trao đổi thông tin định tuyến (chặt hơn)</td></tr>
+        <tr><th>Tĩnh / Động / PAT (NAT)</th><td>Tĩnh: 1–1 cố định</td><td>Động: pool; PAT: nhiều trong → 1 ngoài theo cổng</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================= PART 3 ============================= -->
+<div class="panel" id="p3">
+  <div class="block-head">
+    <span class="pill">Phần 3</span>
+    <h2>Phân loại &amp; đánh giá các dạng bài tập (chuẩn hóa cách trình bày)</h2>
+  </div>
+  <div class="card" style="margin-bottom:18px"><p>Ngân hàng đề IT4593E (Ch.1–4) gồm <b>~990 câu</b> thuộc <b>8 dạng</b>. Mỗi dạng dưới đây nêu: kiểm tra gì · chiến lược · <b>mẫu trình bày chuẩn</b> · ví dụ · bẫy thường gặp.</p></div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">MCQ</span><span class="qname">Trắc nghiệm 1 đáp án (single choice)</span><span class="qcount">540 câu · Chọn 1/4</span></div>
+    <dl class="qmeta">
+      <dt>Kiểm tra</dt><dd>Nhận diện khái niệm, tính nhanh một bước (delay, số subnet, số user).</dd>
+      <dt>Chiến lược</dt><dd>Đọc kỹ đơn vị (byte↔bit, ms↔µs); loại trừ đáp án sai bản chất; cảnh giác bẫy "số host khả dụng" (phải −2).</dd>
+      <dt>Mẫu trình bày</dt><dd>Chọn đáp án + 1 dòng lý do ngắn (nếu đề cho phép giải thích).</dd>
+    </dl>
+    <div class="template">Ví dụ: "10 Mb/s link, mỗi user 1 Mb/s, active 10% — circuit nhận bao nhiêu user?"
+→ Đáp án: 10 (vì circuit giữ chỗ đỉnh 1 Mb/s cho mỗi user: 10/1 = 10).</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">MULTI</span><span class="qname">Trắc nghiệm nhiều đáp án (select all)</span><span class="qcount">200 câu · Chọn ≥1</span></div>
+    <dl class="qmeta">
+      <dt>Kiểm tra</dt><dd>Hiểu trọn vẹn một khái niệm (ví dụ: tầng nào TCP/IP gộp lại), tránh học vẹt.</dd>
+      <dt>Chiến lược</dt><dd>Đánh giá <i>từng</i> phương án độc lập; không suy luận "chọn 2 là đủ"; các phương án thường cố tình trộn khái niệm đúng của tầng khác.</dd>
+      <dt>Mẫu trình bày</dt><dd>Liệt kê các lựa chọn đúng, gạch đầu dòng lý do cho mỗi lựa chọn.</dd>
+    </dl>
+    <div class="template">Ví dụ: "Tầng Application của TCP/IP đảm nhận chức năng tầng nào của OSI?"
+→ Đúng: Presentation, Session, Application — KHÔNG gồm Transport/Data-link.</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">ORDER</span><span class="qname">Sắp xếp thứ tự (ordering)</span><span class="qcount">8 câu · Kéo-thả</span></div>
+    <dl class="qmeta">
+      <dt>Kiểm tra</dt><dd>Trình tự tầng, trình tự bước giao thức (vd DORA, encapsulation, circuit setup).</dd>
+      <dt>Chiến lược</dt><dd>Xác định điểm đầu (người dùng ứng dụng) và điểm cuối (tín hiệu trên dây); nhớ mẹo "mỗi tầng bọc cái nhận từ tầng trên".</dd>
+      <dt>Mẫu trình bày</dt><dd>Ghi chuỗi đánh số 1→n.</dd>
+    </dl>
+    <div class="template">Ví dụ: HTTP message → TCP segment → IP datagram → Ethernet frame → Signal.</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">MATCH</span><span class="qname">Ghép cặp (matching)</span><span class="qcount">8 câu · Nối</span></div>
+    <dl class="qmeta">
+      <dt>Kiểm tra</dt><dd>Ánh xạ khái niệm–định nghĩa (tầng ↔ định danh, delay ↔ nguyên nhân).</dd>
+      <dt>Chiến lược</dt><dd>Ghép cặp chắc chắn trước, loại dần; cảnh giác cặp "gần giống" được đặt cạnh nhau để gây nhiễu.</dd>
+      <dt>Mẫu trình bày</dt><dd>Bảng 2 cột A–B.</dd>
+    </dl>
+    <div class="template">Application↔Domain name · Transport↔Port · Network↔IP · Data link↔MAC.</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">FILL</span><span class="qname">Điền khuyết công thức (fill-in-the-blank)</span><span class="qcount">5 câu · Điền</span></div>
+    <dl class="qmeta">
+      <dt>Kiểm tra</dt><dd>Nhớ công thức/đại lượng cốt lõi.</dd>
+      <dt>Chiến lược</dt><dd>Nhớ bộ công thức nền: d_trans=L/R, d_prop=d/s, throughput=min(R).</dd>
+      <dt>Mẫu trình bày</dt><dd>Điền đúng ký hiệu, giữ nguyên đơn vị.</dd>
+    </dl>
+    <div class="template">d_trans = L / __ (R) ; d_prop = d / __ (s) ; throughput = __ (min) (R1…Rn).</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">OUTPUT</span><span class="qname">Tính toán ra số (numeric output)</span><span class="qcount">7 câu · Ra 1 giá trị</span></div>
+    <dl class="qmeta">
+      <dt>Kiểm tra</dt><dd>Kỹ năng tính chính xác (delay, RTT, số host, CRC…).</dd>
+      <dt>Chiến lược</dt><dd>Viết công thức → thay số cùng đơn vị → tính theo bước; đổi byte→bit (×8); ms/µs cẩn thận.</dd>
+      <dt>Mẫu trình bày</dt><dd>Trình bày các bước rồi mới ghi đáp án cuối (kèm đơn vị).</dd>
+    </dl>
+    <div class="template">L=1000B, R=10Mb/s → L/R=8000/10⁷=800µs ; d=400km, s=2×10⁸ → d/s=2000µs → tổng 2800µs.</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">BUG</span><span class="qname">Tìm dòng sai / sửa lỗi (spot-the-bug)</span><span class="qcount">3 câu · Chỉ dòng</span></div>
+    <dl class="qmeta">
+      <dt>Kiểm tra</dt><dd>Phát hiện hiểu sai khái niệm (vd dùng trung bình tốc độ thay vì bottleneck).</dd>
+      <dt>Chiến lược</dt><dd>Kiểm từng dòng theo bản chất vật lý; nghi ngờ các phép "trung bình" ở đường truyền nối tiếp.</dd>
+      <dt>Mẫu trình bày</dt><dd>Chỉ số dòng sai + dòng sửa + giải thích 1 câu.</dd>
+    </dl>
+    <div class="template">Sai: R=(8+2+4)/3 → Đúng: R=min(8,2,4)=2 (bottleneck).</div>
+  </div>
+
+  <div class="qtype">
+    <div class="qh"><span class="qcode">ESSAY</span><span class="qname">Tự luận / trình bày (kèm rubric)</span><span class="qcount">219 câu · Điểm theo tiêu chí</span></div>
+    <dl class="qmeta">
+      <dt>Kiểm tra</dt><dd>Hiểu sâu, lập luận, so sánh, giải thích cơ chế; thường gắn "đề thi cuối kỳ".</dd>
+      <dt>Chiến lược</dt><dd>Trả lời đúng <i>từ khóa</i> mà rubric tìm; cấu trúc theo ý a/b; luôn có định nghĩa → cơ chế → ví dụ.</dd>
+      <dt>Mẫu trình bày</dt><dd>(1) Định nghĩa ngắn; (2) Bảng/ý liệt kê so sánh; (3) Ví dụ minh họa; (4) Kết luận 1 câu.</dd>
+    </dl>
+    <div class="template">Ví dụ mẫu so sánh: "Giống: cùng phân tầng… | Khác: OSI 7 tầng, TCP/IP 4–5; OSI lý thuyết, TCP/IP thực dụng; TCP/IP gộp 3 tầng trên… | Ví dụ: HTTP thuộc Application…".</div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <caption>Bảng tổng hợp 8 dạng bài — độ khó, tần suất &amp; mẹo</caption>
+      <thead><tr><th>Dạng</th><th>Số câu (Ch.1–4)</th><th>Độ khó</th><th>Điểm cần đạt</th><th>Mẹo nhanh</th></tr></thead>
+      <tbody>
+        <tr><th>mcq</th><td>540</td><td>Thấp–TB</td><td>Nhanh &amp; chính xác</td><td>Loại trừ; kiểm đơn vị</td></tr>
+        <tr><th>multi</th><td>200</td><td>TB</td><td>Không bỏ sót</td><td>Đánh giá từng lựa chọn</td></tr>
+        <tr><th>essay</th><td>219</td><td>TB–Cao</td><td>Đủ từ khóa rubric</td><td>Định nghĩa→cơ chế→ví dụ</td></tr>
+        <tr><th>order</th><td>8</td><td>TB</td><td>Đúng trình tự</td><td>Xác định 2 đầu</td></tr>
+        <tr><th>match</th><td>8</td><td>TB</td><td>Ghép đúng cặp</td><td>Ghép chắc trước</td></tr>
+        <tr><th>fill</th><td>5</td><td>Thấp</td><td>Đúng ký hiệu</td><td>Thuộc bộ công thức</td></tr>
+        <tr><th>output</th><td>7</td><td>TB–Cao</td><td>Đúng số &amp; đơn vị</td><td>Tính theo bước</td></tr>
+        <tr><th>bug</th><td>3</td><td>Cao</td><td>Chỉ đúng dòng</td><td>Nghi phép trung bình sai</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Quy trình giải bài tập 4 bước (áp dụng mọi dạng)</h3>
+    <ol style="margin:8px 0 0;padding-left:22px">
+      <li><b>Nhận dạng dạng bài</b> &amp; khoanh vùng kiến thức (tầng nào, concept nào).</li>
+      <li><b>Viết công thức / khái niệm gốc</b> trước khi thay số hoặc lập luận.</li>
+      <li><b>Thay số / lập bảng</b> với đơn vị thống nhất; trình bày theo bước.</li>
+      <li><b>Kiểm tra &amp; kết luận</b>: đơn vị hợp lý? có bẫy "−2 host", "min thay vì avg"? nêu kết quả rõ ràng.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ============================= PART 4 ============================= -->
+<div class="panel" id="p4">
+  <div class="block-head">
+    <span class="pill">Phần 4</span>
+    <h2>Cheatsheet A4 — 2 mặt × 8 ô = 16 phần đều nhau</h2>
+  </div>
+  <div class="cs-note no-print">Bố cục: khổ A4 dọc (210×297 mm), mỗi mặt lưới <b>2 cột × 4 hàng = 8 ô bằng nhau</b>; cheatsheet gồm <b>2 mặt = 16 ô</b> (Mặt 1: Nền tảng · Tầng 1 · Tầng 2 — Mặt 2: Tầng 2 · Tầng 3 · Giao thức · Ôn thi). Nội dung đã lấp kín từng ô. Nhấn <b>In cheatsheet</b> (hoặc Ctrl+P, chọn khổ A4, tỷ lệ 100%, bỏ header/footer) để ra đúng 2 trang. Trong bản in, các phần lý thuyết phía trên được ẩn tự động.</div>
+  <div class="sheet-toolbar no-print">
+    <button class="btn primary" onclick="window.print()">In cheatsheet (Ctrl+P)</button>
+    <span class="btn" style="cursor:default">2 mặt · 16 ô đều · font ~5.8pt · dòng 1.24</span>
+  </div>
+
+  <div class="sheet-label no-print">Mặt 1 / 2 — Nền tảng · Tầng 1 · Tầng 2 (ô 1–8)</div>
+  <div class="sheet" id="sheet1">
+    <!-- 1 -->
+    <div id="cs1" class="cell c1">
+      <h3>1 · TẦNG &amp; MÔ HÌNH OSI / TCP-IP</h3>
+      <div class="bd">
+        <table>
+          <tr><th>#</th><th>OSI</th><th>Chức năng</th><th>PDU</th><th>TCP/IP</th></tr>
+          <tr><td>7</td><td>Application</td><td>Dịch vụ người dùng</td><td>Data</td><td rowspan="3">Application</td></tr>
+          <tr><td>6</td><td>Presentation</td><td>Mã hóa/nén/dịch</td><td>Data</td></tr>
+          <tr><td>5</td><td>Session</td><td>Phiên &amp; đồng bộ</td><td>Data</td></tr>
+          <tr><td>4</td><td>Transport</td><td>End-to-end, cổng</td><td>Segment</td><td>Transport</td></tr>
+          <tr><td>3</td><td>Network</td><td>Định tuyến, IP</td><td>Packet</td><td>Internet</td></tr>
+          <tr><td>2</td><td>Data link</td><td>Khung, MAC, lỗi</td><td>Frame</td><td rowspan="2">Net access</td></tr>
+          <tr><td>1</td><td>Physical</td><td>Bit &amp; tín hiệu</td><td>Bit</td></tr>
+        </table>
+        <p><b>Vì sao chia tầng:</b> giảm phức tạp; mỗi tầng dùng dịch vụ tầng dưới, cấp dịch vụ tầng trên; dễ chuẩn hóa &amp; thay thế.</p>
+        <p><b>Phân loại dịch vụ:</b> connection-oriented ↔ connectionless · reliable ↔ unreliable · có/không xác nhận.</p>
+        <p><b>Mẹo nhớ 7 tầng:</b> All People Seem To Need Data Processing.</p>
+        <p><b>Luồng dữ liệu:</b> HTTP → TCP → IP → Ethernet → Bit; mỗi tầng chỉ quan tâm tầng kề.</p>
+        <table>
+          <tr><th>Chức năng</th><th>Tầng</th></tr>
+          <tr><td>Chia khung, phát hiện lỗi</td><td>Data link</td></tr>
+          <tr><td>Định tuyến liên mạng</td><td>Network</td></tr>
+          <tr><td>Điều khiển luồng end-to-end</td><td>Transport</td></tr>
+          <tr><td>Mã hóa/nén dữ liệu</td><td>Presentation</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div id="cs2" class="cell c1">
+      <h3>2 · ĐÓNG GÓI &amp; ĐỊA CHỈ HÓA</h3>
+      <div class="bd">
+        <p><b>Đóng gói (encapsulation):</b> đi xuống thêm header mỗi tầng; đi lên bóc tách (decapsulation).</p>
+        <div class="code">PDU(N)   = PCI(N) + SDU(N)
+SDU(N-1) = PDU(N)
+Data → Segment(+TCP) → Packet(+IP)
+     → Frame(+MAC hdr/trailer) → Bit</div>
+        <table>
+          <tr><th>Tầng</th><th>Địa chỉ</th><th>Ví dụ</th><th>Phạm vi</th></tr>
+          <tr><td>App</td><td>Domain</td><td>abc.com</td><td>Toàn cầu</td></tr>
+          <tr><td>Transport</td><td>Port</td><td>80, 443</td><td>1 host</td></tr>
+          <tr><td>Network</td><td>IP</td><td>192.168.1.1</td><td>Liên mạng</td></tr>
+          <tr><td>Link</td><td>MAC</td><td>00:1A:2B:…</td><td>1 LAN</td></tr>
+        </table>
+        <p><b>Kiểu gửi:</b> unicast (1–1) · broadcast (1–tất cả) · multicast (1–nhóm) · anycast (gần nhất).</p>
+        <p><b>Header vs Trailer:</b> trailer (FCS/CRC) chỉ có ở tầng liên kết.</p>
+        <p><b>Xuyên suốt:</b> MAC đổi mỗi hop; IP giữ nguyên end-to-end (trừ NAT).</p>
+        <p><b>Dải cổng:</b> 0–1023 well-known · 1024–49151 đăng ký · 49152–65535 động.</p>
+        <p><b>Broadcast:</b> MAC <span class="mini">FF:FF:FF:FF:FF:FF</span> · IPv4 = địa chỉ cuối subnet.</p>
+        <p><b>Overhead:</b> header mỗi tầng làm tăng kích thước gói (TCP 20B, IP 20B, Eth 14B+4B).</p>
+        <p><b>Cấu trúc khung:</b> Header | Payload (= SDU) | Trailer; payload chính là PDU tầng trên.</p>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div id="cs3" class="cell c1">
+      <h3>3 · KHÁI NIỆM NỀN TẢNG</h3>
+      <div class="bd">
+        <p><b>Network edge</b> (host/end system) — <b>core</b> (router nối nhau) — <b>access network</b> (DSL/cáp/fiber/WiFi). ISP phân cấp: tier-1 → regional → local → IXP.</p>
+        <table>
+          <tr><th></th><th>Circuit</th><th>Packet</th></tr>
+          <tr><td>Băng thông</td><td>Dành riêng</td><td>Chia sẻ</td></tr>
+          <tr><td>Ghép kênh</td><td>FDM/TDM</td><td>Statistical mux</td></tr>
+          <tr><td>Ưu</td><td>Ổn định, QoS</td><td>Hiệu quả, linh hoạt</td></tr>
+          <tr><td>Nhược</td><td>Lãng phí khi rảnh</td><td>Trễ, mất gói</td></tr>
+        </table>
+        <p><b>Protocol =</b> syntax (định dạng) + semantics (ý nghĩa) + timing (thứ tự/tốc độ).</p>
+        <p><b>Client–server vs P2P:</b> tập trung, dễ quản lý ↔ ngang hàng, mở rộng tốt, khó quản lý.</p>
+        <p><b>Lịch sử:</b> ARPANET (1969) → TCP/IP (1983) → WWW (1990s).</p>
+        <table>
+          <tr><th>Loại mạng</th><th>Phạm vi</th></tr>
+          <tr><td>PAN / LAN</td><td>Cá nhân / tòa nhà</td></tr>
+          <tr><td>MAN / WAN</td><td>Thành phố / quốc gia</td></tr>
+          <tr><td>Internet</td><td>Liên mạng toàn cầu</td></tr>
+        </table>
+        <p><b>Topology:</b> bus · star · ring · mesh (dự phòng tốt nhưng chi phí cao).</p>
+        <p><b>FDM/TDM:</b> chia theo tần số / theo khe thời gian; khi rảnh có thể tận dụng cho luồng khác.</p>
+        <p><b>Access network:</b> DSL (điện thoại), cáp đồng trục, FTTH, WiFi, 4G/5G.</p>
+        <p><b>Mất gói:</b> xảy ra khi hàng đợi router đầy (buffer overflow).</p>
+        <p><b>ISP &amp; IXP:</b> các ISP kết nối ngang cấp tại điểm trao đổi (IXP) để giảm chi phí.</p>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div id="cs4" class="cell c1">
+      <h3>4 · THAM SỐ MẠNG &amp; CÔNG THỨC TRỄ</h3>
+      <div class="bd">
+        <div class="code">d_trans = L / R      (L bit, R bps)
+d_prop  = d / s      (d mét, s m/s)
+d_proc  = thời gian xử lý
+d_queue = hàng đợi (biến thiên)
+d_nodal = proc + queue + trans + prop
+store-and-forward N hop ≈ N·(L/R)
+throughput = min(R1..Rn)  ← bottleneck
+RTT = trễ đi + trễ về (+ xử lý đích)
+BDP = R × RTT (bit đang "bay")</div>
+        <table>
+          <tr><th>Đại lượng</th><th>Ý nghĩa</th></tr>
+          <tr><td>Bandwidth</td><td>Dung lượng tối đa (bps)</td></tr>
+          <tr><td>Throughput</td><td>Thực tế đạt được</td></tr>
+          <tr><td>Latency</td><td>Tổng trễ</td></tr>
+          <tr><td>Jitter</td><td>Dao động trễ</td></tr>
+        </table>
+        <p><b>Đơn vị:</b> byte↔bit <b>×8</b>; kB=10³B, MB=10⁶B, kbit=10³bit.</p>
+        <p><b>Bẫy:</b> throughput lấy <b>min</b>, không trung bình; trans = L/R ≠ prop = d/s.</p>
+        <p><b>Tốc độ lan truyền:</b> s ≈ 2·10⁸ m/s (đồng) đến 3·10⁸ m/s (chân không).</p>
+        <p><b>Trễ hàng đợi:</b> tăng khi lưu lượng tiến sát dung lượng → mất gói.</p>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div id="cs5" class="cell c2">
+      <h3>5 · TẦNG 1 · MÔI TRƯỜNG &amp; CHẾ ĐỘ</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Môi trường</th><th>Đặc điểm</th></tr>
+          <tr><td>UTP/STP</td><td>Đôi xoắn, rẻ; Cat5/6/7; STP chống nhiễu</td></tr>
+          <tr><td>Coaxial</td><td>Băng thông khá, cũ, ít dùng</td></tr>
+          <tr><td>Fiber quang</td><td>Băng thông lớn, xa, chống EMI; đơn/đa mode</td></tr>
+          <tr><td>Wireless</td><td>Radio/microwave/hồng ngoại; suy hao, nhiễu</td></tr>
+        </table>
+        <p><b>Chế độ:</b> simplex (1 chiều) · half-duplex (2 chiều luân phiên) · full-duplex (2 chiều đồng thời).</p>
+        <p><b>Serial vs Parallel:</b> 1 bit lần lượt ↔ nhiều bit song song; đường xa dùng serial (ít lệch).</p>
+        <p><b>DTE/DCE:</b> DTE = thiết bị đầu cuối (PC); DCE = thiết bị truyền dẫn (modem) tạo clock.</p>
+        <p><b>Suy hao:</b> attenuation (yếu dần) · distortion (méo dạng) · noise (nhiễu).</p>
+        <p><b>Decibel:</b> SNR_dB = 10·log₁₀(P_s/P_n); P_dB = 10·log₁₀(P2/P1).</p>
+        <table>
+          <tr><th>Cáp</th><th>Băng thông tiêu biểu</th></tr>
+          <tr><td>Cat5e</td><td>1 Gbps / 100 m</td></tr>
+          <tr><td>Cat6</td><td>10 Gbps / 55 m</td></tr>
+          <tr><td>Fiber</td><td>10–100 Gbps, khoảng cách xa</td></tr>
+        </table>
+        <p><b>Đầu nối:</b> RJ-45 (UTP) · BNC (coax) · SC/ST/LC (quang).</p>
+        <p><b>Nhiễu &amp; chống nhiễu:</b> xoắn đôi + vỏ chống nhiễu (STP); quang miễn nhiễm EMI.</p>
+        <p><b>Chuẩn giao diện:</b> RS-232 (DTE–DCE) truyền nối tiếp phổ biến.</p>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div id="cs6" class="cell c2">
+      <h3>6 · TẦNG 1 · MÃ ĐƯỜNG &amp; ĐIỀU CHẾ</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Mã</th><th>Quy tắc</th><th>ĐBộ</th></tr>
+          <tr><td>NRZ-L</td><td>Mức ↔ bit (0/1)</td><td>Không</td></tr>
+          <tr><td>NRZ-I</td><td>Đảo khi bit 1</td><td>Không</td></tr>
+          <tr><td>Bipolar AMI</td><td>0 = 0V; 1 = ± luân phiên</td><td>Không</td></tr>
+          <tr><td>Pseudoternary</td><td>1 = 0V; 0 = ± luân phiên</td><td>Không</td></tr>
+          <tr><td>Manchester</td><td>Chuyển mức giữa mỗi bit</td><td>Có</td></tr>
+          <tr><td>Diff. Manch.</td><td>Chuyển mức đầu bit 0</td><td>Có</td></tr>
+        </table>
+        <div class="code">Nyquist rate = 2B  (B = Hz)
+Data rate = 2B·log₂ M   (M mức)
+Shannon: C = B·log₂(1+SNR)
+baud (ký hiệu/s) ≠ bps (bit/s)</div>
+        <p><b>Điều chế (analog):</b> ASK/OOK (biên độ) · FSK (tần số) · PSK/BPSK/QPSK (pha) · QAM (biên độ+pha).</p>
+        <p><b>PCM:</b> lấy mẫu ≥2·f_max → lượng tử hóa → mã hóa; bit rate = f_s × n.</p>
+        <p><b>Delta Modulation:</b> 1 bit/mẫu, bám độ dốc; dễ slope-overload.</p>
+        <p><b>Vì sao cần đồng bộ:</b> NRZ chuỗi 0/1 dài làm mất mốc clock → Manchester khắc phục.</p>
+        <p><b>Bit rate vs baud:</b> nếu M mức thì bit rate = baud × log₂M.</p>
+        <p><b>Đánh đổi:</b> mã có đồng bộ tốt (Manchester) đổi lấy băng thông gấp đôi.</p>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div id="cs7" class="cell c3">
+      <h3>7 · TẦNG 2 · FRAMING &amp; PHÁT HIỆN LỖI</h3>
+      <div class="bd">
+        <p><b>Framing:</b> chia luồng bit thành khung. Nhận biên: char count · byte stuffing (FLAG/ESC) · bit stuffing (chèn 0 sau 5 bit 1).</p>
+        <table>
+          <tr><th>Cách</th><th>Ý tưởng</th><th>Mạnh</th></tr>
+          <tr><td>Parity</td><td>Thêm bit chẵn/lẻ</td><td>1 bit</td></tr>
+          <tr><td>2D parity</td><td>Parity hàng + cột</td><td>Sửa 1 bit</td></tr>
+          <tr><td>Checksum</td><td>Tổng 1's complement</td><td>Yếu (Internet)</td></tr>
+          <tr><td>CRC</td><td>Chia đa thức mod 2</td><td>Burst &lt; r+1</td></tr>
+        </table>
+        <div class="code">CRC: G = r+1 bit
+gửi:  D·2^r  mod2  G  → R (r bit)
+phát:  data+R  ⋮  G (mod 2)
+CRC-8/12 · CRC-16-CCITT · CRC-32</div>
+        <p><b>Lỗi:</b> single-bit (1 bit sai) vs burst (cụm bit sai).</p>
+        <p><b>Bit stuffing:</b> 011111<b>0</b>10 → 5 bit 1 thì chèn 1 số 0.</p>
+        <p><b>Phát hiện ≠ sửa:</b> muốn sửa phải dùng ARQ (truyền lại).</p>
+        <p><b>Byte stuffing:</b> FLAG trong dữ liệu → ESC+FLAG; ESC → ESC+ESC.</p>
+        <p><b>Modulo-2:</b> phép XOR không nhớ; phát = data+R phải chia hết cho G.</p>
+        <p><b>FCS:</b> trường trailer mang mã kiểm tra (CRC/checksum) của khung.</p>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div id="cs8" class="cell c3">
+      <h3>8 · TẦNG 2 · ARQ &amp; CỬA SỔ TRƯỢT</h3>
+      <div class="bd">
+        <table>
+          <tr><th></th><th>Stop&amp;Wait</th><th>Go-Back-N</th><th>Sel. Repeat</th></tr>
+          <tr><td>Cửa sổ</td><td>1</td><td>2ⁿ−1</td><td>2ⁿ⁻¹</td></tr>
+          <tr><td>ACK</td><td>1 gói</td><td>Tích lũy</td><td>Từng gói</td></tr>
+          <tr><td>Gửi lại</td><td>1</td><td>Cả cửa sổ</td><td>Đúng gói mất</td></tr>
+          <tr><td>Buffer</td><td>1</td><td>1</td><td>N</td></tr>
+        </table>
+        <div class="code">a = t_prop / t_trans
+U_S&amp;W = 1/(1+2a)
+U_GBN = W/(1+2a)   (W ≤ 2ⁿ−1)
+U_SR  = W/(1+2a)   (W ≤ 2ⁿ⁻¹)</div>
+        <p><b>Piggybacking:</b> gắn ACK vào khung dữ liệu chiều ngược để tiết kiệm.</p>
+        <p><b>Sequence number:</b> cần đủ bit để phân biệt gói mới/cũ.</p>
+        <p><b>Chọn:</b> kênh tốt → SR · lỗi nhiều → GBN · đơn giản nhất → S&amp;W.</p>
+        <p><b>Stop-and-Wait:</b> đơn giản nhưng hiệu suất thấp khi <span class="mini">a</span> lớn (băng thông × trễ cao).</p>
+        <p><b>GBN nhận:</b> chỉ nhận đúng thứ tự; gói sai bị hủy → phát lại cả cửa sổ.</p>
+        <p><b>SR nhận:</b> đệm gói đúng đến sau; có thể dùng NAK báo gói lỗi.</p>
+        <p><b>Chọn n bit số thứ tự:</b> GBN tối đa 2ⁿ−1 · SR tối đa 2ⁿ⁻¹.</p>
+        <p><b>Trực giác:</b> RTT lớn mà khung nhỏ → a lớn → S&amp;W rất kém hiệu quả.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-label no-print">Mặt 2 / 2 — Tầng 2 · Tầng 3 · Giao thức · Ôn thi (ô 9–16)</div>
+  <div class="sheet" id="sheet2">
+    <!-- 9 -->
+    <div id="cs9" class="cell c3">
+      <h3>9 · TẦNG 2 · ĐA TRUY CẬP (MAC)</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Phương pháp</th><th>Cơ chế</th><th>Hiệu suất</th></tr>
+          <tr><td>Pure ALOHA</td><td>Gửi bất kỳ</td><td>18.4% (1/2e)</td></tr>
+          <tr><td>Slotted ALOHA</td><td>Gửi theo khe</td><td>36.8% (1/e)</td></tr>
+          <tr><td>CSMA</td><td>Nghe trước khi gửi</td><td>Cao hơn ALOHA</td></tr>
+          <tr><td>CSMA/CD</td><td>Phát hiện xung đột</td><td>Ethernet có dây</td></tr>
+          <tr><td>CSMA/CA</td><td>Tránh xung đột + ACK</td><td>WiFi 802.11</td></tr>
+        </table>
+        <p><b>Có điều khiển:</b> FDMA (theo tần số) · TDMA (theo thời gian) · CDMA (mã) · polling (thăm dò) · token passing.</p>
+        <p><b>CSMA/CD:</b> nghe → gửi → phát hiện va chạm → jam → back-off ngẫu nhiên (binary exponential).</p>
+        <p><b>CSMA/CA:</b> nghe → chờ IFS → back-off → RTS/CTS → ACK (vì không phát hiện được va chạm).</p>
+        <p><b>Hidden terminal:</b> nút khuất nhau gây va chạm → cần RTS/CTS.</p>
+        <div class="code">ALOHA:      S = G·e^(−2G) → max 18.4%
+Slotted:    S = G·e^(−G)  → max 36.8%
+CSMA/CD: khung tối thiểu ≥ 2·t_prop</div>
+        <p><b>CSMA variants:</b> 1-persistent · non-persistent · p-persistent (mức kiên nhẫn khi kênh bận).</p>
+        <p><b>WiFi 802.11:</b> DCF dùng CSMA/CA; có thể bật PCF do AP điều khiển.</p>
+        <p><b>Token passing:</b> quyền truyền luân phiên, tránh xung đột, hợp mạng tải nặng.</p>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div id="cs10" class="cell c3">
+      <h3>10 · TẦNG 2 · THIẾT BỊ LAN &amp; SWITCH</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Thiết bị</th><th>Tầng</th><th>Miền xung đột</th><th>Miền broadcast</th></tr>
+          <tr><td>Repeater</td><td>1</td><td>Khuếch đại (chung)</td><td>Chung</td></tr>
+          <tr><td>Hub</td><td>1</td><td>1 (chung)</td><td>Chung</td></tr>
+          <tr><td>Bridge</td><td>2</td><td>Tách đôi</td><td>Chung</td></tr>
+          <tr><td>Switch</td><td>2</td><td>Mỗi port</td><td>Chung</td></tr>
+          <tr><td>Router</td><td>3</td><td>Mỗi port</td><td>Tách</td></tr>
+        </table>
+        <p><b>Switch self-learning:</b> ghi <span class="mini">MAC nguồn → port</span>; đích chưa biết → flood; đã biết → forward đúng port.</p>
+        <p><b>MAC 48 bit:</b> 24 bit OUI (hãng) + 24 bit NIC; <span class="mini">00:1A:2B:3C:4D:5E</span>.</p>
+        <p><b>VLAN:</b> chia LAN logic trên 1 switch; giảm broadcast, tăng bảo mật; trunk 802.1Q.</p>
+        <p><b>Ethernet 802.3</b> frame: Preamble · SFD · DA · SA · Type · Data · FCS.</p>
+        <p><b>Collision vs broadcast domain:</b> switch tách miền xung đột mỗi port nhưng chung miền broadcast; router tách cả hai.</p>
+        <p><b>Bridge/Switch học bảng MAC</b> → chuyển tiếp có chọn lọc, giảm va chạm.</p>
+        <p><b>Spanning Tree (STP):</b> chặn cổng dư để tránh vòng lặp trong LAN nhiều switch.</p>
+        <p><b>802.11 khung:</b> thêm địa chỉ AP/BSSID; mọi khung unicast đều được ACK.</p>
+        <p><b>Switch full-duplex:</b> mỗi port 1 miền xung đột riêng → không còn va chạm.</p>
+        <p><b>Hub:</b> chỉ khuếch đại, mọi port chung 1 miền xung đột và chung băng thông.</p>
+      </div>
+    </div>
+
+    <!-- 11 -->
+    <div id="cs11" class="cell c4">
+      <h3>11 · TẦNG 3 · ĐỊA CHỈ IP &amp; SUBNETTING</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Class</th><th>Bit đầu</th><th>Prefix</th><th>Dải</th></tr>
+          <tr><td>A</td><td>0</td><td>/8</td><td>1–126</td></tr>
+          <tr><td>B</td><td>10</td><td>/16</td><td>128–191</td></tr>
+          <tr><td>C</td><td>110</td><td>/24</td><td>192–223</td></tr>
+          <tr><td>D</td><td>1110</td><td>—</td><td>224–239 multicast</td></tr>
+          <tr><td>E</td><td>1111</td><td>—</td><td>240–255 dự trữ</td></tr>
+        </table>
+        <div class="code">mượn m bit → 2^m subnet
+host/subnet = 2^h − 2
+mask /26 = 255.255.255.192 (bước 64)
+/25=.128 /27=.224 /28=.240 /30=.252</div>
+        <p><b>Đặc biệt:</b> 127.x loopback · 169.254.x APIPA · 10/8, 172.16/12, 192.168/16 private · 255.255.255.255 broadcast.</p>
+        <p><b>CIDR/VLSM:</b> mask độ dài bất kỳ, linh hoạt, tổng hợp route (supernetting).</p>
+        <div class="code">VD: 192.168.1.0/26 → 4 subnet, bước 64
+ .0–.63 (host .1–.62, BC .63)
+ .64–.127 · .128–.191 · .192–.255</div>
+        <p><b>Quy trình:</b> ① prefix mới → số subnet ② bước nhảy = 2^(8−bit mượn cuối) ③ liệt kê subnet/host/broadcast.</p>
+      </div>
+    </div>
+
+    <!-- 12 -->
+    <div id="cs12" class="cell c4">
+      <h3>12 · TẦNG 3 · DATAGRAM &amp; FRAGMENT</h3>
+      <div class="bd">
+        <p><b>Header IPv4 (20–60B):</b> Version · IHL · TOS · Total Length · ID · Flags (DF/MF) · Fragment Offset · TTL · Protocol · Header Checksum · Src/Dst IP.</p>
+        <div class="code">MTU Ethernet = 1500 B
+offset ghi = byte/8  (đơn vị 8 byte)
+số mảnh = ceil((data+20)/MTU)
+MF=1 nếu còn mảnh; cuối MF=0
+TTL −1 mỗi router; 0 → ICMP</div>
+        <table>
+          <tr><th>Protocol#</th><th>Giao thức</th></tr>
+          <tr><td>1</td><td>ICMP</td></tr>
+          <tr><td>6</td><td>TCP</td></tr>
+          <tr><td>17</td><td>UDP</td></tr>
+        </table>
+        <p><b>Forwarding table + LPM:</b> khớp tiền tố dài nhất (longest prefix match).</p>
+        <p><b>Fragment</b> ở host/router; <b>reassembly</b> chỉ ở host đích (IPv4).</p>
+        <p><b>Header checksum:</b> chỉ kiểm header, tính lại mỗi router (vì TTL đổi).</p>
+        <p><b>Cờ DF:</b> cấm phân mảnh → gói quá MTU bị hủy, trả ICMP "fragmentation needed".</p>
+        <p><b>ID:</b> các mảnh cùng ID để ráp lại; MTU nhỏ nhất trên đường đi quyết định kích thước mảnh.</p>
+        <p><b>Vì sao không ráp ở router:</b> giảm tải xử lý, các mảnh có thể đi đường khác nhau.</p>
+        <p><b>IPv6 bỏ phân mảnh ở router:</b> dùng Path MTU Discovery, chỉ host nguồn phân mảnh.</p>
+      </div>
+    </div>
+
+    <!-- 13 -->
+    <div id="cs13" class="cell c4">
+      <h3>13 · GIAO THỨC HỖ TRỢ</h3>
+      <div class="bd">
+        <p><b>DNS:</b> tên↔IP (UDP 53); phân cấp root→TLD→authoritative; record A/AAAA/MX/CNAME; cache giảm tải.</p>
+        <p><b>ARP:</b> IP→MAC trong 1 LAN; broadcast request, unicast reply; có cache.</p>
+        <p><b>DHCP:</b> cấp IP động, Discover→Offer→Request→Ack (DORA); UDP 67/68.</p>
+        <p><b>ICMP:</b> báo lỗi &amp; chẩn đoán — echo (ping), time-exceeded (traceroute tăng TTL), dest-unreachable.</p>
+        <p><b>NAT:</b> tĩnh 1–1 · động (pool) · PAT nhiều→1 theo cổng; tiết kiệm IPv4.</p>
+        <p><b>IPv6:</b> 128 bit, header 40B cố định, bỏ checksum, không fragment ở router, SLAAC.</p>
+        <p><b>DNS query:</b> đệ quy (client→server) vs lặp (server→server); TTL bản ghi quyết định cache.</p>
+        <p><b>ARP cache:</b> lưu vài phút; hết hạn mới broadcast lại.</p>
+        <p><b>DHCP lease:</b> có thời hạn, có gia hạn (renew) trước khi hết.</p>
+        <p><b>Traceroute:</b> gửi TTL = 1,2,3… → mỗi router trả ICMP time exceeded.</p>
+        <p><b>NAT table:</b> ánh xạ (IP nội, port nội) ↔ (IP công, port công); hết phiên thì xóa.</p>
+        <p><b>Well-known vs registered:</b> cổng hệ thống 0–1023 do IANA cấp phát chuẩn.</p>
+        <table>
+          <tr><th>Port</th><th>Dịch vụ</th><th>Port</th><th>Dịch vụ</th></tr>
+          <tr><td>20/21</td><td>FTP</td><td>53</td><td>DNS</td></tr>
+          <tr><td>22</td><td>SSH</td><td>67/68</td><td>DHCP</td></tr>
+          <tr><td>25</td><td>SMTP</td><td>80</td><td>HTTP</td></tr>
+          <tr><td>110</td><td>POP3</td><td>443</td><td>HTTPS</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 14 -->
+    <div id="cs14" class="cell c4">
+      <h3>14 · GIẢI THUẬT ĐỊNH TUYẾN</h3>
+      <div class="bd">
+        <table>
+          <tr><th></th><th>LS (Link-State)</th><th>DV (Distance-Vector)</th></tr>
+          <tr><td>Thông tin</td><td>Toàn bộ topo</td><td>Chỉ hàng xóm</td></tr>
+          <tr><td>Thuật toán</td><td>Dijkstra O(n²)</td><td>Bellman-Ford</td></tr>
+          <tr><td>Thông điệp</td><td>O(n·E)</td><td>Trao đổi vector</td></tr>
+          <tr><td>Lỗi</td><td>—</td><td>Count-to-infinity</td></tr>
+        </table>
+        <div class="code">Dijkstra: chọn min chưa thăm → cập nhật
+Bellman-Ford: Dx(y)=min_v{c(x,v)+Dv(y)}
+OSPF cost = 10^8 / bandwidth
+RIP: hop≤15, 16=∞, update 30s
+     invalid 180s, flush 240s</div>
+        <p><b>Khắc phục count-to-∞:</b> split horizon · poison reverse · triggered update.</p>
+        <p><b>AS &amp; phân cấp:</b> IGP nội miền (RIP/OSPF) vs EGP liên miền (BGP).</p>
+        <p><b>Hội tụ:</b> LS hội tụ nhanh, ít lặp; DV chậm hơn và dễ count-to-infinity.</p>
+        <table>
+          <tr><th>Giao thức</th><th>Loại</th><th>Metric</th></tr>
+          <tr><td>RIP</td><td>DV</td><td>Số hop</td></tr>
+          <tr><td>OSPF</td><td>LS</td><td>Cost (băng thông)</td></tr>
+          <tr><td>BGP</td><td>Path-vector</td><td>Chính sách (AS-PATH)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 15 -->
+    <div id="cs15" class="cell c2">
+      <h3>15 · SO SÁNH NHANH &amp; BẪY THI</h3>
+      <div class="bd">
+        <table>
+          <tr><th>So sánh</th><th>Khác biệt cốt lõi</th></tr>
+          <tr><td>TCP ↔ UDP</td><td>Có kết nối, tin cậy ↔ không kết nối, nhanh</td></tr>
+          <tr><td>IPv4 ↔ IPv6</td><td>32 ↔ 128 bit; có ↔ không checksum</td></tr>
+          <tr><td>Circuit ↔ Packet</td><td>Dành riêng ↔ chia sẻ</td></tr>
+          <tr><td>Routing ↔ Forwarding</td><td>Toàn cục (bảng) ↔ cục bộ (LPM)</td></tr>
+          <tr><td>Hub ↔ Switch</td><td>1 miền xung đột ↔ tách mỗi port</td></tr>
+          <tr><td>OSPF ↔ RIP</td><td>LS, cost ↔ DV, hop</td></tr>
+          <tr><td>NAT ↔ PAT</td><td>1–1 ↔ nhiều→1 theo cổng</td></tr>
+          <tr><td>Manchester ↔ NRZ</td><td>Có đồng bộ ↔ không đồng bộ</td></tr>
+        </table>
+        <ul>
+          <li>Host = 2^h <b>−2</b> (bỏ network &amp; broadcast).</li>
+          <li>Throughput lấy <b>min</b>, không trung bình.</li>
+          <li>Fragment offset đơn vị <b>8 byte</b>.</li>
+          <li>CRC dùng <b>XOR (mod 2)</b>, không mượn.</li>
+          <li>GBN <b>2ⁿ−1</b> vs SR <b>2ⁿ⁻¹</b>.</li>
+          <li>MAC đổi mỗi hop, IP không đổi.</li>
+          <li>ARP chỉ trong 1 LAN (broadcast).</li>
+          <li>Bandwidth ≠ throughput; trans ≠ prop.</li>
+          <li>byte↔bit nhân/chia <b>8</b>; half ≠ full duplex.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 16 -->
+    <div id="cs16" class="cell c1">
+      <h3>16 · DẠNG BÀI &amp; MẸO THI</h3>
+      <div class="bd">
+        <table>
+          <tr><th>Dạng</th><th>Mẹo xử lý</th></tr>
+          <tr><td>mcq</td><td>Loại trừ, kiểm đơn vị &amp; "−2"</td></tr>
+          <tr><td>multi</td><td>Đánh giá từng lựa chọn độc lập</td></tr>
+          <tr><td>order</td><td>Sắp trình tự: DORA, đóng gói, D-A-S</td></tr>
+          <tr><td>match</td><td>Ghép cặp khái niệm–tầng–chức năng</td></tr>
+          <tr><td>fill</td><td>Điền thuật ngữ/công thức chuẩn</td></tr>
+          <tr><td>output</td><td>Tính theo bước, ghi rõ đơn vị</td></tr>
+          <tr><td>bug</td><td>Nghi phép trung bình, đơn vị, "−2"</td></tr>
+          <tr><td>essay</td><td>Định nghĩa → so sánh → ví dụ</td></tr>
+        </table>
+        <p><b>Quy trình 4 bước:</b> ① nhận dạng dạng &amp; concept ② viết công thức/định nghĩa gốc ③ thay số/lập bảng, thống nhất đơn vị ④ kiểm bẫy → kết luận.</p>
+        <p><b>Thuộc lòng:</b> 4 loại delay · Nyquist · CRC · subnetting/mask · OSPF cost · LS-DV · ALOHA 18.4/36.8% · cửa sổ GBN/SR.</p>
+        <p><b>Chiến lược:</b> làm câu dễ trước; câu tính toán ghi công thức để có điểm bước; câu luận trình bày bố cục rõ ràng.</p>
+        <p><b>Phân bổ thời gian:</b> ưu tiên câu nhiều điểm; chừa ~10% thời gian kiểm tra lại đơn vị và bẫy.</p>
+        <p><b>Câu tự luận:</b> nêu định nghĩa ngắn → bảng so sánh → ví dụ số/ngắn gọn để lấy điểm trọn vẹn.</p>
+        <p><b>Checklist cuối:</b> đơn vị (bit/byte, s/ms) · "−2 host" · offset ×8 · đúng thuật toán (LS hay DV).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="no-print" style="text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px">IT4593E – Computer Networks · Chương trình học &amp; Cheatsheet A4 · tổng hợp từ Chương 1–4 &amp; Revision Hub.</p>
+</div>
+<script>
+(function(){
+  var bar=document.getElementById('tabbar'); if(!bar) return;
+  var tabs=[].slice.call(bar.querySelectorAll('button'));
+  var panels=[].slice.call(document.querySelectorAll('.panel'));
+  function show(id,keep){
+    panels.forEach(function(p){p.classList.toggle('active',p.id===id)});
+    tabs.forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===id)});
+    if(history.replaceState){history.replaceState(null,'','#'+id)}
+    if(!keep) window.scrollTo({top:0,behavior:'smooth'});
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-tab'))})});
+  var h=location.hash.replace(/^#/,'');
+  var el=h?document.getElementById(h):null;
+  if(el&&el.classList.contains('panel')) show(h);
+  else if(el&&el.closest('.panel')){ show(el.closest('.panel').id,true); requestAnimationFrame(function(){ el.scrollIntoView({block:'start'}); }); }
+})();
+</script>
+</body>
+</html>
