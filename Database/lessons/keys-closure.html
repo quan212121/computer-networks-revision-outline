@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khóa, bao đóng, khóa tối thiểu · Database Study Desk</title>
+  <link rel="stylesheet" href="../assets/styles/site.css">
+  <script defer src="../assets/scripts/features/quiz.js"></script>
+  <script defer src="../assets/scripts/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html"><span class="brand-mark">DB</span><span>Study Desk <small>MYSQL 8 · ÔN THI CƠ SỞ DỮ LIỆU</small></span></a>
+    <nav class="site-nav" aria-label="Điều hướng bài học">
+      <a class="nav-link" href="../index.html">Lộ trình</a>
+      <a class="nav-link" href="foundations.html">Nền tảng</a>
+      <a class="nav-link" href="sql-method.html">Cách phân tích</a>
+      <a class="nav-link" href="library-sql.html">SQL thư viện</a>
+      <a class="nav-link" href="library-management.html">Thư viện EN</a>
+      <a class="nav-link" href="internship-evaluation.html">Thực tập</a>
+      <a class="nav-link" href="bookstore-management.html">Nhà sách</a>
+      <a class="nav-link" href="supermarket-erd.html">ERD siêu thị</a>
+      <a class="nav-link active" href="keys-closure.html" aria-current="page">Khóa &amp; bao đóng</a>
+      <a class="nav-link" href="normalization.html">Chuẩn hóa</a>
+      <a class="nav-link" href="index-tuning.html">Index</a>
+      <a class="nav-link" href="syntax-reference.html">Tra cứu syntax</a>
+    </nav>
+  </header>
+
+  <main class="lesson-main">
+    <a class="breadcrumb" href="../index.html">← Quay lại lộ trình</a>
+
+    <section class="lesson-intro">
+      <p class="eyebrow">CHẶNG 08 · LÝ THUYẾT KHÓA</p>
+      <h1>Khóa, bao đóng và khóa tối thiểu</h1>
+      <p>Dạng lý thuyết hay gặp: cho một lược đồ kèm tập phụ thuộc hàm, hãy tìm bao đóng và tìm khóa. Bài này dạy một quy trình cố định để làm đúng dạng đó, để khi đề đổi tên thuộc tính bạn vẫn làm lại được.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="fd-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">01 · PHỤ THUỘC HÀM</p>
+        <h2 id="fd-title">Phụ thuộc hàm (FD) là gì</h2>
+        <p>Ký hiệu <code>X → Y</code> đọc là “X xác định Y”: biết giá trị của X thì biết duy nhất một giá trị của Y. Đây là nguyên liệu để suy ra khóa.</p>
+      </div>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">ĐỌC KÝ HIỆU</p>
+          <h3>X → Y</h3>
+          <p><code>X</code> là vế trái, <code>Y</code> là vế phải. Ví dụ <code>MaTheLoai → TenTheLoai</code>: biết mã thể loại thì tra ra đúng một tên thể loại.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">MỘT CHIỀU</p>
+          <h3>Không đối xứng</h3>
+          <p><code>MaTheLoai → TenTheLoai</code> đúng, nhưng chiều ngược lại thường <em>sai</em> vì hai thể loại có thể trùng tên. FD là mệnh đề một chiều.</p>
+        </article>
+      </div>
+
+      <p>Bảng <code>TheLoai</code> sau thỏa <code>MaTheLoai → TenTheLoai</code>:</p>
+      <div class="table-scroll">
+        <table class="schema-table">
+          <thead><tr><th>MaTheLoai</th><th>TenTheLoai</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Trinh thám</td></tr>
+            <tr><td>2</td><td>Lịch sử</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="rel-list">
+        <li><span class="rel-card">MaTheLoai</span> → <span class="rel-card">TenTheLoai</span> biết mã suy ra tên</li>
+        <li><span class="rel-card">MaSV, MaMH</span> → <span class="rel-card">Diem</span> phải biết đủ cả hai mới ra điểm</li>
+      </ul>
+      <p class="small-note">Vế trái gồm nhiều thuộc tính nghĩa là phải biết <em>đủ cả nhóm</em> thì mới xác định được vế phải.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="closure-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">02 · BAO ĐÓNG</p>
+        <h2 id="closure-title">Bao đóng của tập thuộc tính X⁺</h2>
+        <p>Bao đóng <code>X⁺</code> là tập <em>tất cả</em> thuộc tính suy ra được từ <code>X</code> bằng cách áp dụng các FD. Đây là công cụ trung tâm: kiểm tra một tập có phải khóa hay không chính là kiểm tra bao đóng của nó.</p>
+      </div>
+
+      <ol class="method-flow">
+        <li><strong>Khởi tạo</strong>Đặt <code>X⁺ = X</code> — bắt đầu bằng chính các thuộc tính đang xét.</li>
+        <li><strong>Quét từng FD</strong>Với mỗi phụ thuộc hàm, nếu <em>toàn bộ vế trái</em> đã có trong <code>X⁺</code> thì thêm vế phải vào <code>X⁺</code>.</li>
+        <li><strong>Lặp lại</strong>Quét lại từ đầu cho tới khi <code>X⁺</code> không tăng thêm được nữa. Tập cuối cùng là bao đóng.</li>
+      </ol>
+
+      <div class="assumption-note">
+        <strong>Ví dụ</strong>
+        <p>Cho <code>U = {MaSV, MaMH, TenMH, Diem}</code> và hai FD: <code>MaMH → TenMH</code>, <code>(MaSV, MaMH) → Diem</code>. Tính bao đóng của <code>X = {MaSV, MaMH}</code>.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="clause-table">
+          <thead><tr><th>Lượt</th><th>FD đang xét</th><th>Vế trái có trong X⁺?</th><th>X⁺ sau lượt</th></tr></thead>
+          <tbody>
+            <tr><td>Bắt đầu</td><td>—</td><td>—</td><td>{MaSV, MaMH}</td></tr>
+            <tr><td>1</td><td>MaMH → TenMH</td><td>Có (MaMH)</td><td>{MaSV, MaMH, TenMH}</td></tr>
+            <tr><td>2</td><td>(MaSV, MaMH) → Diem</td><td>Có (đủ cả hai)</td><td>{MaSV, MaMH, TenMH, Diem}</td></tr>
+            <tr><td>3</td><td>Quét lại toàn bộ</td><td>Không thêm được gì</td><td>Dừng — hết thay đổi</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">Kết quả: <code>{MaSV, MaMH}⁺ = U</code> — từ hai thuộc tính này suy ra được toàn bộ lược đồ.</p>
+      <p class="small-note">Ngoài bao đóng của tập thuộc tính <code>X⁺</code>, còn có bao đóng của tập phụ thuộc hàm <code>F⁺</code> (mọi FD suy ra được từ F). Dạng đề phổ biến hơn là tính <code>X⁺</code> và tìm khóa như dưới đây.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="key-types-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">03 · PHÂN LOẠI KHÓA</p>
+        <h2 id="key-types-title">Siêu khóa, khóa ứng viên, khóa tối thiểu</h2>
+        <p>Ba khái niệm này khác nhau ở mức độ “thừa”. Hiểu đúng để không gọi sai tên trong bài làm.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="schema-table">
+          <thead><tr><th>Khái niệm</th><th>Điều kiện</th><th>Ý nghĩa</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Siêu khóa</strong></td><td><code>X⁺ = U</code></td><td>Xác định được mọi thuộc tính; có thể chứa thuộc tính thừa.</td></tr>
+            <tr><td><strong>Khóa ứng viên</strong></td><td>Là siêu khóa nhỏ nhất</td><td>Bỏ bất kỳ thuộc tính nào cũng không còn là siêu khóa.</td></tr>
+            <tr><td><strong>Khóa tối thiểu</strong></td><td>Trùng khái niệm khóa ứng viên</td><td>Một lược đồ có thể có nhiều khóa tối thiểu.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">LIÊN HỆ VỚI THIẾT KẾ</p>
+          <h3>Khóa chính chọn từ đâu</h3>
+          <p>Trong thiết kế thực tế, bạn chọn <em>một</em> khóa ứng viên làm <strong>khóa chính (PK)</strong>. Các khóa ứng viên còn lại có thể ràng buộc <code>UNIQUE</code>.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">CÁCH NHỚ</p>
+          <h3>Siêu ⊇ Khóa</h3>
+          <p>Mọi khóa tối thiểu đều là siêu khóa, nhưng siêu khóa có thể thừa cột. Khóa tối thiểu là siêu khóa “gọn nhất có thể”.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="find-key-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">04 · THUẬT TOÁN</p>
+        <h2 id="find-key-title">Tìm khóa tối thiểu theo 5 bước</h2>
+        <p>Đừng thử ngẫu nhiên. Đi theo thứ tự này để không bỏ sót khóa nào.</p>
+      </div>
+
+      <ol class="method-flow">
+        <li><strong>Tìm thuộc tính bắt buộc</strong>Liệt kê những thuộc tính <em>không xuất hiện ở vế phải</em> của bất kỳ FD nào. Chúng không thể suy ra từ thuộc tính khác, nên <em>buộc phải</em> nằm trong mọi khóa. Gọi tập này là <code>B</code>.</li>
+        <li><strong>Tính bao đóng của B</strong>Nếu <code>B⁺ = U</code> thì <code>B</code> chính là khóa tối thiểu duy nhất, dừng lại.</li>
+        <li><strong>Thêm dần thuộc tính</strong>Nếu chưa bằng <code>U</code>, lần lượt ghép thêm một thuộc tính ngoài <code>B</code> rồi tính bao đóng, cho tới khi bằng <code>U</code>.</li>
+        <li><strong>Thu các khóa</strong>Mỗi tập tối thiểu đạt <code>U</code> là một khóa. Có thể có nhiều khóa.</li>
+        <li><strong>Loại khóa dư</strong>Nếu một khóa chứa trọn một khóa khác thì nó không còn tối thiểu — bỏ đi.</li>
+      </ol>
+
+      <div class="assumption-note">
+        <strong>Ví dụ A — một khóa</strong>
+        <p><code>U = {MaSV, MaMH, TenMH, Diem}</code>, FD: <code>MaMH → TenMH</code> và <code>(MaSV, MaMH) → Diem</code>.</p>
+      </div>
+      <ul class="think-list">
+        <li>Vế phải của các FD chỉ gồm <code>TenMH</code> và <code>Diem</code>. Vậy thuộc tính bắt buộc là <code>MaSV</code> và <code>MaMH</code> → <code>B = {MaSV, MaMH}</code>.</li>
+        <li><code>B⁺ = U</code> (đã tính ở phần bao đóng) → <code>{MaSV, MaMH}</code> là khóa tối thiểu duy nhất.</li>
+        <li><code>TenMH</code> và <code>Diem</code> không bao giờ nằm trong khóa vì chúng suy ra được từ <code>B</code>.</li>
+      </ul>
+
+      <div class="assumption-note">
+        <strong>Ví dụ B — hai khóa</strong>
+        <p><code>U = {A, B, C, D}</code>, FD: <code>A → B</code>, <code>B → A</code>, <code>C → D</code>.</p>
+      </div>
+      <ul class="think-list">
+        <li>Vế phải gồm <code>A</code> (từ <code>B → A</code>), <code>B</code> (từ <code>A → B</code>), <code>D</code> (từ <code>C → D</code>). Chỉ <code>C</code> không nằm ở vế phải nào → <code>B = {C}</code>.</li>
+        <li><code>{C}⁺ = {C, D}</code> ≠ U, nên phải thêm thuộc tính.</li>
+        <li>Thêm <code>A</code>: <code>{A, C}⁺ = {A, C, D}</code>, nhờ <code>A → B</code> được thêm <code>B</code> → <code>U</code> → khóa <code>{A, C}</code>.</li>
+        <li>Thêm <code>B</code>: <code>{B, C}⁺ = {B, C, D}</code>, nhờ <code>B → A</code> được thêm <code>A</code> → <code>U</code> → khóa <code>{B, C}</code>.</li>
+        <li>Hai khóa tối thiểu: <code>{A, C}</code> và <code>{B, C}</code>. Cả hai đều buộc chứa <code>C</code>.</li>
+      </ul>
+
+      <p class="warning-note"><strong>Điểm dễ sai:</strong> quên rằng thuộc tính “không xuất hiện ở vế phải” <em>luôn</em> thuộc mọi khóa. Nhận ra điều này giúp khoanh vùng nhanh thay vì thử tất cả tổ hợp.</p>
+
+      <div class="practice-panel">
+        <div class="panel-heading">
+          <h3>Tự kiểm tra nhanh</h3>
+          <span class="syntax-chip">KHÓA</span>
+        </div>
+        <form class="quiz-card" data-quiz-form data-expected="b"
+          data-correct-message="Đúng. {A, B}⁺ = U nhờ AB → C rồi C → D; bỏ A hoặc B đều không đủ."
+          data-try-message="Chưa đúng. Hãy tính bao đóng: AB → C, rồi C → D.">
+          <fieldset>
+            <legend>Với <code>U = {A, B, C, D}</code> và FD <code>AB → C</code>, <code>C → D</code>, khóa tối thiểu là gì?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> <code>{A}</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> <code>{A, B}</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> <code>{A, B, C}</code></label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Xác nhận</button>
+          <p class="quiz-feedback" data-quiz-feedback role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="practice-panel">
+        <div class="panel-heading">
+          <h3>Tự kiểm tra nhanh</h3>
+          <span class="syntax-chip">BAO ĐÓNG</span>
+        </div>
+        <form class="quiz-card" data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Từ C áp dụng C → D thì bao đóng là {C, D}."
+          data-try-message="Chưa đúng. Bao đóng gồm cả thuộc tính suy ra được, không chỉ X.">
+          <fieldset>
+            <legend>Biết <code>C → D</code>. Bao đóng của <code>{C}⁺</code> là gì?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> <code>{C}</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> <code>{C, D}</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> <code>{D}</code></label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Xác nhận</button>
+          <p class="quiz-feedback" data-quiz-feedback role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="transfer-card">
+        <span class="transfer-number" aria-hidden="true">↻</span>
+        <div>
+          <h3>Chuyển sang bài khác</h3>
+          <p>Khóa tối thiểu là nền để kiểm tra dạng chuẩn. Sang <a href="normalization.html">Chuẩn hóa 1NF–3NF</a> để dùng khóa vừa tìm được. Muốn xem lại khái niệm PK/FK cơ bản, quay về <a href="foundations.html">Nền tảng</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="practice-closure-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">05 · LUYỆN TẬP · BAO ĐÓNG</p>
+        <h2 id="practice-closure-title">10 bài bao đóng X⁺ &amp; kiểm tra phụ thuộc</h2>
+        <p>Cách làm: khởi tạo <code>X⁺ = X</code>; quét từng FD, nếu <em>vế trái</em> đã nằm trong <code>X⁺</code> thì thêm vế phải; lặp tới khi ổn định. Kiểm tra <code>X → Y</code> có suy diễn từ F: tính <code>X⁺</code> rồi xem <code>Y ⊆ X⁺</code>?</p>
+      </div>
+
+      <div class="exercise-set">
+        <div>
+          <p class="exercise-task"><strong>Bài 1.</strong> <code>U = {A, B, C, D}</code>; <code>F = {AB → C, C → D}</code>. Tính <code>(AB)⁺</code>.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 1</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Khởi tạo <code>X⁺ = {A, B}</code>.</li>
+                <li><code>AB → C</code>: vế trái <code>{A, B} ⊆ X⁺</code> → thêm <code>C</code> ⇒ <code>X⁺ = {A, B, C}</code>.</li>
+                <li><code>C → D</code>: <code>C ∈ X⁺</code> → thêm <code>D</code> ⇒ <code>X⁺ = {A, B, C, D}</code>.</li>
+                <li>Quét lại không thêm được gì → dừng.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>(AB)⁺ = {A, B, C, D} = U</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 2.</strong> <code>U = {A, B, C, D}</code>; <code>F = {A → B, B → C, C → D}</code>. Tính <code>(A)⁺</code>.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 2</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li><code>X⁺ = {A}</code> → <code>A → B</code> ⇒ <code>{A, B}</code>.</li>
+                <li><code>B → C</code> ⇒ <code>{A, B, C}</code>; <code>C → D</code> ⇒ <code>{A, B, C, D}</code>.</li>
+                <li>Ổn định, không thêm được nữa.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>(A)⁺ = {A, B, C, D} = U</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 3.</strong> <code>U = {A, B, C, D, E}</code>; <code>F = {AB → C, C → D, D → E}</code>. Tính <code>(AB)⁺</code>.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 3</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li><code>{A, B}</code> → <code>AB → C</code> ⇒ <code>{A, B, C}</code>.</li>
+                <li><code>C → D</code> ⇒ <code>{A, B, C, D}</code>; <code>D → E</code> ⇒ <code>{A, B, C, D, E}</code>.</li>
+                <li>Chạm trần U → dừng.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>(AB)⁺ = U</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 4.</strong> <code>U = {A, B, C, D}</code>; <code>F = {A → B, BC → D}</code>. Tính <code>(AC)⁺</code>.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 4</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li><code>{A, C}</code> → <code>A → B</code> ⇒ <code>{A, B, C}</code>.</li>
+                <li><code>BC → D</code>: có đủ <code>B</code> và <code>C</code> → thêm <code>D</code> ⇒ <code>{A, B, C, D}</code>.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>(AC)⁺ = {A, B, C, D} = U</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 5.</strong> <code>U = {A, B, C, D}</code>; <code>F = {AB → CD, D → A}</code>. Tính <code>(B)⁺</code>.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 5</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li><code>X⁺ = {B}</code>.</li>
+                <li><code>AB → CD</code> cần <code>A</code> — chưa có. <code>D → A</code> cần <code>D</code> — chưa có.</li>
+                <li>Không FD nào áp dụng được → dừng ngay.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>(B)⁺ = {B}</code> (chỉ chính nó).</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 6.</strong> <code>U = {A, B, C, D, E}</code>; <code>F = {A → BC, CD → E}</code>. Tính <code>(AD)⁺</code>.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 6</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li><code>{A, D}</code> → <code>A → BC</code> ⇒ <code>{A, B, C, D}</code>.</li>
+                <li><code>CD → E</code>: có <code>C</code> và <code>D</code> → thêm <code>E</code> ⇒ <code>{A, B, C, D, E}</code>.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>(AD)⁺ = U</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 7.</strong> <code>U = {A, B, C, D}</code>; <code>F = {A → B, B → C}</code>. Hỏi <code>A → C</code> có suy diễn được từ F không?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 7</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Tính <code>(A)⁺</code>: <code>A → B</code> ⇒ <code>{A, B}</code>; <code>B → C</code> ⇒ <code>{A, B, C}</code>.</li>
+                <li>Kiểm tra <code>C ⊆ {A, B, C}</code> → đúng.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <strong>Có</strong> — chính là luật bắc cầu (bắc cầu) <code>A → B → C</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 8.</strong> <code>U = {A, B, C, D}</code>; <code>F = {A → B, C → D}</code>. Hỏi <code>AC → BD</code> có suy diễn không?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 8</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li><code>(AC)⁺</code>: <code>A → B</code> ⇒ <code>{A, B, C}</code>; <code>C → D</code> ⇒ <code>{A, B, C, D}</code>.</li>
+                <li><code>BD = {B, D} ⊆ {A, B, C, D}</code> → đúng.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <strong>Có</strong>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 9.</strong> <code>U = {A, B, C, D}</code>; <code>F = {AB → C, C → D}</code>. Hỏi <code>A → D</code> có suy diễn không?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 9</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li><code>(A)⁺ = {A}</code>: <code>AB → C</code> cần cả <code>A</code> và <code>B</code>, thiếu <code>B</code>; <code>C → D</code> cần <code>C</code>, chưa có.</li>
+                <li><code>D ∉ {A}</code> → không thỏa.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <strong>Không</strong> — chỉ riêng <code>A</code> không đủ để suy ra <code>D</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 10.</strong> <code>U = {A, B, C, D, E}</code>; <code>F = {A → B, BC → D, D → E}</code>. Tính <code>(AC)⁺</code> và cho biết <code>AC</code> có phải siêu khóa không?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 10</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li><code>{A, C}</code> → <code>A → B</code> ⇒ <code>{A, B, C}</code>.</li>
+                <li><code>BC → D</code> ⇒ <code>{A, B, C, D}</code>; <code>D → E</code> ⇒ <code>{A, B, C, D, E}</code>.</li>
+                <li><code>(AC)⁺ = U</code> nên <code>AC</code> là siêu khóa.</li>
+                <li>Kiểm tra tối thiểu: <code>(A)⁺ = {A, B} ≠ U</code>, <code>(C)⁺ = {C} ≠ U</code> → không bỏ được thuộc tính nào.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>(AC)⁺ = U</code>; <code>AC</code> vừa là siêu khóa vừa là <strong>khóa tối thiểu</strong>.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="practice-key-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">06 · LUYỆN TẬP · KHÓA</p>
+        <h2 id="practice-key-title">10 bài tìm khóa tối thiểu &amp; tất cả khóa</h2>
+        <p>Quy trình: liệt kê thuộc tính <em>không xuất hiện ở vế phải</em> (chúng buộc thuộc mọi khóa) → tính bao đóng → nếu chưa bằng <code>U</code> thì ghép thêm thuộc tính cho tới khi đủ <code>U</code> → loại bỏ tập chứa trọn tập khác.</p>
+      </div>
+
+      <div class="exercise-set">
+        <div>
+          <p class="exercise-task"><strong>Bài 1.</strong> <code>U = {A, B, C, D}</code>; <code>F = {AB → C, C → D}</code>. Tìm tất cả khóa.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 1</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải = <code>{C, D}</code> → không có ở vế phải là <code>A, B</code> ⇒ <code>B₀ = {A, B}</code>.</li>
+                <li><code>(AB)⁺ = U</code> (đã tính ở bài trước).</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> khóa duy nhất <code>{A, B}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 2.</strong> <code>U = {A, B, C, D, E}</code>; <code>F = {A → B, C → D, D → E}</code>. Tìm tất cả khóa.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 2</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải = <code>{B, D, E}</code> → không ở vế phải: <code>A, C</code> ⇒ <code>B₀ = {A, C}</code>.</li>
+                <li><code>(AC)⁺</code>: <code>A → B</code> ⇒ <code>{A, B, C}</code>; <code>C → D</code> ⇒ thêm <code>D</code>; <code>D → E</code> ⇒ thêm <code>E</code> ⇒ <code>U</code>.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> khóa duy nhất <code>{A, C}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 3.</strong> <code>U = {A, B, C, D}</code>; <code>F = {A → C, B → D}</code>. Tìm tất cả khóa.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 3</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải = <code>{C, D}</code> → không ở vế phải: <code>A, B</code> ⇒ <code>B₀ = {A, B}</code>.</li>
+                <li><code>(AB)⁺</code>: <code>A → C</code> ⇒ <code>{A, B, C}</code>; <code>B → D</code> ⇒ <code>{A, B, C, D} = U</code>.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> khóa duy nhất <code>{A, B}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 4.</strong> <code>U = {A, B, C, D, E}</code>; <code>F = {AB → C, C → D, D → E, E → A}</code>. Tìm tất cả khóa.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 4</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải = <code>{C, D, E, A}</code> → chỉ <code>B</code> không ở vế phải ⇒ <code>B₀ = {B}</code>.</li>
+                <li><code>(B)⁺ = {B} ≠ U</code> → thử ghép thêm một thuộc tính.</li>
+                <li>+<code>A</code>: <code>(AB)⁺</code>: <code>AB → C → D → E → A</code> ⇒ <code>U</code> ⇒ khóa <code>{A, B}</code>.</li>
+                <li>+<code>C</code>: <code>(BC)⁺</code>: <code>C → D → E → A</code> ⇒ <code>U</code> ⇒ khóa <code>{B, C}</code>.</li>
+                <li>+<code>D</code>: <code>(BD)⁺</code>: <code>D → E → A</code>, rồi <code>AB → C</code> ⇒ <code>U</code> ⇒ khóa <code>{B, D}</code>.</li>
+                <li>+<code>E</code>: <code>(BE)⁺</code>: <code>E → A</code>, rồi <code>AB → C → D → E</code> ⇒ <code>U</code> ⇒ khóa <code>{B, E}</code>.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> 4 khóa: <code>{A, B}</code>, <code>{B, C}</code>, <code>{B, D}</code>, <code>{B, E}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 5.</strong> <code>U = {A, B, C, D}</code>; <code>F = {A → B, C → D}</code>. Tìm tất cả khóa.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 5</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải = <code>{B, D}</code> → không ở vế phải: <code>A, C</code> ⇒ <code>B₀ = {A, C}</code>.</li>
+                <li><code>(AC)⁺</code>: <code>A → B</code> và <code>C → D</code> ⇒ <code>{A, B, C, D} = U</code>.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> khóa duy nhất <code>{A, C}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 6.</strong> <code>U = {A, B, C}</code>; <code>F = {AB → C, C → A}</code>. Tìm tất cả khóa.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 6</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải = <code>{C, A}</code> → chỉ <code>B</code> không ở vế phải ⇒ <code>B₀ = {B}</code>.</li>
+                <li><code>(B)⁺ = {B} ≠ U</code> → ghép thêm.</li>
+                <li>+<code>A</code>: <code>(AB)⁺</code>: <code>AB → C</code> ⇒ <code>{A, B, C} = U</code> ⇒ khóa <code>{A, B}</code>.</li>
+                <li>+<code>C</code>: <code>(BC)⁺</code>: <code>C → A</code> ⇒ <code>{A, B, C} = U</code> ⇒ khóa <code>{B, C}</code>.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> 2 khóa: <code>{A, B}</code> và <code>{B, C}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 7.</strong> <code>U = {A, B, C, D, E}</code>; <code>F = {A → B, B → C, CD → E}</code>. Tìm tất cả khóa.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 7</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải = <code>{B, C, E}</code> → không ở vế phải: <code>A, D</code> ⇒ <code>B₀ = {A, D}</code>.</li>
+                <li><code>(AD)⁺</code>: <code>A → B → C</code> ⇒ <code>{A, B, C, D}</code>; <code>CD → E</code> ⇒ <code>U</code>.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> khóa duy nhất <code>{A, D}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 8.</strong> <code>U = {A, B, C, D}</code>; <code>F = {AB → C, C → A, B → D}</code>. Tìm tất cả khóa.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 8</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải = <code>{C, A, D}</code> → chỉ <code>B</code> không ở vế phải ⇒ <code>B₀ = {B}</code>.</li>
+                <li><code>(B)⁺ = {B, D} ≠ U</code> → ghép thêm.</li>
+                <li>+<code>A</code>: <code>(AB)⁺</code>: <code>AB → C</code>, <code>C → A</code>, <code>B → D</code> ⇒ <code>U</code> ⇒ khóa <code>{A, B}</code>.</li>
+                <li>+<code>C</code>: <code>(BC)⁺</code>: <code>C → A</code>, <code>B → D</code> ⇒ <code>U</code> ⇒ khóa <code>{B, C}</code>.</li>
+                <li>+<code>D</code>: <code>(BD)⁺ = {B, D} ≠ U</code> → loại.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> 2 khóa: <code>{A, B}</code> và <code>{B, C}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 9.</strong> <code>U = {A, B, C, D, E}</code>; <code>F = {A → BC, CD → E, E → A}</code>. Tìm tất cả khóa.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 9</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải = <code>{B, C, E, A}</code> → chỉ <code>D</code> không ở vế phải ⇒ <code>B₀ = {D}</code>.</li>
+                <li><code>(D)⁺ = {D} ≠ U</code> → ghép thêm.</li>
+                <li>+<code>A</code>: <code>(AD)⁺</code>: <code>A → B, C</code>, rồi <code>CD → E</code> ⇒ <code>U</code> ⇒ khóa <code>{A, D}</code>.</li>
+                <li>+<code>B</code>: <code>(BD)⁺ = {B, D} ≠ U</code> → loại.</li>
+                <li>+<code>C</code>: <code>(CD)⁺</code>: <code>CD → E → A → B, C</code> ⇒ <code>U</code> ⇒ khóa <code>{C, D}</code>.</li>
+                <li>+<code>E</code>: <code>(DE)⁺</code>: <code>E → A → B, C</code> ⇒ <code>U</code> ⇒ khóa <code>{D, E}</code>.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> 3 khóa: <code>{A, D}</code>, <code>{C, D}</code>, <code>{D, E}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 10.</strong> <code>U = {A, B, C, D}</code>; <code>F = {A → B, B → C, C → D, D → A}</code>. Tìm tất cả khóa.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 10</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Mọi thuộc tính đều xuất hiện ở vế phải ⇒ <code>B₀ = ∅</code>, phải thử từng thuộc tính đơn.</li>
+                <li><code>(A)⁺</code>: <code>A → B → C → D</code> ⇒ <code>U</code> ⇒ khóa <code>{A}</code>.</li>
+                <li><code>(B)⁺</code>: <code>B → C → D → A</code> ⇒ <code>U</code> ⇒ khóa <code>{B}</code>.</li>
+                <li><code>(C)⁺</code>: <code>C → D → A → B</code> ⇒ <code>U</code> ⇒ khóa <code>{C}</code>.</li>
+                <li><code>(D)⁺</code>: <code>D → A → B → C</code> ⇒ <code>U</code> ⇒ khóa <code>{D}</code>.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> 4 khóa đơn: <code>{A}</code>, <code>{B}</code>, <code>{C}</code>, <code>{D}</code>. Mọi thuộc tính đều là khóa (prime).</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="practice-cover-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">07 · LUYỆN TẬP · PHỦ TỐI THIỂU</p>
+        <h2 id="practice-cover-title">10 bài tìm phủ tối thiểu (minimal cover)</h2>
+        <p>Ba bước cố định: (1) tách mọi vế phải thành một thuộc tính; (2) thử <em>bỏ từng thuộc tính ở vế trái</em> nếu vế phải vẫn suy ra được — gọi là thuộc tính dư; (3) thử <em>bỏ từng FD</em> nếu nó vẫn suy ra được từ các FD còn lại — FD dư.</p>
+      </div>
+
+      <div class="exercise-set">
+        <div>
+          <p class="exercise-task"><strong>Bài 1.</strong> <code>F = {A → B, B → C, A → C}</code>. Tìm phủ tối thiểu.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 1</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Tách vế phải: đã đơn thuộc tính.</li>
+                <li>Vế trái đều một thuộc tính → không có thuộc tính dư.</li>
+                <li><code>A → C</code> là FD dư: <code>A → B → C</code> đã suy ra được <code>A → C</code> → bỏ.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>{A → B, B → C}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 2.</strong> <code>F = {A → BC, B → D}</code>. Tìm phủ tối thiểu.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 2</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Tách <code>A → BC</code> thành <code>A → B</code> và <code>A → C</code>.</li>
+                <li>Vế trái đều một thuộc tính → không có thuộc tính dư.</li>
+                <li>Không FD nào dư.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>{A → B, A → C, B → D}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 3.</strong> <code>F = {AB → C, A → C, B → C}</code>. Tìm phủ tối thiểu.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 3</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải đã đơn.</li>
+                <li>Xét <code>AB → C</code>: bỏ <code>A</code> được <code>B → C</code>; mà <code>B → C</code> đã có trong F ⇒ <code>A</code> dư → còn <code>B → C</code>.</li>
+                <li>F còn <code>{A → C, B → C}</code>. Không FD nào suy ra từ FD còn lại.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>{A → C, B → C}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 4.</strong> <code>F = {A → B, AB → C, C → D}</code>. Tìm phủ tối thiểu.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 4</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải đã đơn.</li>
+                <li>Xét <code>AB → C</code>: tính <code>(A)⁺</code> theo F = <code>{A, B, C, D}</code> (A → B → AB → C → D) — chứa <code>C</code> ⇒ <code>B</code> dư → bỏ <code>B</code> được <code>A → C</code>.</li>
+                <li>F còn <code>{A → B, A → C, C → D}</code>. Không FD nào dư.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>{A → B, A → C, C → D}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 5.</strong> <code>F = {A → B, B → C, C → D, A → D}</code>. Tìm phủ tối thiểu.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 5</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải đã đơn; vế trái đều một thuộc tính → không có thuộc tính dư.</li>
+                <li><code>A → D</code> là FD dư: <code>A → B → C → D</code> đã suy ra <code>A → D</code> → bỏ.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>{A → B, B → C, C → D}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 6.</strong> <code>F = {AB → C, C → A, B → A}</code>. Tìm phủ tối thiểu.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 6</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải đã đơn.</li>
+                <li>Xét <code>AB → C</code>: <code>(B)⁺</code> theo F = <code>{B, A, C}</code> (B → A, rồi AB → C) — chứa <code>C</code> ⇒ <code>A</code> dư → bỏ <code>A</code> được <code>B → C</code>.</li>
+                <li>F còn <code>{B → C, C → A, B → A}</code>. <code>B → A</code> dư vì <code>B → C → A</code> → bỏ.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>{B → C, C → A}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 7.</strong> <code>F = {A → B, B → C, A → C, AB → C}</code>. Tìm phủ tối thiểu.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 7</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải đã đơn.</li>
+                <li>Xét <code>AB → C</code>: <code>(A)⁺</code> theo F chứa <code>C</code> (nhờ <code>A → C</code>) ⇒ <code>B</code> dư → bỏ <code>B</code>, thu về <code>A → C</code> (trùng).</li>
+                <li>F còn <code>{A → B, B → C, A → C}</code>. <code>A → C</code> dư vì <code>A → B → C</code> → bỏ.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>{A → B, B → C}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 8.</strong> <code>F = {A → B, B → C, C → A, A → C}</code>. Tìm phủ tối thiểu.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 8</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải đã đơn; vế trái đều một thuộc tính → không có thuộc tính dư.</li>
+                <li><code>A → C</code> dư vì <code>A → B → C</code> → bỏ. Còn <code>{A → B, B → C, C → A}</code>.</li>
+                <li>Kiểm tra tiếp: bỏ <code>B → C</code> thì <code>(B)⁺ = {B} ∌ C</code> → giữ; bỏ <code>C → A</code> thì <code>(C)⁺ = {C} ∌ A</code> → giữ; bỏ <code>A → B</code> thì <code>(A)⁺ = {A} ∌ B</code> → giữ.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>{A → B, B → C, C → A}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 9.</strong> <code>F = {AB → C, BC → A, A → B}</code>. Tìm phủ tối thiểu.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 9</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải đã đơn.</li>
+                <li>Xét <code>AB → C</code>: <code>(A)⁺ = {A, B, C}</code> (A → B, rồi AB → C) — chứa <code>C</code> ⇒ <code>B</code> dư → bỏ <code>B</code> được <code>A → C</code>.</li>
+                <li>Xét <code>BC → A</code>: <code>(B)⁺ = {B} ∌ A</code> nên <code>C</code> không dư; <code>(C)⁺ = {C} ∌ A</code> nên <code>B</code> không dư → giữ nguyên.</li>
+                <li>F còn <code>{A → C, BC → A, A → B}</code>. Kiểm tra dư: không FD nào suy ra từ các FD còn lại → giữ.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>{A → B, A → C, BC → A}</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 10.</strong> <code>F = {AB → CD, A → C, D → B}</code>. Tìm phủ tối thiểu.</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 10</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Tách <code>AB → CD</code> thành <code>AB → C</code> và <code>AB → D</code>.</li>
+                <li>Xét <code>AB → C</code>: <code>(A)⁺ = {A, C} ∋ C</code> ⇒ <code>B</code> dư → bỏ <code>B</code>, thu về <code>A → C</code> (trùng).</li>
+                <li>Xét <code>AB → D</code>: <code>(A)⁺ = {A, C} ∌ D</code> và <code>(B)⁺ = {B} ∌ D</code> ⇒ không thuộc tính nào dư → giữ <code>AB → D</code>.</li>
+                <li>F còn <code>{AB → D, A → C, D → B}</code>: không FD nào dư.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <code>{AB → D, A → C, D → B}</code>.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="practice-nf-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">08 · LUYỆN TẬP · DẠNG CHUẨN</p>
+        <h2 id="practice-nf-title">10 bài xác định dạng chuẩn 2NF / 3NF / BCNF</h2>
+        <p>Quy trình: tìm <em>tất cả</em> khóa → xác định thuộc tính <strong>prime</strong> (nằm trong ít nhất một khóa) và <strong>non-prime</strong>. Rồi soi từng FD: <strong>2NF</strong> cấm phụ thuộc bộ phận (thuộc tính non-prime phụ thuộc vào <em>bộ phận</em> của khóa); <strong>3NF</strong> chỉ cho phép <code>X → A</code> khi <code>X</code> là siêu khóa <em>hoặc</em> <code>A</code> là prime; <strong>BCNF</strong> đòi mọi vế trái đều là siêu khóa.</p>
+      </div>
+
+      <div class="exercise-set">
+        <div>
+          <p class="exercise-task"><strong>Bài 1.</strong> <code>R(A, B, C)</code>; <code>F = {AB → C}</code>. Dạng chuẩn cao nhất?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 1</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Vế phải = <code>{C}</code> → khóa <code>{A, B}</code> (chỉ khóa này).</li>
+                <li>Prime = {A, B}; non-prime = {C}.</li>
+                <li><code>AB → C</code>: vế trái là cả khóa = siêu khóa → không vi phạm gì.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <strong>BCNF</strong> (kéo theo 3NF, 2NF).</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 2.</strong> <code>R(A, B, C, D)</code>; <code>F = {A → B, C → D}</code>. Dạng chuẩn cao nhất?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 2</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Không ở vế phải: <code>A, C</code> ⇒ khóa <code>{A, C}</code>.</li>
+                <li>Prime = {A, C}; non-prime = {B, D}.</li>
+                <li><code>A → B</code>: <code>A</code> là <em>bộ phận</em> của khóa <code>{A, C}</code>, <code>B</code> non-prime ⇒ <strong>phụ thuộc bộ phận</strong>. Tương tự <code>C → D</code>.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> chỉ đạt <strong>1NF</strong> — vi phạm 2NF. Tách thành <code>R1(A, B)</code>, <code>R2(C, D)</code> và giữ <code>R3(A, C)</code> làm khóa (nếu bỏ <code>R3</code> thì phép tách mất liên kết <code>A</code>–<code>C</code>).</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 3.</strong> <code>R(A, B, C, D)</code>; <code>F = {AB → C, B → D}</code>. Dạng chuẩn cao nhất?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 3</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Không ở vế phải: <code>A, B</code> ⇒ khóa <code>{A, B}</code>.</li>
+                <li>Prime = {A, B}; non-prime = {C, D}.</li>
+                <li><code>B → D</code>: <code>B</code> là bộ phận của khóa <code>{A, B}</code>, <code>D</code> non-prime ⇒ phụ thuộc bộ phận.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> đạt <strong>1NF</strong> — vi phạm 2NF. Tách thành <code>R1(A, B, C)</code> và <code>R2(B, D)</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 4.</strong> <code>R(A, B, C, D)</code>; <code>F = {A → B, A → C, C → D}</code>. Dạng chuẩn cao nhất?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 4</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Không ở vế phải: <code>A</code> ⇒ khóa <code>{A}</code>.</li>
+                <li>Khóa một thuộc tính nên <em>không thể</em> có phụ thuộc bộ phận ⇒ đạt 2NF.</li>
+                <li><code>C → D</code>: <code>C</code> không là siêu khóa (<code>(C)⁺ = {C, D} ≠ U</code>), <code>D</code> non-prime ⇒ vi phạm 3NF (bắc cầu <code>A → C → D</code>).</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <strong>2NF</strong>, chưa 3NF. Tách thành <code>R1(A, B, C)</code> và <code>R2(C, D)</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 5.</strong> <code>R(A, B, C)</code>; <code>F = {A → B, B → C}</code>. Dạng chuẩn cao nhất?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 5</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Không ở vế phải: <code>A</code> ⇒ khóa <code>{A}</code>.</li>
+                <li>Khóa một thuộc tính ⇒ đạt 2NF.</li>
+                <li><code>B → C</code>: <code>(B)⁺ = {B, C} ≠ U</code> nên <code>B</code> không là siêu khóa, <code>C</code> non-prime ⇒ vi phạm 3NF.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <strong>2NF</strong>, chưa 3NF. Tách thành <code>R1(A, B)</code> và <code>R2(B, C)</code>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 6.</strong> <code>R(A, B, C, D)</code>; <code>F = {AB → C, AB → D}</code>. Dạng chuẩn cao nhất?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 6</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Không ở vế phải: <code>A, B</code> ⇒ khóa <code>{A, B}</code>.</li>
+                <li>Cả hai FD đều có vế trái <code>AB</code> = khóa = siêu khóa.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <strong>BCNF</strong>.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 7.</strong> <code>R(A, B, C, D)</code>; <code>F = {AB → C, C → D, D → A}</code>. Dạng chuẩn cao nhất?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 7</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Không ở vế phải: <code>B</code> ⇒ <code>B₀ = {B}</code>, <code>(B)⁺ = {B} ≠ U</code>.</li>
+                <li>Ghép thêm: <code>(AB)⁺ = U</code>, <code>(BC)⁺ = U</code>, <code>(BD)⁺ = U</code> ⇒ khóa <code>{A, B}</code>, <code>{B, C}</code>, <code>{B, D}</code>.</li>
+                <li>Prime = {A, B, C, D} — <em>mọi</em> thuộc tính đều prime ⇒ không có thuộc tính non-prime ⇒ tự động đạt 3NF.</li>
+                <li>BCNF: xét <code>C → D</code> — <code>(C)⁺ = {C, D, A} ≠ U</code> nên <code>C</code> không là siêu khóa ⇒ vi phạm.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <strong>3NF</strong>, chưa BCNF.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 8.</strong> <code>R(A, B, C, D)</code>; <code>F = {A → B, B → A, C → D, D → C}</code>. Dạng chuẩn cao nhất?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 8</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Mọi thuộc tính ở vế phải ⇒ <code>B₀ = ∅</code>. Thử hai thuộc tính: <code>{A, C}</code>, <code>{A, D}</code>, <code>{B, C}</code>, <code>{B, D}</code> đều có bao đóng = <code>U</code>.</li>
+                <li>Prime = {A, B, C, D} — mọi thuộc tính prime ⇒ đạt 3NF.</li>
+                <li>BCNF: <code>A → B</code> có <code>(A)⁺ = {A, B} ≠ U</code> ⇒ <code>A</code> không là siêu khóa ⇒ vi phạm.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <strong>3NF</strong>, chưa BCNF.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 9.</strong> <code>R(A, B, C)</code>; <code>F = {AB → C, C → B}</code>. Dạng chuẩn cao nhất?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 9</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Không ở vế phải: <code>A</code> ⇒ <code>B₀ = {A}</code>, <code>(A)⁺ = {A} ≠ U</code>.</li>
+                <li>Ghép thêm: <code>(AB)⁺ = U</code>, <code>(AC)⁺ = U</code> ⇒ khóa <code>{A, B}</code>, <code>{A, C}</code>.</li>
+                <li>Prime = {A, B, C} — mọi thuộc tính prime ⇒ đạt 3NF.</li>
+                <li>BCNF: <code>C → B</code> có <code>(C)⁺ = {B, C} ≠ U</code> ⇒ <code>C</code> không là siêu khóa ⇒ vi phạm.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <strong>3NF</strong>, chưa BCNF.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <p class="exercise-task"><strong>Bài 10.</strong> <code>R(A, B, C)</code>; <code>F = {A → B, B → C, C → A}</code>. Dạng chuẩn cao nhất?</p>
+          <details class="reveal-card solution-card">
+            <summary>Lời giải bài 10</summary>
+            <div class="solution-body">
+              <ol class="think-list">
+                <li>Mọi thuộc tính ở vế phải. Thử đơn: <code>(A)⁺ = U</code>, <code>(B)⁺ = U</code>, <code>(C)⁺ = U</code> ⇒ khóa <code>{A}</code>, <code>{B}</code>, <code>{C}</code>.</li>
+                <li>Prime = {A, B, C}.</li>
+                <li>BCNF: <code>A → B</code> có <code>A</code> là siêu khóa; tương tự <code>B → C</code>, <code>C → A</code> — mọi vế trái đều là siêu khóa.</li>
+              </ol>
+              <p class="small-note"><strong>Kết quả:</strong> <strong>BCNF</strong>.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>DATABASE STUDY DESK</span><span>Chặng 05 / 08</span></footer>
+</body>
+</html>

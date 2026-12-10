@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chuẩn hóa 1NF–2NF–3NF · Database Study Desk</title>
+  <link rel="stylesheet" href="../assets/styles/site.css">
+  <script defer src="../assets/scripts/features/quiz.js"></script>
+  <script defer src="../assets/scripts/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html"><span class="brand-mark">DB</span><span>Study Desk <small>MYSQL 8 · ÔN THI CƠ SỞ DỮ LIỆU</small></span></a>
+    <nav class="site-nav" aria-label="Điều hướng bài học">
+      <a class="nav-link" href="../index.html">Lộ trình</a>
+      <a class="nav-link" href="foundations.html">Nền tảng</a>
+      <a class="nav-link" href="sql-method.html">Cách phân tích</a>
+      <a class="nav-link" href="library-sql.html">SQL thư viện</a>
+      <a class="nav-link" href="library-management.html">Thư viện EN</a>
+      <a class="nav-link" href="internship-evaluation.html">Thực tập</a>
+      <a class="nav-link" href="bookstore-management.html">Nhà sách</a>
+      <a class="nav-link" href="supermarket-erd.html">ERD siêu thị</a>
+      <a class="nav-link" href="keys-closure.html">Khóa &amp; bao đóng</a>
+      <a class="nav-link active" href="normalization.html" aria-current="page">Chuẩn hóa</a>
+      <a class="nav-link" href="index-tuning.html">Index</a>
+      <a class="nav-link" href="syntax-reference.html">Tra cứu syntax</a>
+    </nav>
+  </header>
+
+  <main class="lesson-main">
+    <a class="breadcrumb" href="../index.html">← Quay lại lộ trình</a>
+
+    <section class="lesson-intro">
+      <p class="eyebrow">CHẶNG 09 · CHUẨN HÓA</p>
+      <h1>Chuẩn hóa: 1NF, 2NF, 3NF</h1>
+      <p>Chuẩn hóa là tách một bảng “lộn xộn” thành nhiều bảng gọn gàng, mỗi bảng giữ một loại thông tin, để tránh dữ liệu trùng lặp và mâu thuẫn. Bài này đi từ vì sao cần, đến cách kiểm từng dạng chuẩn và cách tách bảng.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="why-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">01 · VÌ SAO</p>
+        <h2 id="why-title">Ba loại dị thường dữ liệu</h2>
+        <p>Một bảng “gộp nhiều thứ vào một chỗ” gây ra ba vấn đề. Xem bảng hóa đơn dưới đây, nơi vừa chứa thông tin khách hàng vừa chứa thông tin mặt hàng.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="schema-table">
+          <thead><tr><th>MaHD</th><th>TenKH</th><th>MaMH</th><th>TenMH</th><th>SoLuong</th></tr></thead>
+          <tbody>
+            <tr><td>HD01</td><td>An</td><td>MH1</td><td>Bút bi</td><td>3</td></tr>
+            <tr><td>HD01</td><td>An</td><td>MH2</td><td>Vở</td><td>5</td></tr>
+            <tr><td>HD02</td><td>Bình</td><td>MH1</td><td>Bút bi</td><td>2</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">DỊ THƯỜNG THÊM</p>
+          <h3>Insert anomaly</h3>
+          <p>Muốn lưu một mặt hàng mới mà chưa có ai đặt, ta không có <code>MaHD</code> để điền → không thêm được. Thông tin mặt hàng bị “trói” vào hóa đơn.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">DỊ THƯỜNG SỬA</p>
+          <h3>Update anomaly</h3>
+          <p>Đổi tên “Bút bi” phải sửa <em>tất cả</em> dòng chứa nó. Sót một dòng là dữ liệu mâu thuẫn ngay.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">DỊ THƯỜNG XÓA</p>
+          <h3>Delete anomaly</h3>
+          <p>Xóa hóa đơn cuối cùng chứa “Vở” thì mất luôn thông tin mặt hàng “Vở” — dù mặt hàng vẫn tồn tại.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">CÁCH CHỮA</p>
+          <h3>Tách bảng</h3>
+          <p>Chuẩn hóa tách thành nhiều bảng nhỏ, mỗi bảng một chủ đề, nối với nhau bằng khóa. Đó là nội dung các mục sau.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="nf1-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">02 · DẠNG CHUẨN 1</p>
+        <h2 id="nf1-title">1NF — mỗi ô một giá trị</h2>
+        <p>Điều kiện: mọi ô chỉ chứa <strong>một giá trị nguyên tử</strong>, không có nhóm lặp. Đây là mức tối thiểu để bảng được coi là “có cấu trúc”.</p>
+      </div>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">VI PHẠM</p>
+          <h3>Ô chứa nhiều giá trị</h3>
+          <p>Cột <code>DienThoai</code> ghi <code>"0901..., 0902..."</code> trong một ô. Muốn lọc theo một số điện thoại sẽ rất khó vì hai giá trị dính chung.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">CŨNG VI PHẠM</p>
+          <h3>Cột lặp</h3>
+          <p>Các cột <code>DienThoai1</code>, <code>DienThoai2</code>, <code>DienThoai3</code> là nhóm lặp — không biết trước cần bao nhiêu cột.</p>
+        </article>
+      </div>
+
+      <p>Cách chữa: tách phần đa trị ra bảng riêng, mỗi dòng một giá trị.</p>
+
+      <div class="lesson-grid">
+        <div>
+          <p class="small-note">Trước (vi phạm 1NF)</p>
+          <div class="table-scroll">
+            <table class="schema-table">
+              <thead><tr><th>MaDocGia</th><th>TenDocGia</th><th>DienThoai</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>An</td><td>0901..., 0902...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <p class="small-note">Sau (đạt 1NF)</p>
+          <div class="table-scroll">
+            <table class="schema-table">
+              <thead><tr><th>MaDocGia</th><th>DienThoai</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>0901...</td></tr>
+                <tr><td>1</td><td>0902...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="small-note">Khóa của bảng mới là <code>(MaDocGia, DienThoai)</code> — mỗi dòng là một số điện thoại của một độc giả.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="nf2-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">03 · DẠNG CHUẨN 2</p>
+        <h2 id="nf2-title">2NF — không phụ thuộc bộ phận</h2>
+        <p>Điều kiện: đã đạt 1NF, và mọi thuộc tính <em>không khóa</em> phải phụ thuộc vào <strong>toàn bộ</strong> khóa chính, không phụ thuộc vào một phần của khóa.</p>
+      </div>
+
+      <p class="warning-note"><strong>Chỉ xét khi khóa chính là khóa ghép.</strong> Nếu khóa chính chỉ có một cột thì bảng đã đạt 2NF (không thể có “một phần khóa”).</p>
+
+      <div class="table-scroll">
+        <table class="schema-table">
+          <thead><tr><th>MaHD</th><th>MaMH</th><th>TenMH</th><th>DonGia</th><th>SoLuong</th></tr></thead>
+          <tbody>
+            <tr><td>HD01</td><td>MH1</td><td>Bút bi</td><td>5000</td><td>3</td></tr>
+            <tr><td>HD01</td><td>MH2</td><td>Vở</td><td>12000</td><td>5</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="think-list">
+        <li>Khóa chính là <code>(MaHD, MaMH)</code> — phải biết cả hai mới xác định một dòng.</li>
+        <li><code>SoLuong</code> phụ thuộc <em>đủ cả</em> <code>(MaHD, MaMH)</code> → đạt yêu cầu.</li>
+        <li><code>TenMH</code> và <code>DonGia</code> chỉ phụ thuộc <code>MaMH</code> (một phần khóa) → <strong>phụ thuộc bộ phận</strong>, vi phạm 2NF.</li>
+      </ul>
+
+      <p>Cách chữa: đưa phần phụ thuộc bộ phận ra bảng riêng.</p>
+
+      <div class="lesson-grid">
+        <div>
+          <p class="small-note">MAT_HANG (thông tin mặt hàng)</p>
+          <div class="table-scroll">
+            <table class="schema-table">
+              <thead><tr><th>MaMH</th><th>TenMH</th><th>DonGia</th></tr></thead>
+              <tbody>
+                <tr><td>MH1</td><td>Bút bi</td><td>5000</td></tr>
+                <tr><td>MH2</td><td>Vở</td><td>12000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <p class="small-note">CHI_TIET_HD (chỉ còn phần phụ thuộc đủ khóa)</p>
+          <div class="table-scroll">
+            <table class="schema-table">
+              <thead><tr><th>MaHD</th><th>MaMH</th><th>SoLuong</th></tr></thead>
+              <tbody>
+                <tr><td>HD01</td><td>MH1</td><td>3</td></tr>
+                <tr><td>HD01</td><td>MH2</td><td>5</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="small-note">Khóa của <code>CHI_TIET_HD</code> vẫn là <code>(MaHD, MaMH)</code>; <code>MaMH</code> trở thành khóa ngoại trỏ tới <code>MAT_HANG</code>.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="nf3-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">04 · DẠNG CHUẨN 3</p>
+        <h2 id="nf3-title">3NF — không phụ thuộc bắc cầu</h2>
+        <p>Điều kiện: đã đạt 2NF, và không có thuộc tính <em>không khóa</em> nào phụ thuộc vào một thuộc tính <em>không khóa</em> khác.</p>
+      </div>
+
+      <p>Nói cách khác: không được có chuỗi <code>Khóa → Thuộc tính không khóa → Thuộc tính không khóa khác</code>. Chuỗi đó gọi là <strong>phụ thuộc bắc cầu</strong>.</p>
+
+      <div class="table-scroll">
+        <table class="schema-table">
+          <thead><tr><th>MaSach</th><th>TenSach</th><th>MaTheLoai</th><th>TenTheLoai</th></tr></thead>
+          <tbody>
+            <tr><td>S1</td><td>Số đỏ</td><td>1</td><td>Tiểu thuyết</td></tr>
+            <tr><td>S2</td><td>Lão Hạc</td><td>1</td><td>Tiểu thuyết</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="think-list">
+        <li>Khóa là <code>MaSach</code>. <code>TenSach</code> phụ thuộc khóa → ổn.</li>
+        <li>Nhưng <code>TenTheLoai</code> phụ thuộc <code>MaTheLoai</code>, mà <code>MaTheLoai</code> lại phụ thuộc <code>MaSach</code>.</li>
+        <li>Chuỗi <code>MaSach → MaTheLoai → TenTheLoai</code> là bắc cầu → vi phạm 3NF.</li>
+      </ul>
+
+      <p>Cách chữa: tách nhóm phụ thuộc bắc cầu thành bảng riêng.</p>
+
+      <div class="lesson-grid">
+        <div>
+          <p class="small-note">SACH</p>
+          <div class="table-scroll">
+            <table class="schema-table">
+              <thead><tr><th>MaSach</th><th>TenSach</th><th>MaTheLoai</th></tr></thead>
+              <tbody>
+                <tr><td>S1</td><td>Số đỏ</td><td>1</td></tr>
+                <tr><td>S2</td><td>Lão Hạc</td><td>1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <p class="small-note">THELOAI</p>
+          <div class="table-scroll">
+            <table class="schema-table">
+              <thead><tr><th>MaTheLoai</th><th>TenTheLoai</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Tiểu thuyết</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="process-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">05 · QUY TRÌNH</p>
+        <h2 id="process-title">Chuẩn hóa theo 5 bước</h2>
+        <p>Áp dụng đúng thứ tự này cho một bảng bất kỳ trong đề.</p>
+      </div>
+
+      <ol class="method-flow">
+        <li><strong>Đưa về 1NF</strong>Tách mọi ô đa trị và cột lặp ra bảng riêng. Sau bước này không ô nào chứa hai giá trị.</li>
+        <li><strong>Xác định khóa chính</strong>Dùng kiến thức ở bài <a href="keys-closure.html">Khóa &amp; bao đóng</a> để tìm khóa tối thiểu của từng bảng.</li>
+        <li><strong>Kiểm 2NF</strong>Nếu khóa là ghép, tìm thuộc tính chỉ phụ thuộc một phần khóa → tách ra bảng riêng.</li>
+        <li><strong>Kiểm 3NF</strong>Tìm thuộc tính không khóa phụ thuộc vào thuộc tính không khóa khác → tách ra bảng riêng.</li>
+        <li><strong>Kiểm tra lại</strong>Mỗi bảng mới phải đạt cả ba dạng chuẩn. Lặp lại nếu còn vi phạm.</li>
+      </ol>
+
+      <p class="small-note">Một số đề còn hỏi <strong>BCNF</strong> — dạng chuẩn chặt hơn 3NF. Với hầu hết bài thi, đưa được về 3NF là đã đủ; BCNF chỉ khác ở vài trường hợp đặc biệt khi vế trái của FD không phải là siêu khóa.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="practice-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">06 · TỰ KIỂM TRA</p>
+        <h2 id="practice-title">Kiểm nhanh hiểu bài</h2>
+      </div>
+
+      <div class="practice-panel">
+        <div class="panel-heading">
+          <h3>Câu 1</h3>
+          <span class="syntax-chip">1NF</span>
+        </div>
+        <form class="quiz-card" data-quiz-form data-expected="a"
+          data-correct-message="Đúng. Một ô chứa nhiều giá trị vi phạm ngay dạng chuẩn 1 (tính nguyên tử)."
+          data-try-message="Chưa đúng. Điều kiện về “mỗi ô một giá trị” thuộc dạng chuẩn nào?">
+          <fieldset>
+            <legend>Bảng có cột <code>DienThoai</code> chứa <code>"0901, 0902"</code> trong cùng một ô vi phạm dạng chuẩn nào?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> 1NF</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> 2NF</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> 3NF</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Xác nhận</button>
+          <p class="quiz-feedback" data-quiz-feedback role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="practice-panel">
+        <div class="panel-heading">
+          <h3>Câu 2</h3>
+          <span class="syntax-chip">2NF</span>
+        </div>
+        <form class="quiz-card" data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Phụ thuộc vào một phần của khóa ghép là phụ thuộc bộ phận — vi phạm 2NF."
+          data-try-message="Chưa đúng. “Phụ thuộc một phần khóa” là lỗi của dạng chuẩn nào?">
+          <fieldset>
+            <legend>Một thuộc tính chỉ phụ thuộc vào <em>một phần</em> của khóa ghép vi phạm dạng chuẩn nào?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> 1NF</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> 2NF</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> 3NF</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Xác nhận</button>
+          <p class="quiz-feedback" data-quiz-feedback role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="practice-panel">
+        <div class="panel-heading">
+          <h3>Câu 3</h3>
+          <span class="syntax-chip">3NF</span>
+        </div>
+        <form class="quiz-card" data-quiz-form data-expected="c"
+          data-correct-message="Đúng. Đó là phụ thuộc bắc cầu qua một thuộc tính không khóa — vi phạm 3NF."
+          data-try-message="Chưa đúng. Hãy nhận diện chuỗi Khóa → không khóa → không khóa.">
+          <fieldset>
+            <legend>Trong <code>SACH(MaSach, TenSach, MaTheLoai, TenTheLoai)</code>, <code>TenTheLoai</code> phụ thuộc <code>MaTheLoai</code> (không phải khóa). Đây là lỗi của?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> 1NF</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> 2NF</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> 3NF</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Xác nhận</button>
+          <p class="quiz-feedback" data-quiz-feedback role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="transfer-card">
+        <span class="transfer-number" aria-hidden="true">↻</span>
+        <div>
+          <h3>Chuyển sang bài khác</h3>
+          <p>Muốn luyện phần khóa trước khi chuẩn hóa, xem lại <a href="keys-closure.html">Khóa &amp; bao đóng</a>. Để hiểu vì sao phải tách bảng ngay từ lúc thiết kế, đọc <a href="supermarket-erd.html">ERD siêu thị</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>DATABASE STUDY DESK</span><span>Chặng 06 / 08</span></footer>
+</body>
+</html>

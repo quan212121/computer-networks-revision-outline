@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đề thư viện EN · Database Study Desk</title>
+  <link rel="stylesheet" href="../assets/styles/site.css">
+  <script defer src="../assets/scripts/features/quiz.js"></script>
+  <script defer src="../assets/scripts/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html"><span class="brand-mark">DB</span><span>Study Desk <small>MYSQL 8 · ÔN THI CƠ SỞ DỮ LIỆU</small></span></a>
+    <nav class="site-nav" aria-label="Điều hướng bài học">
+      <a class="nav-link" href="../index.html">Lộ trình</a>
+      <a class="nav-link" href="foundations.html">Nền tảng</a>
+      <a class="nav-link" href="sql-method.html">Cách phân tích</a>
+      <a class="nav-link" href="library-sql.html">SQL thư viện</a>
+      <a class="nav-link active" href="library-management.html" aria-current="page">Thư viện EN</a>
+      <a class="nav-link" href="internship-evaluation.html">Thực tập</a>
+      <a class="nav-link" href="bookstore-management.html">Nhà sách</a>
+      <a class="nav-link" href="supermarket-erd.html">ERD siêu thị</a>
+      <a class="nav-link" href="keys-closure.html">Khóa &amp; bao đóng</a>
+      <a class="nav-link" href="normalization.html">Chuẩn hóa</a>
+      <a class="nav-link" href="index-tuning.html">Index</a>
+      <a class="nav-link" href="syntax-reference.html">Tra cứu syntax</a>
+    </nav>
+  </header>
+
+  <main class="lesson-main">
+    <a class="breadcrumb" href="../index.html">← Quay lại lộ trình</a>
+
+    <section class="lesson-intro">
+      <p class="eyebrow">ĐỀ MIDTERM 2023.1 · BẢN ANH</p>
+      <h1>Đề quản lý thư viện (bản Anh)</h1>
+      <p>Đây là đề midterm môn DATABASE LAB (IT3290E) bản tiếng Anh về mượn/trả sách. Trang giải lần lượt Phần A (ERD và chuyển lược đồ), Phần B (tạo bảng bằng DDL), và Phần C (câu 1–6 về truy vấn, hàm, trigger). Tên bảng và cột giữ nguyên tiếng Anh như đề: <code>Member</code>, <code>Book</code>, <code>Borrow</code>.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="schema-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">LƯỢC ĐỒ</p>
+        <h2 id="schema-title">Ba bảng của hệ thống thư viện</h2>
+        <p>Mọi phần A, B, C đều dựa trên ba bảng này. Hãy đọc kỹ khóa chính (PK) và khóa ngoại (FK) trước khi làm bài, vì các đường <code>JOIN</code> đều xuất phát từ đây.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="schema-table">
+          <thead>
+            <tr><th>Bảng</th><th>Khóa chính</th><th>Khóa ngoại</th><th>Cột quan trọng</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Member</code></td><td><code>MemberID</code></td><td>—</td><td><code>FullName</code>, <code>Address</code>, <code>Email</code>, <code>Phone</code></td></tr>
+            <tr><td><code>Book</code></td><td><code>BookID</code></td><td>—</td><td><code>Title</code>, <code>Author</code>, <code>AvailableCopies</code></td></tr>
+            <tr><td><code>Borrow</code></td><td><code>MemberID</code> + <code>BookID</code> + <code>BorrowDate</code></td><td><code>MemberID</code>, <code>BookID</code></td><td><code>DueDate</code>, <code>ReturnDate</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="key-path" role="group" aria-label="Đường nối giữa các bảng theo khóa">
+        <span class="schema-node">Member</span>
+        <span class="schema-arrow" aria-hidden="true">→</span>
+        <span class="schema-node">Borrow</span>
+        <span class="schema-arrow" aria-hidden="true">←</span>
+        <span class="schema-node">Book</span>
+      </div>
+      <p class="small-note">Đọc theo chiều mũi tên: <code>Borrow.MemberID → Member.MemberID</code> và <code>Borrow.BookID → Book.BookID</code>. Đây là hai cặp khóa ngoại → khóa chính, dùng để viết <code>JOIN ... ON</code>. Bảng <code>Borrow</code> nằm giữa vì nó là bảng nối của quan hệ mượn.</p>
+
+      <aside class="assumption-note" aria-labelledby="assumption-title">
+        <strong id="assumption-title">Giả định cần đối chiếu với đề của bạn</strong>
+        <p>Đề mô tả bài toán bằng lời, nên tên bảng/cột ở trên là bản dựng lại theo đúng tinh thần đề (độc giả, đầu sách, phiếu mượn). Hãy đối chiếu lược đồ thật rồi thay tên cho khớp; cách suy luận và cấu trúc câu lệnh bên dưới không đổi. Quy ước nghiệp vụ dùng xuyên suốt trang: mỗi độc giả giữ tối đa <strong>3 quyển</strong> cùng lúc; phạt <strong>2.000 VNĐ/quyển/ngày</strong> trễ.</p>
+      </aside>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="part-a-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN A · ERD</p>
+        <h2 id="part-a-title">Từ mô tả sang ERD và lược đồ quan hệ</h2>
+        <p>Bước đầu tiên là rút thực thể và xác định lực lượng quan hệ trước khi viết bất kỳ câu SQL nào.</p>
+      </div>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">01 / RÚT THỰC THỂ</p>
+          <h3>Danh từ nào là thực thể?</h3>
+          <p>Đọc đề và tách danh từ thành hai thực thể độc lập: <code>Member</code> (độc giả) và <code>Book</code> (đầu sách). Thuộc tính kèm theo mỗi thực thể:</p>
+          <dl class="meaning-list">
+            <div><dt><code>Member</code></dt><dd><code>MemberID</code>, <code>FullName</code>, <code>Address</code>, <code>Email</code>, <code>Phone</code>.</dd></div>
+            <div><dt><code>Book</code></dt><dd><code>BookID</code>, <code>Title</code>, <code>Author</code>, <code>AvailableCopies</code>.</dd></div>
+          </dl>
+          <p class="small-note">“book” ở đây là <strong>ĐẦU SÁCH</strong>, không phải từng bản. Số bản còn lại <code>AvailableCopies</code> là thuộc tính của <code>Book</code>, không nằm ở bảng nào khác.</p>
+        </article>
+
+        <article class="lesson-card">
+          <p class="card-kicker">02 / LỰC LƯỢNG QUAN HỆ</p>
+          <h3>Vì sao phải có bảng nối?</h3>
+          <p>“Một độc giả mượn nhiều sách” (1:N) và “một đầu sách được nhiều độc giả mượn” (1:N). Ghép lại thành quan hệ <strong>Member N:N Book</strong>, nên bắt buộc phải có bảng nối <code>Borrow</code>.</p>
+          <p class="small-note">Thuộc tính riêng của một lần mượn là ngày mượn, hạn trả, ngày trả — chúng thuộc về <em>quan hệ mượn</em>, nên phải nằm trong <code>Borrow</code> chứ không thể gắn vào <code>Member</code> hay <code>Book</code>.</p>
+        </article>
+      </div>
+
+      <ul class="rel-list">
+        <li><span class="rel-card">1:N</span> Member 1 — N Borrow: một độc giả có nhiều phiếu mượn (<code>Borrow.MemberID → Member.MemberID</code>).</li>
+        <li><span class="rel-card">1:N</span> Book 1 — N Borrow: một đầu sách xuất hiện trong nhiều phiếu mượn (<code>Borrow.BookID → Book.BookID</code>).</li>
+        <li><span class="rel-card">N:N → bảng nối</span> Member N — N Book, hiện thực bằng bảng nối <code>Borrow</code>.</li>
+      </ul>
+
+      <section class="quiz-card" aria-labelledby="part-a-quiz-title">
+        <p class="card-kicker">TỰ KIỂM TRA</p>
+        <h3 id="part-a-quiz-title">Vì sao cần bảng Borrow?</h3>
+        <form data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Quan hệ mượn là N:N nên cần bảng nối để lưu thuộc tính riêng của từng lần mượn: ngày mượn, hạn trả, ngày trả."
+          data-try-message="Chưa đúng. Hãy tự hỏi: hai thực thể Member và Book liên hệ với nhau theo kiểu nào, và các thuộc tính ngày tháng thuộc về ai?">
+          <fieldset>
+            <legend>Vì sao hệ thống cần bảng nối <code>Borrow</code>?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Vì mỗi thực thể Member và Book đều cần một bảng khóa phụ.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> Vì quan hệ mượn giữa Member và Book là N:N, cần bảng nối để lưu thuộc tính riêng của lần mượn (ngày mượn/hạn trả/ngày trả).</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> Vì tách bảng giúp tăng tốc mọi truy vấn.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="part-b-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN B · DDL</p>
+        <h2 id="part-b-title">Tạo ba bảng bằng CREATE TABLE</h2>
+        <p>Câu dựng nền: xác định khóa chính, khóa ngoại và kiểu dữ liệu trước khi viết truy vấn.</p>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Viết lệnh tạo ba bảng <code>Member</code>, <code>Book</code>, <code>Borrow</code> với khóa chính, khóa ngoại và các ràng buộc cần thiết để đảm bảo tính đúng đắn dữ liệu.</p>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">01 / KHÓA &amp; KHÓA GHÉP</p>
+          <h3>Khóa chính của mỗi bảng</h3>
+          <p><code>Member</code> và <code>Book</code> chỉ cần khóa chính đơn (<code>MemberID</code>, <code>BookID</code>) và dùng <code>AUTO_INCREMENT</code> để hệ thống tự sinh mã.</p>
+          <dl class="meaning-list">
+            <div><dt><code>Member</code></dt><dd>Khóa chính <code>MemberID</code>.</dd></div>
+            <div><dt><code>Book</code></dt><dd>Khóa chính <code>BookID</code>.</dd></div>
+            <div><dt><code>Borrow</code></dt><dd>Không cột đơn nào duy nhất ⇒ khóa ghép <code>(MemberID, BookID, BorrowDate)</code>.</dd></div>
+          </dl>
+        </article>
+
+        <article class="lesson-card">
+          <p class="card-kicker">02 / KIỂU DỮ LIỆU</p>
+          <h3>Chọn kiểu và để NULL đúng chỗ</h3>
+          <p>Mã dùng <code>INT</code>; chuỗi dùng <code>VARCHAR</code> với độ dài hợp lý; ngày dùng <code>DATE</code>.</p>
+          <p class="small-note"><code>ReturnDate</code> cho phép <code>NULL</code> vì phiếu đang mượn chưa có ngày trả. <code>AvailableCopies</code> nên có <code>DEFAULT 0</code> kèm <code>CHECK</code> không âm. <code>BorrowDate</code> không được rỗng nên đặt <code>NOT NULL</code>.</p>
+        </article>
+      </div>
+
+      <section class="practice-panel" aria-labelledby="part-b-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">03 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="part-b-practice-title">Viết CREATE TABLE cho ba bảng</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Viết lần lượt ba lệnh <code>CREATE TABLE</code>. Nhớ thêm <code>FOREIGN KEY</code> cho <code>Borrow</code> và các <code>CHECK</code> kiểm tra số lượng/ngày tháng. Ô này chỉ là giấy nháp; nội dung không được chạy hay lưu.</p>
+        <label class="scratchpad-label" for="b-draft">Câu SQL của bạn</label>
+        <textarea id="b-draft" class="sql-scratchpad" rows="12" spellcheck="false" placeholder="CREATE TABLE Member (&#10;    ...&#10;);&#10;&#10;CREATE TABLE Book (&#10;    ...&#10;);&#10;&#10;CREATE TABLE Borrow (&#10;    ...&#10;);"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#b-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Liệt kê cột trước, gán kiểu dữ liệu, rồi mới thêm ràng buộc.</li>
+            <li>Khóa ngoại viết bằng <code>FOREIGN KEY (cột) REFERENCES Bảng(cột)</code> — cả hai cột phải cùng kiểu dữ liệu.</li>
+            <li><code>ReturnDate</code> để trống được nên không đặt <code>NOT NULL</code>; <code>BorrowDate</code> thì bắt buộc có.</li>
+            <li>Dùng <code>CHECK</code> để chặn dữ liệu vô lý: số bản còn lại không âm, ngày trả không trước ngày mượn.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <p>Với lược đồ đã nêu ở trên:</p>
+            <div class="code-heading">
+              <span>MYSQL 8 · TẠO BA BẢNG</span>
+              <button class="button button-copy" type="button" data-copy="#b-solution" data-status="#b-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="b-solution">CREATE TABLE Member (
+    MemberID  INT          NOT NULL AUTO_INCREMENT,
+    FullName  VARCHAR(30)  NOT NULL,
+    Address   VARCHAR(50),
+    Email     VARCHAR(40),
+    Phone     VARCHAR(15),
+    PRIMARY KEY (MemberID)
+);
+
+CREATE TABLE Book (
+    BookID          INT          NOT NULL AUTO_INCREMENT,
+    Title           VARCHAR(50)  NOT NULL,
+    Author          VARCHAR(60),
+    AvailableCopies INT          NOT NULL DEFAULT 0,
+    PRIMARY KEY (BookID),
+    CHECK (AvailableCopies &gt;= 0)
+);
+
+CREATE TABLE Borrow (
+    MemberID   INT  NOT NULL,
+    BookID     INT  NOT NULL,
+    BorrowDate DATE NOT NULL,
+    DueDate    DATE NULL,
+    ReturnDate DATE NULL,
+    PRIMARY KEY (MemberID, BookID, BorrowDate),
+    FOREIGN KEY (MemberID) REFERENCES Member(MemberID),
+    FOREIGN KEY (BookID)   REFERENCES Book(BookID),
+    CHECK (DueDate IS NULL OR DueDate &gt;= BorrowDate),
+    CHECK (ReturnDate IS NULL OR ReturnDate &gt;= BorrowDate)
+);</code></pre>
+            <p id="b-copy-status" class="action-status" aria-live="polite"></p>
+            <div class="table-scroll">
+              <table class="clause-table">
+                <thead><tr><th>Phần SQL</th><th>Ý nghĩa</th><th>Cách tự đổi khi gặp đề khác</th></tr></thead>
+                <tbody>
+                  <tr><td><code>PRIMARY KEY (MemberID, BookID, BorrowDate)</code></td><td>Ba cột hợp lại mới duy nhất: một độc giả có thể mượn lại cùng đầu sách vào ngày khác.</td><td>Đếm xem tổ hợp cột nào định danh được một dòng rồi đặt tổ hợp đó làm khóa ghép.</td></tr>
+                  <tr><td><code>FOREIGN KEY … REFERENCES</code></td><td>Ràng buộc <code>MemberID</code>/<code>BookID</code> phải tồn tại trong bảng cha.</td><td>Mỗi FK lấy từ quan hệ 1:N trong lược đồ; kiểu dữ liệu phải khớp cột được tham chiếu.</td></tr>
+                  <tr><td><code>ReturnDate DATE NULL</code></td><td>Chưa trả thì chưa có ngày, nên cho phép <code>NULL</code>.</td><td>Cột nào có thể “chưa có giá trị” thì để <code>NULL</code>; còn lại thêm <code>NOT NULL</code>.</td></tr>
+                  <tr><td><code>CHECK (AvailableCopies &gt;= 0)</code></td><td>Chặn số bản còn lại bị âm do thao tác sai.</td><td>Mọi ràng buộc số học/ngày tháng nên viết bằng <code>CHECK</code> ở mức bảng.</td></tr>
+                  <tr><td><code>CHECK (ReturnDate … &gt;= BorrowDate)</code></td><td>Ngày trả không được trước ngày mượn.</td><td>Cho <code>NULL</code> “thoát” ràng buộc bằng <code>IS NULL OR …</code> vì phép so sánh với <code>NULL</code> luôn cho <code>UNKNOWN</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> quên khóa ghép nên dữ liệu trùng bị từ chối, hoặc đặt <code>NOT NULL</code> cho <code>ReturnDate</code> khiến không lưu được phiếu đang mượn. Cũng đừng quên hai cột khóa ngoại phải cùng kiểu <code>INT</code> với cột được tham chiếu.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="part-b-quiz-title">
+        <p class="card-kicker">TỰ KIỂM TRA</p>
+        <h3 id="part-b-quiz-title">Vì sao Borrow cần khóa ghép?</h3>
+        <form data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Một mình MemberID hay BookID đều không duy nhất; chỉ tổ hợp (MemberID, BookID, BorrowDate) mới định danh được một lần mượn."
+          data-try-message="Chưa đúng. Hãy tự hỏi: cùng một độc giả có thể mượn lại cùng đầu sách đó vào ngày khác hay không?">
+          <fieldset>
+            <legend>Vì sao <code>Borrow</code> phải dùng khóa chính ghép <code>(MemberID, BookID, BorrowDate)</code>?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Vì mỗi bảng luôn phải có ít nhất ba cột khóa.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> Vì một mình <code>MemberID</code> hoặc <code>BookID</code> không duy nhất — cùng độc giả có thể mượn lại cùng đầu sách vào ngày khác; chỉ tổ hợp ba cột mới định danh một lần mượn.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> Vì <code>FOREIGN KEY</code> bắt buộc phải nằm trong khóa chính.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="part-c-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN C · TRUY VẤN &amp; THAO TÁC</p>
+        <h2 id="part-c-title">Sáu câu theo đề</h2>
+        <p>Sáu câu lần lượt đi từ <code>SELECT</code> cơ bản, JOIN, đếm điều kiện, hàm người dùng, trigger đến <code>UPDATE</code>. Mỗi câu đều có ô tự viết, gợi ý và lời giải giải thích.</p>
+      </div>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN C · CÂU 01</p>
+        <h3 id="c1-title">Liệt kê độc giả ở quận Hai Bà Trưng</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Liệt kê thông tin các độc giả có địa chỉ ở quận <em>“Hai Bà Trưng”</em>.</p>
+
+      <section class="practice-panel" aria-labelledby="c1-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">TỰ VIẾT TRƯỚC</p>
+            <h3 id="c1-practice-title">Viết truy vấn lọc địa chỉ</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Chỉ cần một bảng <code>Member</code>. Cân nhắc dùng <code>LIKE</code> nếu đề chỉ cho một phần của địa chỉ.</p>
+        <label class="scratchpad-label" for="c1-draft">Câu SQL của bạn</label>
+        <textarea id="c1-draft" class="sql-scratchpad" rows="5" spellcheck="false" placeholder="SELECT ...&#10;FROM Member&#10;WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c1-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Dữ liệu nằm hoàn toàn ở <code>Member</code>, không cần JOIN.</li>
+            <li>Nếu đề cho một phần tên quận, dùng <code>LIKE '%Hai Bà Trưng%'</code>; nếu cho đúng cả chuỗi địa chỉ, dùng <code>=</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <p>Tìm độc giả có địa chỉ <em>chứa</em> tên quận:</p>
+            <div class="code-heading">
+              <span>MYSQL 8 · ĐỘC GIẢ THEO QUẬN</span>
+              <button class="button button-copy" type="button" data-copy="#c1-solution" data-status="#c1-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c1-solution">SELECT *
+FROM Member
+WHERE Address LIKE '%Hai Bà Trưng%';</code></pre>
+            <p id="c1-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> địa chỉ chứa tên quận nên dùng <code>LIKE</code> với dấu <code>%</code> ở cả hai đầu. Nếu đề yêu cầu khớp đúng nguyên chuỗi thì đổi thành <code>WHERE Address = '...'</code>, ngược lại dùng <code>LIKE</code>.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN C · CÂU 02</p>
+        <h3 id="c2-title">Các sách mà độc giả 123 đã mượn</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Liệt kê các sách mà độc giả có mã <em>‘123’</em> đã mượn (quá khứ hoặc hiện tại).</p>
+
+      <section class="practice-panel" aria-labelledby="c2-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">TỰ VIẾT TRƯỚC</p>
+            <h3 id="c2-practice-title">Viết truy vấn JOIN</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Tên sách nằm ở <code>Book</code>, điều kiện lọc nằm ở <code>Borrow</code> — hai bảng khác nhau nên phải JOIN.</p>
+        <label class="scratchpad-label" for="c2-draft">Câu SQL của bạn</label>
+        <textarea id="c2-draft" class="sql-scratchpad" rows="6" spellcheck="false" placeholder="SELECT ...&#10;FROM Borrow AS br&#10;JOIN ... ON ...&#10;WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c2-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Bảng trả về kết quả là <code>Book</code>; bảng lọc là <code>Borrow</code>.</li>
+            <li>Điều kiện nối: <code>ON b.BookID = br.BookID</code>.</li>
+            <li>Điều kiện lọc <code>br.MemberID = 123</code> đặt trong <code>WHERE</code>.</li>
+            <li>Nếu một sách được mượn nhiều lần, thêm <code>DISTINCT</code> để mỗi đầu sách chỉ hiện một lần.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · SÁCH ĐỘC GIẢ 123 ĐÃ MƯỢN</span>
+              <button class="button button-copy" type="button" data-copy="#c2-solution" data-status="#c2-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c2-solution">SELECT b.BookID, b.Title, b.Author
+FROM Borrow AS br
+JOIN Book AS b ON b.BookID = br.BookID
+WHERE br.MemberID = 123;</code></pre>
+            <p id="c2-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> chọn cột từ bảng không có trong <code>FROM</code>, hoặc nối sai cặp khóa (ví dụ <code>br.MemberID = b.BookID</code>). Điều kiện JOIN luôn nối khóa ngoại với khóa chính mà nó tham chiếu.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="c2-quiz-title">
+        <p class="card-kicker">TỰ KIỂM TRA</p>
+        <h3 id="c2-quiz-title">Nối bảng thế nào?</h3>
+        <form data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Tên sách ở Book, điều kiện ở Borrow ⇒ JOIN qua khóa ngoại BookID rồi lọc MemberID = 123."
+          data-try-message="Chưa đúng. Tên sách không nằm ở Borrow, nên chỉ chọn từ Borrow là không đủ để lấy Title/Author.">
+          <fieldset>
+            <legend>Cần làm gì để lấy được tên sách của độc giả 123?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Chỉ <code>SELECT</code> từ <code>Borrow</code> vì đã có sẵn <code>BookID</code>.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> JOIN <code>Borrow</code> với <code>Book</code> qua <code>Book.BookID = Borrow.BookID</code>, rồi lọc <code>MemberID = 123</code>.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> Không cần JOIN vì cả hai bảng đều có cột <code>BookID</code>.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN C · CÂU 03</p>
+        <h3 id="c3-title">Tổng số lần độc giả 456 bị phạt quá hạn</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Cho biết tổng số lần độc giả có mã <em>‘456’</em> bị phạt vì trả quá hạn.</p>
+
+      <section class="practice-panel" aria-labelledby="c3-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">TỰ VIẾT TRƯỚC</p>
+            <h3 id="c3-practice-title">Viết truy vấn đếm</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>“Quá hạn” nghĩa là <em>đã trả</em> và <em>ngày trả lớn hơn hạn trả</em>. Dùng <code>COUNT(*)</code> để đếm số phiếu thỏa điều kiện.</p>
+        <label class="scratchpad-label" for="c3-draft">Câu SQL của bạn</label>
+        <textarea id="c3-draft" class="sql-scratchpad" rows="6" spellcheck="false" placeholder="SELECT COUNT(*) AS ...&#10;FROM Borrow&#10;WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c3-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Phiếu chưa trả có <code>ReturnDate IS NULL</code> — phải loại ra bằng <code>ReturnDate IS NOT NULL</code>.</li>
+            <li>Trễ hạn khi <code>ReturnDate &gt; DueDate</code>.</li>
+            <li>Đếm bằng <code>COUNT(*)</code> và đặt bí danh cột bằng <code>AS</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · ĐẾM LẦN QUÁ HẠN</span>
+              <button class="button button-copy" type="button" data-copy="#c3-solution" data-status="#c3-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c3-solution">SELECT COUNT(*) AS SoLanQuaHan
+FROM Borrow
+WHERE MemberID = 456
+  AND ReturnDate IS NOT NULL
+  AND ReturnDate &gt; DueDate;</code></pre>
+            <p id="c3-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> bỏ điều kiện <code>ReturnDate IS NOT NULL</code> sẽ khiến phiếu đang mượn bị tính nhầm, vì so sánh <code>NULL &gt; DueDate</code> cho <code>UNKNOWN</code> (không được đếm, nhưng dễ gây hiểu lầm khi đọc đề). Điều kiện đúng của “quá hạn” là đã trả và trả sau hạn.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="c3-quiz-title">
+        <p class="card-kicker">TỰ KIỂM TRA</p>
+        <h3 id="c3-quiz-title">Điều kiện nào là “đã trả quá hạn”?</h3>
+        <form data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Quá hạn ⇔ đã trả (ReturnDate khác NULL) và ngày trả lớn hơn hạn trả."
+          data-try-message="Chưa đúng. Nếu ReturnDate còn NULL thì phiếu đang mượn, chưa thể gọi là quá hạn.">
+          <fieldset>
+            <legend>Điều kiện nào xác định một phiếu <em>đã trả nhưng quá hạn</em>?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> <code>ReturnDate IS NULL AND DueDate &lt; CURDATE()</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> <code>ReturnDate IS NOT NULL AND ReturnDate &gt; DueDate</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> <code>ReturnDate = DueDate</code></label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN C · CÂU 04</p>
+        <h3 id="c4-title">Hàm tính tiền phạt quá hạn</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Viết hàm (scalar function) tính tiền phạt quá hạn cho một quyển, nhận vào hạn trả và ngày trả. Biết mỗi ngày trễ phạt <em>2.000 VNĐ</em>.</p>
+
+      <section class="practice-panel" aria-labelledby="c4-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">TỰ VIẾT TRƯỚC</p>
+            <h3 id="c4-practice-title">Viết CREATE FUNCTION</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Nhớ dùng <code>DELIMITER //</code> để thân hàm chứa được dấu <code>;</code>. Dùng <code>DATEDIFF</code> và chặn số ngày trễ âm.</p>
+        <label class="scratchpad-label" for="c4-draft">Câu SQL của bạn</label>
+        <textarea id="c4-draft" class="sql-scratchpad" rows="12" spellcheck="false" placeholder="DELIMITER //&#10;CREATE FUNCTION ...&#10;RETURNS INT&#10;BEGIN&#10;    ...&#10;END //&#10;DELIMITER ;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c4-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Khai báo tham số kiểu <code>p_DueDate DATE</code>, <code>p_ReturnDate DATE</code> và <code>RETURNS INT</code>.</li>
+            <li>Số ngày trễ = <code>DATEDIFF(p_ReturnDate, p_DueDate)</code>.</li>
+            <li>Nếu số ngày trễ âm (trả sớm) thì gán về 0 trước khi nhân <code>2000</code>.</li>
+            <li>Thêm <code>DETERMINISTIC</code> để MySQL chấp nhận hàm và tối ưu được.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · HÀM TÍNH TIỀN PHẠT</span>
+              <button class="button button-copy" type="button" data-copy="#c4-solution" data-status="#c4-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c4-solution">DELIMITER //
+CREATE FUNCTION TinhTienPhat(p_DueDate DATE, p_ReturnDate DATE)
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE SoNgayTre INT;
+    SET SoNgayTre = DATEDIFF(p_ReturnDate, p_DueDate);
+    IF SoNgayTre &lt; 0 THEN
+        SET SoNgayTre = 0;
+    END IF;
+    RETURN SoNgayTre * 2000;
+END //
+DELIMITER ;
+
+SELECT TinhTienPhat('2023-05-10', '2023-05-14');  -- trả về 8000</code></pre>
+            <p id="c4-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> viết <code>DATEDIFF(p_DueDate, p_ReturnDate)</code> sẽ ra số âm khi trả muộn. Phải để ngày sau đứng trước: <code>DATEDIFF(p_ReturnDate, p_DueDate)</code>. Và đừng quên <code>DELIMITER</code>, nếu không MySQL dừng câu lệnh ngay ở dấu <code>;</code> đầu tiên trong thân hàm.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="c4-quiz-title">
+        <p class="card-kicker">TỰ KIỂM TRA</p>
+        <h3 id="c4-quiz-title">Chọn biểu thức đếm ngày trễ</h3>
+        <form data-quiz-form data-expected="b"
+          data-correct-message="Đúng. DATEDIFF(ngày trả, hạn trả) cho ra số ngày trễ; nhân 2.000 là ra tiền phạt."
+          data-try-message="Chưa đúng. Cần hiệu giữa ngày trả và hạn trả, tính bằng ngày, theo đúng thứ tự (ngày sau trừ ngày trước).">
+          <fieldset>
+            <legend>Biểu thức nào tính đúng số ngày trễ?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> <code>DATEDIFF(p_DueDate, p_ReturnDate)</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> <code>DATEDIFF(p_ReturnDate, p_DueDate)</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> <code>p_ReturnDate - p_DueDate</code></label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN C · CÂU 05</p>
+        <h3 id="c5-title">Trigger cập nhật số bản khi mượn</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Viết trigger tự cập nhật số bản còn lại của sách mỗi khi một quyển được mượn (một phiếu mượn được thêm vào).</p>
+
+      <section class="practice-panel" aria-labelledby="c5-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">TỰ VIẾT TRƯỚC</p>
+            <h3 id="c5-practice-title">Viết CREATE TRIGGER</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Dùng <code>AFTER INSERT ON Borrow</code> và <code>FOR EACH ROW</code>. Cập nhật <code>Book</code> dựa trên <code>NEW.BookID</code>.</p>
+        <label class="scratchpad-label" for="c5-draft">Câu SQL của bạn</label>
+        <textarea id="c5-draft" class="sql-scratchpad" rows="10" spellcheck="false" placeholder="DELIMITER //&#10;CREATE TRIGGER ...&#10;AFTER INSERT ON Borrow&#10;FOR EACH ROW&#10;BEGIN&#10;    ...&#10;END //&#10;DELIMITER ;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c5-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Thời điểm: <code>AFTER INSERT</code> — chạy sau khi phiếu mượn đã được ghi.</li>
+            <li>Giá trị phiếu vừa thêm truy cập qua bí danh <code>NEW</code>: <code>NEW.BookID</code>.</li>
+            <li>Giảm <code>AvailableCopies</code> đi 1 cho đúng đầu sách đó.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · TRIGGER SAU KHI MƯỢN</span>
+              <button class="button button-copy" type="button" data-copy="#c5-solution" data-status="#c5-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c5-solution">DELIMITER //
+CREATE TRIGGER trg_Borrow_AfterInsert
+AFTER INSERT ON Borrow
+FOR EACH ROW
+BEGIN
+    UPDATE Book
+    SET AvailableCopies = AvailableCopies - 1
+    WHERE BookID = NEW.BookID;
+END //
+DELIMITER ;</code></pre>
+            <p id="c5-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> dùng <code>OLD.BookID</code> trong <code>AFTER INSERT</code> — <code>OLD</code> chỉ có giá trị với <code>UPDATE</code>/<code>DELETE</code>. Với INSERT phải dùng <code>NEW.BookID</code>.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="c5-quiz-title">
+        <p class="card-kicker">TỰ KIỂM TRA</p>
+        <h3 id="c5-quiz-title">Lấy giá trị quyển vừa mượn</h3>
+        <form data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Trong trigger AFTER INSERT, phiếu vừa thêm nằm ở bí danh NEW, nên dùng NEW.BookID."
+          data-try-message="Chưa đúng. OLD chỉ tồn tại trong trigger của UPDATE/DELETE, không có khi INSERT.">
+          <fieldset>
+            <legend>Trong trigger <code>AFTER INSERT</code> trên <code>Borrow</code>, mã quyển vừa mượn lấy từ đâu?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> <code>OLD.BookID</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> <code>NEW.BookID</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> <code>Borrow.BookID</code></label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN C · CÂU 06</p>
+        <h3 id="c6-title">Đổi số điện thoại của độc giả 123</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Đổi số điện thoại của độc giả có mã <em>‘123’</em> thành <em>‘0912552708’</em>.</p>
+
+      <section class="practice-panel" aria-labelledby="c6-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">TỰ VIẾT TRƯỚC</p>
+            <h3 id="c6-practice-title">Viết câu UPDATE</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Cập nhật một cột trên đúng một dòng — đừng quên <code>WHERE</code>, nếu không cả bảng sẽ bị đổi.</p>
+        <label class="scratchpad-label" for="c6-draft">Câu SQL của bạn</label>
+        <textarea id="c6-draft" class="sql-scratchpad" rows="4" spellcheck="false" placeholder="UPDATE Member&#10;SET ...&#10;WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c6-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li><code>SET Phone = '0912552708'</code>.</li>
+            <li>Giới hạn dòng bằng <code>WHERE MemberID = 123</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · CẬP NHẬT SỐ ĐIỆN THOẠI</span>
+              <button class="button button-copy" type="button" data-copy="#c6-solution" data-status="#c6-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c6-solution">UPDATE Member
+SET Phone = '0912552708'
+WHERE MemberID = 123;</code></pre>
+            <p id="c6-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> thiếu <code>WHERE</code> sẽ đổi số điện thoại của <em>mọi</em> độc giả. Chuỗi số điện thoại phải đặt trong dấu nháy đơn.</p>
+          </div>
+        </details>
+      </div>
+
+      <aside class="transfer-card">
+        <span class="transfer-number">+</span>
+        <div>
+          <p class="card-kicker">MANG SANG ĐỀ MỚI</p>
+          <h3>Nếu đề đổi điều kiện thì sửa thế nào?</h3>
+          <p>Nếu đề hỏi “các sách mượn <em>trong tháng 5/2023</em>”, thêm điều kiện khoảng ngày an toàn vào câu 2: <code>br.BorrowDate &gt;= '2023-05-01' AND br.BorrowDate &lt; '2023-06-01'</code>. Nếu đề yêu cầu trigger cho <em>trả sách</em>, đổi thời điểm thành <code>AFTER UPDATE ON Borrow</code> và tăng <code>AvailableCopies</code> lên 1: dùng <code>NEW.BookID</code> để biết quyển nào, và chỉ chạy khi <code>NEW.ReturnDate IS NOT NULL AND OLD.ReturnDate IS NULL</code> để tránh cộng trùng khi cập nhật nhiều lần.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>DATABASE STUDY DESK</span><span>Đề thư viện (EN)</span></footer>
+</body>
+</html>

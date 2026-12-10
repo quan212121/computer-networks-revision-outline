@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đề quản lý nhà sách · Database Study Desk</title>
+  <link rel="stylesheet" href="../assets/styles/site.css">
+  <script defer src="../assets/scripts/features/quiz.js"></script>
+  <script defer src="../assets/scripts/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html"><span class="brand-mark">DB</span><span>Study Desk <small>MYSQL 8 · ÔN THI CƠ SỞ DỮ LIỆU</small></span></a>
+    <nav class="site-nav" aria-label="Điều hướng bài học">
+      <a class="nav-link" href="../index.html">Lộ trình</a>
+      <a class="nav-link" href="foundations.html">Nền tảng</a>
+      <a class="nav-link" href="sql-method.html">Cách phân tích</a>
+      <a class="nav-link" href="library-sql.html">SQL thư viện</a>
+      <a class="nav-link" href="library-management.html">Thư viện EN</a>
+      <a class="nav-link" href="internship-evaluation.html">Thực tập</a>
+      <a class="nav-link active" href="bookstore-management.html" aria-current="page">Nhà sách</a>
+      <a class="nav-link" href="supermarket-erd.html">ERD siêu thị</a>
+      <a class="nav-link" href="keys-closure.html">Khóa &amp; bao đóng</a>
+      <a class="nav-link" href="normalization.html">Chuẩn hóa</a>
+      <a class="nav-link" href="index-tuning.html">Index</a>
+      <a class="nav-link" href="syntax-reference.html">Tra cứu syntax</a>
+    </nav>
+  </header>
+
+  <main class="lesson-main">
+    <a class="breadcrumb" href="../index.html">← Quay lại lộ trình</a>
+
+    <section class="lesson-intro">
+      <p class="eyebrow">ĐỀ MIDTERM 2022.2 · BẢN ANH</p>
+      <h1>Đề quản lý nhà sách</h1>
+      <p>Nhà sách bán sách theo thể loại. Bài này đi qua trọn đề: <strong>Phần A</strong> dựng ERD và lược đồ từ mô tả bằng lời, <strong>Phần B</strong> viết DDL tạo năm bảng, <strong>Phần C</strong> giải 5 câu truy vấn và thao tác dữ liệu. Mỗi câu đều có bước đọc đề, ô tự viết, gợi ý và lời giải giải thích — để bạn dựng lại được khi đề đổi tên bảng hoặc cột.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="schema-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">LƯỢC ĐỒ</p>
+        <h2 id="schema-title">Năm bảng của hệ thống nhà sách</h2>
+        <p>Toàn bộ Phần A, B, C đều dựa trên lược đồ này. Hãy đọc kỹ khóa chính (PK) và khóa ngoại (FK) trước khi làm bài, vì mọi đường JOIN đều xuất phát từ đây.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="schema-table">
+          <thead>
+            <tr><th>Bảng</th><th>Khóa chính</th><th>Khóa ngoại</th><th>Cột quan trọng</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Genre</code></td><td><code>GenreID</code></td><td>—</td><td><code>GenreName</code></td></tr>
+            <tr><td><code>Book</code></td><td><code>BookID</code></td><td><code>GenreID</code></td><td><code>Title</code>, <code>PublicationYear</code>, <code>UnitPrice</code>, <code>StockQuantity</code></td></tr>
+            <tr><td><code>Customer</code></td><td><code>CustomerID</code></td><td>—</td><td><code>CustomerName</code>, <code>Phone</code>, <code>Address</code>, <code>Email</code>, <code>TIN</code></td></tr>
+            <tr><td><code>Order</code></td><td><code>OrderID</code></td><td><code>CustomerID</code></td><td><code>OrderDate</code></td></tr>
+            <tr><td><code>OrderDetail</code></td><td><code>OrderID</code> + <code>BookID</code></td><td><code>OrderID</code>, <code>BookID</code></td><td><code>Quantity</code>, <code>UnitPrice</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="key-path" role="group" aria-label="Đường nối giữa các bảng theo khóa">
+        <span class="schema-node">Genre</span>
+        <span class="schema-arrow" aria-hidden="true">→</span>
+        <span class="schema-node">Book</span>
+        <span class="schema-arrow" aria-hidden="true">·</span>
+        <span class="schema-node">Customer</span>
+        <span class="schema-arrow" aria-hidden="true">→</span>
+        <span class="schema-node">Order</span>
+        <span class="schema-arrow" aria-hidden="true">→</span>
+        <span class="schema-node">OrderDetail</span>
+        <span class="schema-arrow" aria-hidden="true">←</span>
+        <span class="schema-node">Book</span>
+      </div>
+      <p class="small-note">Đọc theo chiều mũi tên: <code>Genre.GenreID → Book.GenreID</code>; <code>Customer.CustomerID → Order.CustomerID</code>; <code>Order.OrderID → OrderDetail.OrderID</code> và <code>Book.BookID → OrderDetail.BookID</code>. Quan hệ giữa <code>Order</code> và <code>Book</code> là N:N, nên bắt buộc đi qua bảng nối <code>OrderDetail</code>.</p>
+
+      <aside class="assumption-note" aria-labelledby="assumption-title">
+        <strong id="assumption-title">Giả định cần đối chiếu với đề của bạn</strong>
+        <p>Đề mô tả hệ thống bằng lời, nên tên bảng/cột ở trên là bản dựng lại theo đúng tinh thần đề (nhà sách, thể loại, bán sách theo đơn). Các giả định chính: một thể loại có nhiều sách và mỗi sách thuộc <em>một</em> thể loại; một sách có thể bán ở <em>nhiều</em> đơn; mỗi dòng đơn lưu <code>Quantity</code> (số lượng) và <code>UnitPrice</code> (đơn giá tại thời điểm bán). Hãy thay tên cho khớp lược đồ thật; cách suy luận và cấu trúc câu lệnh bên dưới không đổi.</p>
+      </aside>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="part-a-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN A · ERD</p>
+        <h2 id="part-a-title">Từ mô tả sang ERD</h2>
+        <p>Trước khi viết một dòng SQL nào, hãy rút ra các thực thể và lực lượng quan hệ giữa chúng. Đây là bước ăn điểm của cả đề.</p>
+      </div>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">01 / RÚT THỰC THỂ</p>
+          <h3>Danh từ nào cần lưu?</h3>
+          <p>Đọc mô tả và gạch chân các danh từ cần lưu dữ liệu. Kết quả là bốn thực thể cốt lõi và một bảng nối:</p>
+          <dl class="meaning-list">
+            <div><dt>“thể loại”</dt><dd><code>Genre</code> — gồm <code>GenreName</code>.</dd></div>
+            <div><dt>“sách”</dt><dd><code>Book</code> — gồm <code>Title</code>, <code>PublicationYear</code>, <code>UnitPrice</code>, <code>StockQuantity</code>.</dd></div>
+            <div><dt>“khách hàng”</dt><dd><code>Customer</code> — gồm <code>CustomerName</code>, <code>Phone</code>, <code>Address</code>, <code>Email</code>, <code>TIN</code>.</dd></div>
+            <div><dt>“đơn hàng”</dt><dd><code>Order</code> — gồm <code>OrderDate</code>.</dd></div>
+          </dl>
+        </article>
+
+        <article class="lesson-card">
+          <p class="card-kicker">02 / LỰC LƯỢNG QUAN HỆ</p>
+          <h3>1:N hay N:N?</h3>
+          <p>Với mỗi cặp, hỏi hai câu: “một bên trái có bao nhiêu bên phải?” và ngược lại.</p>
+          <p>Một thể loại có <em>nhiều</em> sách, một sách thuộc <em>một</em> thể loại ⇒ <strong>Genre 1:N Book</strong>. Một khách có <em>nhiều</em> đơn, một đơn thuộc <em>một</em> khách ⇒ <strong>Customer 1:N Order</strong>. Một đơn có <em>nhiều</em> sách, một sách nằm trong <em>nhiều</em> đơn ⇒ <strong>Order N:N Book</strong>, phải tách qua bảng nối <code>OrderDetail</code>.</p>
+          <p class="small-note">Bảng nối <code>OrderDetail</code> mang thêm <code>Quantity</code> và <code>UnitPrice</code> — đây là dữ liệu của <em>cặp</em> (đơn, sách), không thuộc riêng bảng nào.</p>
+        </article>
+      </div>
+
+      <div class="erd-map" role="group" aria-label="Các thực thể và thuộc tính chính">
+        <article class="erd-entity">
+          <h4>Genre</h4>
+          <ul>
+            <li><span>GenreID</span><span class="key-tag">PK</span></li>
+            <li><span>GenreName</span><span class="key-tag"></span></li>
+          </ul>
+        </article>
+        <article class="erd-entity">
+          <h4>Book</h4>
+          <ul>
+            <li><span>BookID</span><span class="key-tag">PK</span></li>
+            <li><span>GenreID</span><span class="key-tag">FK</span></li>
+            <li><span>Title</span><span class="key-tag"></span></li>
+            <li><span>UnitPrice</span><span class="key-tag"></span></li>
+            <li><span>StockQuantity</span><span class="key-tag"></span></li>
+          </ul>
+        </article>
+        <article class="erd-entity">
+          <h4>Customer</h4>
+          <ul>
+            <li><span>CustomerID</span><span class="key-tag">PK</span></li>
+            <li><span>CustomerName</span><span class="key-tag"></span></li>
+            <li><span>Phone</span><span class="key-tag"></span></li>
+            <li><span>TIN</span><span class="key-tag"></span></li>
+          </ul>
+        </article>
+        <article class="erd-entity">
+          <h4>Order</h4>
+          <ul>
+            <li><span>OrderID</span><span class="key-tag">PK</span></li>
+            <li><span>CustomerID</span><span class="key-tag">FK</span></li>
+            <li><span>OrderDate</span><span class="key-tag"></span></li>
+          </ul>
+        </article>
+        <article class="erd-entity">
+          <h4>OrderDetail <span class="bridge-tag">NỐI</span></h4>
+          <ul>
+            <li><span>OrderID</span><span class="key-tag">PK · FK</span></li>
+            <li><span>BookID</span><span class="key-tag">PK · FK</span></li>
+            <li><span>Quantity</span><span class="key-tag"></span></li>
+            <li><span>UnitPrice</span><span class="key-tag"></span></li>
+          </ul>
+        </article>
+      </div>
+
+      <ul class="rel-list">
+        <li>
+          <span>Genre</span><span class="rel-card">1 : N</span><span>Book</span>
+          <span class="small-note">Một thể loại có bao nhiêu sách? → <em>nhiều</em>. Một sách thuộc bao nhiêu thể loại? → <em>một</em>. Vậy FK <code>GenreID</code> nằm ở bảng <strong>nhiều</strong> là <code>Book</code>.</span>
+        </li>
+        <li>
+          <span>Customer</span><span class="rel-card">1 : N</span><span>Order</span>
+          <span class="small-note">Một khách có bao nhiêu đơn? → <em>nhiều</em>. Một đơn thuộc bao nhiêu khách? → <em>một</em>. Vậy FK <code>CustomerID</code> nằm ở <code>Order</code>.</span>
+        </li>
+        <li>
+          <span>Order</span><span class="rel-card">N : N</span><span>Book</span>
+          <span class="small-note">Một đơn có bao nhiêu sách? → <em>nhiều</em>. Một sách nằm trong bao nhiêu đơn? → <em>nhiều</em>. Hai bên đều nhiều ⇒ N:N ⇒ tách bảng nối <code>OrderDetail</code>.</span>
+        </li>
+      </ul>
+
+      <p class="warning-note"><strong>Vì sao phải tách N:N?</strong> Nếu gắn <code>BookID</code> trực tiếp vào <code>Order</code>, một đơn chỉ chứa được một sách. Ngược lại gắn <code>OrderID</code> vào <code>Book</code> thì một sách chỉ thuộc một đơn. Chỉ bảng nối mới lưu được “nhiều–nhiều”, và khóa của nó là <em>ghép hai khóa ngoại</em>.</p>
+
+      <section class="quiz-card" aria-labelledby="a-quiz-title">
+        <p class="card-kicker">03 / TỰ KIỂM TRA</p>
+        <h3 id="a-quiz-title">Vì sao cần OrderDetail?</h3>
+        <form data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Quan hệ giữa đơn và sách là N:N, nên phải tách qua bảng nối OrderDetail để lưu được nhiều–nhiều."
+          data-try-message="Chưa đúng. Hãy tự hỏi: một đơn chứa bao nhiêu sách, và một sách nằm trong bao nhiêu đơn?">
+          <fieldset>
+            <legend>Vì sao đề cần một bảng <code>OrderDetail</code>?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Vì mỗi đơn chỉ chứa được một sách nên cần nơi lưu thêm.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> Vì quan hệ giữa đơn và sách là N:N, phải tách qua bảng nối.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> Vì <code>OrderDetail</code> thay thế bảng <code>Book</code> để lưu tên sách.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="part-b-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN B · DDL</p>
+        <h2 id="part-b-title">Tạo năm bảng</h2>
+        <p>Lần lượt tạo bảng cha trước, bảng con sau, để mọi khóa ngoại đều trỏ tới một bảng đã tồn tại. Lưu ý <code>Order</code> là từ khóa MySQL nên phải bao bằng dấu huyền.</p>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Viết các lệnh <code>CREATE TABLE</code> cho năm bảng <code>Genre</code>, <code>Book</code>, <code>Customer</code>, <code>Order</code>, <code>OrderDetail</code> với khóa chính, khóa ngoại và kiểu dữ liệu hợp lý.</p>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">01 / ĐỌC ĐỀ</p>
+          <h3>Thứ tự tạo bảng</h3>
+          <p>Bảng bị tham chiếu phải tồn tại trước. Vì vậy hãy tạo theo thứ tự: <code>Genre</code>, <code>Customer</code>, rồi <code>Book</code>, <code>Order</code>, cuối cùng là <code>OrderDetail</code> (bảng nối trỏ tới cả <code>Order</code> lẫn <code>Book</code>).</p>
+          <dl class="meaning-list">
+            <div><dt>Khóa tự tăng</dt><dd><code>GenreID</code>, <code>BookID</code>, <code>OrderID</code> dùng <code>INT AUTO_INCREMENT</code>.</dd></div>
+            <div><dt>Mã khách</dt><dd><code>CustomerID</code> cho đề một mã cố định nên dùng <code>CHAR(10)</code>, không tự tăng.</dd></div>
+            <div><dt>Tiền</dt><dd>Giá dùng <code>DECIMAL(12,2)</code> để tránh sai số của số thực.</dd></div>
+          </dl>
+        </article>
+
+        <article class="lesson-card">
+          <p class="card-kicker">02 / KHÓA &amp; RÀNG BUỘC</p>
+          <h3>Khóa ghép và CHECK</h3>
+          <p><code>OrderDetail</code> có khóa chính ghép <code>(OrderID, BookID)</code> vì một sách chỉ xuất hiện một lần trong một đơn. Mỗi khóa ngoại viết bằng <code>FOREIGN KEY (cột) REFERENCES Bảng(cột)</code>, và hai cột phải cùng kiểu dữ liệu.</p>
+          <p class="small-note">Thêm <code>CHECK</code> để chặn dữ liệu vô lý: <code>StockQuantity</code> không âm, <code>Quantity</code> phải lớn hơn 0.</p>
+        </article>
+      </div>
+
+      <section class="practice-panel" aria-labelledby="ddl-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">03 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="ddl-practice-title">Viết năm CREATE TABLE</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Viết đủ năm bảng theo đúng thứ tự. Nhớ bao tên bảng <code>Order</code> bằng dấu huyền. Ô này chỉ là giấy nháp; nội dung không được chạy hay lưu.</p>
+        <label class="scratchpad-label" for="ddl-draft">Câu SQL của bạn</label>
+        <textarea id="ddl-draft" class="sql-scratchpad" rows="12" spellcheck="false" placeholder="CREATE TABLE Genre (&#10;    ...&#10;);&#10;&#10;CREATE TABLE Book (&#10;    ...&#10;);"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#ddl-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Liệt kê cột trước, gán kiểu dữ liệu, rồi mới thêm ràng buộc <code>PRIMARY KEY</code> / <code>FOREIGN KEY</code>.</li>
+            <li>Tạo theo thứ tự cha → con: <code>Genre</code>, <code>Customer</code>, <code>Book</code>, <code>Order</code>, <code>OrderDetail</code>.</li>
+            <li><code>Order</code> là từ khóa dành riêng của MySQL ⇒ viết <code>`Order`</code> ở mọi nơi xuất hiện, kể cả trong <code>REFERENCES</code> của <code>OrderDetail</code>.</li>
+            <li>Khóa chính ghép phải đặt ở mức bảng: <code>PRIMARY KEY (OrderID, BookID)</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <p>Với lược đồ đã nêu ở trên:</p>
+            <div class="code-heading">
+              <span>MYSQL 8 · TẠO NĂM BẢNG</span>
+              <button class="button button-copy" type="button" data-copy="#ddl-solution" data-status="#ddl-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="ddl-solution">CREATE TABLE Genre (
+    GenreID   INT          NOT NULL AUTO_INCREMENT,
+    GenreName VARCHAR(50)  NOT NULL,
+    PRIMARY KEY (GenreID)
+);
+
+CREATE TABLE Book (
+    BookID          INT          NOT NULL AUTO_INCREMENT,
+    Title           VARCHAR(100) NOT NULL,
+    PublicationYear INT,
+    UnitPrice       DECIMAL(12,2) NOT NULL,
+    GenreID         INT          NOT NULL,
+    StockQuantity   INT          NOT NULL DEFAULT 0,
+    PRIMARY KEY (BookID),
+    FOREIGN KEY (GenreID) REFERENCES Genre(GenreID),
+    CHECK (StockQuantity &gt;= 0)
+);
+
+CREATE TABLE Customer (
+    CustomerID   CHAR(10)     NOT NULL,
+    CustomerName VARCHAR(50)  NOT NULL,
+    Phone        VARCHAR(15),
+    Address      VARCHAR(100),
+    Email        VARCHAR(50),
+    TIN          VARCHAR(20),
+    PRIMARY KEY (CustomerID)
+);
+
+CREATE TABLE `Order` (
+    OrderID    INT      NOT NULL AUTO_INCREMENT,
+    CustomerID CHAR(10) NOT NULL,
+    OrderDate  DATE     NOT NULL,
+    PRIMARY KEY (OrderID),
+    FOREIGN KEY (CustomerID) REFERENCES Customer(CustomerID)
+);
+
+CREATE TABLE OrderDetail (
+    OrderID   INT           NOT NULL,
+    BookID    INT           NOT NULL,
+    Quantity  INT           NOT NULL,
+    UnitPrice DECIMAL(12,2) NOT NULL,
+    PRIMARY KEY (OrderID, BookID),
+    FOREIGN KEY (OrderID) REFERENCES `Order`(OrderID),
+    FOREIGN KEY (BookID)  REFERENCES Book(BookID),
+    CHECK (Quantity &gt; 0)
+);</code></pre>
+            <p id="ddl-copy-status" class="action-status" aria-live="polite"></p>
+            <div class="table-scroll">
+              <table class="clause-table">
+                <thead><tr><th>Phần SQL</th><th>Ý nghĩa</th><th>Cách tự đổi khi gặp đề khác</th></tr></thead>
+                <tbody>
+                  <tr><td><code>AUTO_INCREMENT</code></td><td>MySQL tự sinh giá trị tăng dần cho khóa chính.</td><td>Dùng cho khóa kiểu số thay vì mã nghiệp vụ; với mã cho sẵn như <code>CustomerID</code> thì bỏ.</td></tr>
+                  <tr><td><code>PRIMARY KEY (OrderID, BookID)</code></td><td>Hai cột hợp lại mới duy nhất, nên khóa chính đặt ở mức bảng.</td><td>Đếm xem tổ hợp cột nào định danh được một dòng rồi đặt tổ hợp đó làm khóa.</td></tr>
+                  <tr><td><code>FOREIGN KEY … REFERENCES</code></td><td>Ràng buộc cột con phải tồn tại trong bảng cha.</td><td>Mỗi FK lấy từ quan hệ 1:N trong lược đồ; kiểu dữ liệu phải khớp cột được tham chiếu.</td></tr>
+                  <tr><td><code>CHECK (StockQuantity &gt;= 0)</code></td><td>Từ chối số tồn kho âm.</td><td>Dùng <code>CHECK</code> cho các ràng buộc miền giá trị mà đề có gợi ý.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> quên dấu huyền quanh <code>Order</code> sẽ báo lỗi cú pháp vì <code>ORDER</code> là từ khóa. Ngoài ra, tạo <code>OrderDetail</code> trước <code>Order</code> hoặc <code>Book</code> sẽ lỗi khóa ngoại; và đừng đặt <code>NOT NULL</code> cho các cột cho phép rỗng như <code>Phone</code>, <code>Email</code>.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="b-quiz-title">
+        <p class="card-kicker">04 / TỰ KIỂM TRA</p>
+        <h3 id="b-quiz-title">Vì sao có dấu huyền?</h3>
+        <form data-quiz-form data-expected="a"
+          data-correct-message="Đúng. ORDER là từ khóa dành riêng của MySQL, nên tên bảng Order phải được bao bằng dấu huyền."
+          data-try-message="Chưa đúng. Thử hỏi: điều gì xảy ra với một tên bảng trùng từ khóa của MySQL?">
+          <fieldset>
+            <legend>Vì sao phải viết <code>`Order`</code> mà không viết <code>Order</code>?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Vì <code>ORDER</code> là từ khóa dành riêng của MySQL.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> Vì tên bảng phải viết hoa toàn bộ.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> Vì <code>OrderID</code> cần đi kèm dấu huyền.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="part-c-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN C · TRUY VẤN &amp; THAO TÁC</p>
+        <h2 id="part-c-title">Năm câu theo đề</h2>
+        <p>Làm lần lượt từ lọc đơn giản đến tổng hợp, thủ tục và xóa dữ liệu. Mỗi câu đều có ô tự viết, gợi ý và lời giải giải thích.</p>
+      </div>
+
+      <h3 id="c1-title">Câu 1 — Sách còn tồn kho dưới 10 quyển</h3>
+      <p class="exercise-task"><strong>Đề:</strong> Liệt kê các sách còn tồn kho <em>dưới 10</em> quyển.</p>
+
+      <section class="practice-panel" aria-labelledby="c1-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">TỰ VIẾT TRƯỚC</p>
+            <h3 id="c1-practice-title">Viết truy vấn lọc</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Chỉ cần một bảng và một điều kiện trong <code>WHERE</code>. Để ý “dưới 10” nghĩa là gì so với “không quá 10”.</p>
+        <label class="scratchpad-label" for="c1-draft">Câu SQL của bạn</label>
+        <textarea id="c1-draft" class="sql-scratchpad" rows="5" spellcheck="false" placeholder="SELECT ...&#10;FROM Book&#10;WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c1-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Dữ liệu cần trả về nằm cả trong <code>Book</code>, nên không cần JOIN.</li>
+            <li>“Dưới 10” nghĩa là <em>nhỏ hơn</em> 10, dùng <code>&lt; 10</code>.</li>
+            <li>Nếu đề nói “không quá 10” hoặc “tối đa 10” thì mới dùng <code>&lt;= 10</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · SÁCH TỒN KHO THẤP</span>
+              <button class="button button-copy" type="button" data-copy="#c1-solution" data-status="#c1-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c1-solution">SELECT *
+FROM Book
+WHERE StockQuantity &lt; 10;</code></pre>
+            <p id="c1-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> “fewer than 10” là <code>&lt; 10</code>, <strong>KHÔNG</strong> dùng <code>&lt;=</code>. Dùng <code>&lt;=</code> sẽ lọt cả những sách tồn đúng 10 quyển.</p>
+          </div>
+        </details>
+      </div>
+
+      <h3 id="c2-title">Câu 2 — Tổng số lượng đã bán của một sách</h3>
+      <p class="exercise-task"><strong>Đề:</strong> Tính tổng số lượng đã bán của sách có tiêu đề <em>“Tâm lý dân tộc An Nam”</em>.</p>
+
+      <section class="practice-panel" aria-labelledby="c2-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">TỰ VIẾT TRƯỚC</p>
+            <h3 id="c2-practice-title">Viết truy vấn tổng hợp</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Số lượng nằm ở <code>OrderDetail</code>, còn tiêu đề sách nằm ở <code>Book</code> ⇒ phải JOIN rồi mới <code>SUM</code>.</p>
+        <label class="scratchpad-label" for="c2-draft">Câu SQL của bạn</label>
+        <textarea id="c2-draft" class="sql-scratchpad" rows="6" spellcheck="false" placeholder="SELECT SUM(...)&#10;FROM OrderDetail AS od&#10;JOIN Book AS b ON ...&#10;WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c2-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Nối <code>OrderDetail</code> với <code>Book</code> qua <code>BookID</code>.</li>
+            <li>Tổng số lượng là <code>SUM(Quantity)</code>, đặt bí danh bằng <code>AS</code>.</li>
+            <li>Lọc tiêu đề trong <code>WHERE</code>; muốn khớp chính xác thì dùng <code>=</code>.</li>
+            <li>Nếu sách chưa bán, <code>SUM</code> trả về <code>NULL</code>; bọc <code>IFNULL(SUM(od.Quantity), 0)</code> để ra 0.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · TỔNG ĐÃ BÁN CỦA MỘT SÁCH</span>
+              <button class="button button-copy" type="button" data-copy="#c2-solution" data-status="#c2-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c2-solution">SELECT SUM(od.Quantity) AS TongSoLuongBan
+FROM OrderDetail AS od
+JOIN Book AS b ON b.BookID = od.BookID
+WHERE b.Title = 'Tâm lý dân tộc An Nam';</code></pre>
+            <p id="c2-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="small-note">Biến thể an toàn khi sách có thể chưa bán: <code>IFNULL(SUM(od.Quantity), 0)</code> để trả về 0 thay vì <code>NULL</code>.</p>
+          </div>
+        </details>
+      </div>
+
+      <h3 id="c3-title">Câu 3 — Tổng giá trị đơn của một khách</h3>
+      <p class="exercise-task"><strong>Đề:</strong> Tính tổng giá trị các đơn của khách có mã <em>“01231”</em> tính đến hiện tại.</p>
+
+      <section class="practice-panel" aria-labelledby="c3-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">TỰ VIẾT TRƯỚC</p>
+            <h3 id="c3-practice-title">Viết truy vấn giá trị đơn</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Giá trị mỗi dòng là <code>Quantity × UnitPrice</code> (đơn giá lúc bán), cộng dồn qua các dòng và các đơn của khách.</p>
+        <label class="scratchpad-label" for="c3-draft">Câu SQL của bạn</label>
+        <textarea id="c3-draft" class="sql-scratchpad" rows="6" spellcheck="false" placeholder="SELECT SUM(od.Quantity * od.UnitPrice) AS ...&#10;FROM `Order` AS o&#10;JOIN OrderDetail AS od ON ...&#10;WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c3-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Nối <code>OrderDetail</code> với <code>`Order`</code> qua <code>OrderID</code>.</li>
+            <li>Giá trị mỗi dòng = <code>Quantity * UnitPrice</code>; bọc trong <code>SUM(...)</code>.</li>
+            <li>Nhớ bao <code>Order</code> bằng dấu huyền khi viết truy vấn.</li>
+            <li>“Tính đến hiện tại” ⇒ thêm <code>OrderDate &lt;= CURDATE()</code> để loại các đơn ở tương lai.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · TỔNG GIÁ TRỊ ĐƠN CỦA KHÁCH</span>
+              <button class="button button-copy" type="button" data-copy="#c3-solution" data-status="#c3-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c3-solution">SELECT SUM(od.Quantity * od.UnitPrice) AS TongTien
+FROM `Order` AS o
+JOIN OrderDetail AS od ON od.OrderID = o.OrderID
+WHERE o.CustomerID = '01231'
+  AND o.OrderDate &lt;= CURDATE();</code></pre>
+            <p id="c3-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> dùng <code>OrderDate &lt; CURDATE()</code> sẽ bỏ sót các đơn lập trong chính hôm nay. Vì <code>OrderDate</code> là kiểu <code>DATE</code>, điều kiện <code>&lt;= CURDATE()</code> mới đúng nghĩa “tính đến hiện tại”.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="c3-quiz-title">
+        <p class="card-kicker">TỰ KIỂM TRA</p>
+        <h3 id="c3-quiz-title">Lọc “tính đến hiện tại”</h3>
+        <form data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Tính đến hiện tại nghĩa là ngày đơn nhỏ hơn hoặc bằng hôm nay, nên dùng OrderDate <= CURDATE()."
+          data-try-message="Chưa đúng. Hãy tự hỏi: đơn lập trong chính hôm nay có được tính không?">
+          <fieldset>
+            <legend>Điều kiện thời gian nào đúng cho “tính đến hiện tại”?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> <code>OrderDate &gt;= CURDATE()</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> <code>OrderDate &lt;= CURDATE()</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> <code>OrderDate = CURDATE()</code></label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+
+      <h3 id="c4-title">Câu 4 — Thủ tục thống kê bán và tồn của một sách</h3>
+      <p class="exercise-task"><strong>Đề:</strong> Viết Stored Procedure nhận <code>BookID</code>, in ra tổng số lượng đã bán và số lượng còn tồn của sách đó.</p>
+
+      <section class="practice-panel" aria-labelledby="c4-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">TỰ VIẾT TRƯỚC</p>
+            <h3 id="c4-practice-title">Viết CREATE PROCEDURE</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Dùng <code>LEFT JOIN</code> để sách chưa bán vẫn hiện, kết hợp <code>IFNULL</code> và <code>GROUP BY</code>.</p>
+        <label class="scratchpad-label" for="c4-draft">Câu SQL của bạn</label>
+        <textarea id="c4-draft" class="sql-scratchpad" rows="12" spellcheck="false" placeholder="DELIMITER //&#10;CREATE PROCEDURE ThongKeSach(IN p_BookID INT)&#10;BEGIN&#10;    SELECT ...&#10;    FROM Book AS b&#10;    LEFT JOIN OrderDetail AS od ON ...&#10;    WHERE ...&#10;    GROUP BY ...;&#10;END //&#10;DELIMITER ;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c4-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Trong MySQL, đổi dấu kết câu bằng <code>DELIMITER //</code> và kết thúc thân thủ tục bằng <code>END //</code>, rồi trả lại <code>DELIMITER ;</code>.</li>
+            <li>Dùng <code>LEFT JOIN</code> từ <code>Book</code> sang <code>OrderDetail</code>: sách chưa bán vẫn giữ một dòng.</li>
+            <li>Số bán = <code>IFNULL(SUM(od.Quantity), 0)</code>; số tồn lấy thẳng từ <code>b.StockQuantity</code>.</li>
+            <li>Có <code>SUM</code> nên bắt buộc <code>GROUP BY</code> các cột không được tổng hợp.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · THỦ TỤC THỐNG KÊ SÁCH</span>
+              <button class="button button-copy" type="button" data-copy="#c4-solution" data-status="#c4-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c4-solution">DELIMITER //
+CREATE PROCEDURE ThongKeSach(IN p_BookID INT)
+BEGIN
+    SELECT b.BookID,
+           b.Title,
+           IFNULL(SUM(od.Quantity), 0) AS SoLuongDaBan,
+           b.StockQuantity             AS SoLuongConLai
+    FROM Book AS b
+    LEFT JOIN OrderDetail AS od ON od.BookID = b.BookID
+    WHERE b.BookID = p_BookID
+    GROUP BY b.BookID, b.Title, b.StockQuantity;
+END //
+DELIMITER ;</code></pre>
+            <p id="c4-copy-status" class="action-status" aria-live="polite"></p>
+            <p>Cách gọi thủ tục:</p>
+            <pre class="sql-block"><code>CALL ThongKeSach(1);</code></pre>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> dùng <code>JOIN</code> thay vì <code>LEFT JOIN</code> sẽ khiến sách chưa bán biến mất khỏi kết quả. Quên <code>IFNULL</code> thì sách chưa bán hiện <code>NULL</code> thay vì 0; và thiếu <code>GROUP BY</code> sẽ lỗi vì có hàm tổng hợp.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="c4-quiz-title">
+        <p class="card-kicker">TỰ KIỂM TRA</p>
+        <h3 id="c4-quiz-title">Chọn loại JOIN</h3>
+        <form data-quiz-form data-expected="a"
+          data-correct-message="Đúng. LEFT JOIN giữ lại sách chưa bán; IFNULL biến NULL thành 0 cho số lượng đã bán."
+          data-try-message="Chưa đúng. Hãy tự hỏi: nếu một sách chưa từng bán thì nó có nên xuất hiện trong kết quả không?">
+          <fieldset>
+            <legend>Vì sao dùng <code>LEFT JOIN</code> trong thủ tục?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Để sách chưa bán vẫn hiện với số lượng bán bằng 0.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> Để loại các sách chưa từng bán khỏi kết quả.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> Vì <code>LEFT JOIN</code> luôn chạy nhanh hơn <code>JOIN</code>.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+
+      <h3 id="c5-title">Câu 5 — Xóa dữ liệu các đơn của một ngày</h3>
+      <p class="exercise-task"><strong>Đề:</strong> Xóa toàn bộ dữ liệu của các đơn đặt ngày <em>25/06/2023</em>.</p>
+
+      <section class="practice-panel" aria-labelledby="c5-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">TỰ VIẾT TRƯỚC</p>
+            <h3 id="c5-practice-title">Viết hai lệnh DELETE</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Phải xóa bảng con <code>OrderDetail</code> trước để không vi phạm khóa ngoại.</p>
+        <label class="scratchpad-label" for="c5-draft">Câu SQL của bạn</label>
+        <textarea id="c5-draft" class="sql-scratchpad" rows="8" spellcheck="false" placeholder="DELETE FROM OrderDetail&#10;WHERE OrderID IN (...);&#10;&#10;DELETE FROM `Order`&#10;WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c5-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Xóa <code>OrderDetail</code> trước, <code>`Order`</code> sau — nếu ngược lại sẽ lỗi khóa ngoại.</li>
+            <li>Lấy danh sách đơn cần xóa bằng truy vấn con trên <code>`Order`</code> theo <code>OrderDate</code>.</li>
+            <li>Đổi <code>25/06/2023</code> sang dạng ISO <code>'2023-06-25'</code> để so sánh với cột <code>DATE</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · XÓA ĐƠN THEO NGÀY</span>
+              <button class="button button-copy" type="button" data-copy="#c5-solution" data-status="#c5-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c5-solution">DELETE FROM OrderDetail
+WHERE OrderID IN (
+    SELECT OrderID FROM `Order` WHERE OrderDate = '2023-06-25'
+);
+DELETE FROM `Order`
+WHERE OrderDate = '2023-06-25';</code></pre>
+            <p id="c5-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> xóa <code>`Order`</code> trước <code>OrderDetail</code> sẽ vi phạm khóa ngoại. Ngoài ra, nhớ đổi ngày sang dạng ISO <code>'2023-06-25'</code>; nếu cột lưu chuỗi dạng <code>dd/mm/yyyy</code> thì dùng <code>STR_TO_DATE('25/06/2023','%d/%m/%Y')</code>.</p>
+          </div>
+        </details>
+      </div>
+
+      <aside class="transfer-card">
+        <span class="transfer-number">+</span>
+        <div>
+          <p class="card-kicker">MANG SANG ĐỀ MỚI</p>
+          <h3>Biến thể để tự luyện thêm</h3>
+          <p>Thử “thống kê số sách bán theo thể loại”: nối <code>Genre → Book → OrderDetail</code>, <code>GROUP BY GenreName</code> và <code>SUM(Quantity)</code>. Hoặc “sách có tồn kho thấp nhất”: <code>ORDER BY StockQuantity ASC LIMIT 1</code> (lưu ý khi hòa số tồn, MySQL lấy bất kỳ dòng nào nên đừng phụ thuộc kết quả đó).</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>DATABASE STUDY DESK</span><span>Đề nhà sách</span></footer>
+</body>
+</html>

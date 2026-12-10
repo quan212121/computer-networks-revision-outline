@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cách phân tích một bài SQL · Database Study Desk</title>
+  <link rel="stylesheet" href="../assets/styles/site.css">
+  <script defer src="../assets/scripts/features/quiz.js"></script>
+  <script defer src="../assets/scripts/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html"><span class="brand-mark">DB</span><span>Study Desk <small>MYSQL 8 · ÔN THI CƠ SỞ DỮ LIỆU</small></span></a>
+    <nav class="site-nav" aria-label="Điều hướng bài học">
+      <a class="nav-link" href="../index.html">Lộ trình</a>
+      <a class="nav-link" href="foundations.html">Nền tảng</a>
+      <a class="nav-link active" href="sql-method.html" aria-current="page">Cách phân tích</a>
+      <a class="nav-link" href="library-sql.html">SQL thư viện</a>
+      <a class="nav-link" href="library-management.html">Thư viện EN</a>
+      <a class="nav-link" href="internship-evaluation.html">Thực tập</a>
+      <a class="nav-link" href="bookstore-management.html">Nhà sách</a>
+      <a class="nav-link" href="supermarket-erd.html">ERD siêu thị</a>
+      <a class="nav-link" href="keys-closure.html">Khóa &amp; bao đóng</a>
+      <a class="nav-link" href="normalization.html">Chuẩn hóa</a>
+      <a class="nav-link" href="index-tuning.html">Index</a>
+      <a class="nav-link" href="syntax-reference.html">Tra cứu syntax</a>
+    </nav>
+  </header>
+
+  <main class="lesson-main">
+    <a class="breadcrumb" href="../index.html">← Quay lại lộ trình</a>
+
+    <section class="lesson-intro">
+      <p class="eyebrow">CHẶNG 02 · PHƯƠNG PHÁP</p>
+      <h1>Quy trình 6 bước viết mọi câu truy vấn</h1>
+      <p>Đừng viết SQL theo cảm hứng. Hãy đi theo một thứ tự cố định — làm đủ sáu bước là bạn dựng được câu lệnh cho gần như mọi đề thi, kể cả khi tên bảng và cột thay đổi.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="steps-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">QUY TRÌNH</p>
+        <h2 id="steps-title">Sáu bước, đúng thứ tự này</h2>
+        <p>Mỗi bước trả lời một câu hỏi. Bạn luôn bắt đầu từ “cần hiển thị gì”, không bao giờ bắt đầu từ bảng.</p>
+      </div>
+
+      <ol class="method-flow">
+        <li><strong>1. Cột cần xuất (SELECT)</strong>Đọc đề, gạch chân những thứ đề nói “liệt kê / cho biết / đếm”. Đó là danh sách cột ở phần SELECT.</li>
+        <li><strong>2. Bảng nguồn (FROM)</strong>Mỗi cột ở bước 1 nằm ở bảng nào? Liệt kê hết các bảng cần dùng.</li>
+        <li><strong>3. Đường nối (JOIN … ON)</strong>Nếu có nhiều bảng, nối chúng theo khóa ngoại: FK của bảng này = PK của bảng kia. Đi từng chặng một.</li>
+        <li><strong>4. Điều kiện lọc dòng (WHERE)</strong>“chỉ những … có / thuộc / trong khoảng / quá hạn” → điều kiện ở WHERE. Dùng so sánh, <code>IN</code>, <code>BETWEEN</code>…</li>
+        <li><strong>5. Gom nhóm (GROUP BY / HAVING)</strong>Nếu đề hỏi “mỗi … có bao nhiêu / tổng / trung bình” → GROUP BY theo thứ được đếm, và lọc điều kiện của kết quả nhóm bằng HAVING.</li>
+        <li><strong>6. Sắp xếp (ORDER BY)</strong>“giảm dần / tăng dần / top” → ORDER BY ở cuối cùng.</li>
+      </ol>
+
+      <aside class="assumption-note" aria-labelledby="where-having-title">
+        <strong id="where-having-title">Phân biệt WHERE và HAVING</strong>
+        <p>WHERE lọc <em>từng dòng</em> trước khi gom nhóm. HAVING lọc <em>kết quả sau khi gom nhóm</em>, nên nó được phép dùng hàm như <code>COUNT()</code>, <code>SUM()</code>. Nếu điều kiện nhắc tới “số lượng / tổng”, đó thường là HAVING.</p>
+      </aside>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="worked-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">ÁP DỤNG</p>
+        <h2 id="worked-title">Ví dụ mẫu: đếm lượt mượn mỗi thể loại trong tháng 7/2015</h2>
+        <p><strong>Đề:</strong> Thống kê mỗi thể loại có bao nhiêu lượt mượn trong tháng 7/2015, sắp xếp giảm dần theo số lượt.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="clause-table">
+          <thead>
+            <tr><th>Bước</th><th>Trả lời</th><th>Vào SQL</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Cột xuất</td><td>tên thể loại, số lượt mượn</td><td><code>TenTheLoai, COUNT(*)</code></td></tr>
+            <tr><td>Bảng nguồn</td><td>lượt mượn nằm ở <code>MuonTra</code>; thể loại nằm ở <code>TheLoai</code>; phải bắc cầu qua <code>Quyen</code> và <code>Sach</code></td><td><code>FROM MuonTra mt …</code></td></tr>
+            <tr><td>Đường nối</td><td><code>MuonTra.QuyenID → Quyen</code>, <code>Quyen.SachID → Sach</code>, <code>Sach.MaTheLoai → TheLoai</code></td><td>ba mệnh đề <code>JOIN … ON</code></td></tr>
+            <tr><td>Lọc dòng</td><td>chỉ lượt mượn trong tháng 7/2015</td><td><code>WHERE mt.NgayMuon &gt;= '2015-07-01' AND mt.NgayMuon &lt; '2015-08-01'</code></td></tr>
+            <tr><td>Gom nhóm</td><td>“mỗi thể loại” → nhóm theo thể loại</td><td><code>GROUP BY tl.MaTheLoai, tl.TenTheLoai</code></td></tr>
+            <tr><td>Sắp xếp</td><td>giảm dần theo số lượt</td><td><code>ORDER BY COUNT(*) DESC</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="practice-panel">
+        <div class="panel-heading">
+          <h3>Tự viết trước, rồi mở lời giải</h3>
+          <span class="syntax-chip">SELECT · JOIN · GROUP BY</span>
+        </div>
+        <label class="scratchpad-label" for="method-scratchpad">Viết câu truy vấn của bạn vào đây</label>
+        <textarea class="sql-scratchpad" id="method-scratchpad" spellcheck="false" placeholder="SELECT ...&#10;FROM ..."></textarea>
+        <button class="button" type="button" data-clear="#method-scratchpad">Xoá ô viết</button>
+      </div>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ul class="hint-list">
+            <li>Bảng nhỏ nhất chứa “lượt mượn” là <code>MuonTra</code> — luôn bắt đầu từ đó.</li>
+            <li>Muốn tới thể loại phải đi: <code>MuonTra → Quyen → Sach → TheLoai</code>, mỗi chặng một JOIN.</li>
+            <li>Khoảng ngày dùng “đầu tháng 7 ≤ NgayMuon &lt; đầu tháng 8” để không sót ngày cuối tháng.</li>
+          </ul>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Lời giải và giải thích từng phần</summary>
+          <div class="solution-body">
+            <p>Trong ô dưới, mỗi mệnh đề ứng với một bước trong bảng phân tích phía trên.</p>
+            <div class="code-heading">
+              <span>MySQL 8</span>
+              <button class="button button-copy" type="button" data-copy="#method-solution" data-status="#method-status">Sao chép</button>
+            </div>
+            <p class="action-status" id="method-status" role="status" aria-live="polite"></p>
+            <pre class="sql-block"><code id="method-solution">SELECT tl.TenTheLoai, COUNT(*) AS SoLuotMuon
+FROM MuonTra mt
+JOIN Quyen  q ON q.QuyenID = mt.QuyenID
+JOIN Sach   s ON s.SachID  = q.SachID
+JOIN TheLoai tl ON tl.MaTheLoai = s.MaTheLoai
+WHERE mt.NgayMuon &gt;= '2015-07-01'
+  AND mt.NgayMuon &lt;  '2015-08-01'
+GROUP BY tl.MaTheLoai, tl.TenTheLoai
+ORDER BY SoLuotMuon DESC;</code></pre>
+            <p class="warning-note"><strong>Vì sao GROUP BY có cả <code>MaTheLoai</code>?</strong> Hai thể loại có thể trùng tên. Gom theo mã để chắc chắn mỗi thể loại là một nhóm riêng, tên chỉ để hiển thị.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="practice-panel">
+        <div class="panel-heading">
+          <h3>Tự kiểm tra nhanh</h3>
+          <span class="syntax-chip">WHERE · HAVING</span>
+        </div>
+        <form class="quiz-card" data-quiz-form data-expected="c"
+          data-correct-message="Đúng. “Số lượt mượn ≥ 5” là điều kiện của kết quả nhóm nên phải dùng HAVING."
+          data-try-message="Chưa đúng. Điều kiện nhắc tới số lượng sau khi đếm thuộc về HAVING.">
+          <fieldset>
+            <legend>Đề đổi thành “chỉ giữ thể loại có từ 5 lượt mượn trở lên”. Điều kiện đặt ở đâu?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Ở WHERE, vì WHERE luôn lọc trước.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> Ở ORDER BY, vì liên quan tới số lượng.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> Ở HAVING, vì điều kiện dùng <code>COUNT(*)</code>.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Xác nhận</button>
+          <p class="quiz-feedback" data-quiz-feedback role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="transfer-card">
+        <span class="transfer-number" aria-hidden="true">↻</span>
+        <div>
+          <h3>Chuyển sang bài khác</h3>
+          <p>Đề mới luôn được xử lý bằng đúng sáu câu hỏi: xuất gì → ở bảng nào → nối ra sao → lọc gì → gom gì → sắp xếp thế nào. Cần nhớ cú pháp chi tiết, mở trang <a href="syntax-reference.html">Tra cứu syntax</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>DATABASE STUDY DESK</span><span>Chặng 02 / 08</span></footer>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INDEX và tối ưu truy vấn · Database Study Desk</title>
+  <link rel="stylesheet" href="../assets/styles/site.css">
+  <script defer src="../assets/scripts/features/quiz.js"></script>
+  <script defer src="../assets/scripts/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html"><span class="brand-mark">DB</span><span>Study Desk <small>MYSQL 8 · ÔN THI CƠ SỞ DỮ LIỆU</small></span></a>
+    <nav class="site-nav" aria-label="Điều hướng bài học">
+      <a class="nav-link" href="../index.html">Lộ trình</a>
+      <a class="nav-link" href="foundations.html">Nền tảng</a>
+      <a class="nav-link" href="sql-method.html">Cách phân tích</a>
+      <a class="nav-link" href="library-sql.html">SQL thư viện</a>
+      <a class="nav-link" href="library-management.html">Thư viện EN</a>
+      <a class="nav-link" href="internship-evaluation.html">Thực tập</a>
+      <a class="nav-link" href="bookstore-management.html">Nhà sách</a>
+      <a class="nav-link" href="supermarket-erd.html">ERD siêu thị</a>
+      <a class="nav-link" href="keys-closure.html">Khóa &amp; bao đóng</a>
+      <a class="nav-link" href="normalization.html">Chuẩn hóa</a>
+      <a class="nav-link active" href="index-tuning.html" aria-current="page">Index</a>
+      <a class="nav-link" href="syntax-reference.html">Tra cứu syntax</a>
+    </nav>
+  </header>
+
+  <main class="lesson-main">
+    <a class="breadcrumb" href="../index.html">← Quay lại lộ trình</a>
+
+    <section class="lesson-intro">
+      <p class="eyebrow">CHẶNG 10 · HIỆU NĂNG</p>
+      <h1>INDEX: tăng tốc tìm kiếm</h1>
+      <p>Index giúp câu truy vấn tìm đúng dòng nhanh hơn nhiều, nhưng cũng có cái giá. Bài này giải thích index là gì, các loại thường gặp, khi nào nên tạo và khi nào không.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="what-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">01 · KHÁI NIỆM</p>
+        <h2 id="what-title">Index giống mục lục của một cuốn sách</h2>
+        <p>Không có index, máy phải đọc <em>từng dòng</em> từ đầu đến cuối để tìm giá trị (gọi là quét toàn bảng). Có index, máy tra thẳng tới vị trí cần tìm — nhanh hơn rất nhiều khi bảng lớn.</p>
+      </div>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">KHÔNG INDEX</p>
+          <h3>Quét toàn bảng</h3>
+          <p>Tìm một độc giả trong 1.000.000 dòng có thể phải đọc gần hết bảng. Càng nhiều dòng càng chậm.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">CÓ INDEX</p>
+          <h3>Tra thẳng theo cây</h3>
+          <p>Index lưu sẵn giá trị đã sắp xếp để tra cứu nhanh, giống tra mục lục rồi lật đúng trang.</p>
+        </article>
+      </div>
+
+      <p class="small-note">Index không thay đổi kết quả truy vấn. Nó chỉ đổi <em>cách máy tìm</em> để có kết quả đó.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="types-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">02 · CÁC LOẠI</p>
+        <h2 id="types-title">Những loại index hay gặp</h2>
+      </div>
+
+      <div class="table-scroll">
+        <table class="schema-table">
+          <thead><tr><th>Loại</th><th>Đặc điểm</th><th>Ví dụ</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Khóa chính</strong></td><td>Tự động có index; giá trị không trùng, không rỗng.</td><td><code>Sach.SachID</code></td></tr>
+            <tr><td><strong>UNIQUE</strong></td><td>Không trùng nhưng có thể cho phép NULL.</td><td><code>DocGia.DienThoai</code></td></tr>
+            <tr><td><strong>Index thường</strong></td><td>Cho phép trùng; tạo cho cột hay dùng để lọc.</td><td><code>MuonTra.NgayMuon</code></td></tr>
+            <tr><td><strong>Index ghép</strong></td><td>Gồm nhiều cột; phục vụ câu lọc theo nhóm cột đó.</td><td><code>(MaHD, MaMH)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="warning-note"><strong>Quy tắc tiền tố trái:</strong> index ghép <code>(A, B)</code> giúp truy vấn lọc theo <code>A</code> hoặc <code>A và B</code>, nhưng <em>không</em> giúp lọc chỉ theo <code>B</code>. Thứ tự cột trong index rất quan trọng.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="syntax-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">03 · CÚ PHÁP</p>
+        <h2 id="syntax-title">Tạo, xem, xóa index (MySQL 8)</h2>
+      </div>
+
+      <div class="syntax-grid">
+        <article class="syntax-card">
+          <h3>Tạo trong CREATE TABLE</h3>
+          <p class="syntax-use">Khai báo index ngay khi định nghĩa bảng.</p>
+          <pre class="sql-block"><code>CREATE TABLE MuonTra (
+  QuyenID  INT,
+  DocGiaID INT,
+  NgayMuon DATE,
+  PRIMARY KEY (QuyenID, DocGiaID, NgayMuon),
+  INDEX idx_ngaymuon (NgayMuon)
+);</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>Thêm sau khi có bảng</h3>
+          <p class="syntax-use">Dùng khi bảng đã tồn tại.</p>
+          <pre class="sql-block"><code>CREATE INDEX idx_ngaymuon
+ON MuonTra (NgayMuon);</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>Index duy nhất</h3>
+          <p class="syntax-use">Vừa tăng tốc vừa chặn trùng giá trị.</p>
+          <pre class="sql-block"><code>CREATE UNIQUE INDEX idx_sdt
+ON DocGia (DienThoai);</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>Xóa index</h3>
+          <p class="syntax-use">Bỏ index khi không còn cần.</p>
+          <pre class="sql-block"><code>DROP INDEX idx_ngaymuon ON MuonTra;</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>Xem index hiện có</h3>
+          <p class="syntax-use">Liệt kê index của một bảng.</p>
+          <pre class="sql-block"><code>SHOW INDEX FROM MuonTra;</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>Kiểm tra truy vấn dùng index</h3>
+          <p class="syntax-use"><code>EXPLAIN</code> cho biết máy có dùng index hay không.</p>
+          <pre class="sql-block"><code>EXPLAIN
+SELECT * FROM MuonTra
+WHERE NgayMuon = '2015-07-10';</code></pre>
+        </article>
+      </div>
+      <p class="small-note">Trong kết quả <code>EXPLAIN</code>, cột <code>key</code> cho biết index đang được dùng; nếu là <code>NULL</code> thì truy vấn đang quét toàn bảng.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="when-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">04 · QUYẾT ĐỊNH</p>
+        <h2 id="when-title">Khi nào nên và không nên đánh index</h2>
+      </div>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">NÊN</p>
+          <h3>Đánh index cho</h3>
+          <ul class="think-list">
+            <li>Cột hay xuất hiện trong <code>WHERE</code>.</li>
+            <li>Cột dùng để <code>JOIN</code> (khóa ngoại).</li>
+            <li>Cột dùng trong <code>ORDER BY</code> / <code>GROUP BY</code>.</li>
+            <li>Cột có tính chọn lọc cao (nhiều giá trị khác nhau).</li>
+          </ul>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">CÂN NHẮC</p>
+          <h3>Hạn chế đánh index cho</h3>
+          <ul class="think-list">
+            <li>Bảng nhỏ — lợi ích không đáng kể.</li>
+            <li>Cột ít giá trị khác nhau (ví dụ chỉ có “Nam/Nữ”).</li>
+            <li>Bảng bị ghi (INSERT/UPDATE) liên tục.</li>
+          </ul>
+        </article>
+      </div>
+
+      <p class="warning-note"><strong>Cái giá của index:</strong> mỗi lần thêm, sửa, xóa dòng, máy phải cập nhật cả index → ghi chậm hơn và tốn thêm dung lượng. Vì vậy không nên đánh index tràn lan.</p>
+
+      <div class="assumption-note">
+        <strong>Ví dụ với lược đồ thư viện</strong>
+        <p>Câu truy vấn hay lọc phiếu quá hạn theo ngày và theo độc giả. Nên đánh index cho các cột dùng để lọc và nối.</p>
+      </div>
+
+      <pre class="sql-block"><code>-- Nối MuonTra với Quyen theo QuyenID, lọc theo ngày
+CREATE INDEX idx_mt_quyen  ON MuonTra (QuyenID);
+CREATE INDEX idx_mt_docgia ON MuonTra (DocGiaID);
+CREATE INDEX idx_mt_ngay   ON MuonTra (NgayMuon);
+
+-- Truy vấn này tra thẳng vào index thay vì quét cả bảng
+SELECT mt.QuyenID
+FROM MuonTra mt
+WHERE mt.NgayMuon &gt;= '2015-07-01'
+  AND mt.NgayMuon &lt;  '2015-08-01';</code></pre>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="practice-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">05 · TỰ KIỂM TRA</p>
+        <h2 id="practice-title">Kiểm nhanh hiểu bài</h2>
+      </div>
+
+      <div class="practice-panel">
+        <div class="panel-heading">
+          <h3>Câu 1</h3>
+          <span class="syntax-chip">MỤC ĐÍCH</span>
+        </div>
+        <form class="quiz-card" data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Index tăng tốc tìm kiếm/đọc, đổi lại ghi sẽ chậm hơn."
+          data-try-message="Chưa đúng. Index tác động vào tốc độ tìm, không thay đổi kết quả.">
+          <fieldset>
+            <legend>Index chủ yếu giúp ích điều gì?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Giảm số cột trong bảng</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> Tăng tốc tìm kiếm/đọc dữ liệu</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> Tự động xóa dòng trùng</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Xác nhận</button>
+          <p class="quiz-feedback" data-quiz-feedback role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="practice-panel">
+        <div class="panel-heading">
+          <h3>Câu 2</h3>
+          <span class="syntax-chip">CÁI GIÁ</span>
+        </div>
+        <form class="quiz-card" data-quiz-form data-expected="c"
+          data-correct-message="Đúng. Mỗi thao tác ghi phải cập nhật index nên ghi sẽ chậm hơn và tốn dung lượng."
+          data-try-message="Chưa đúng. Hãy nghĩ tới việc máy phải cập nhật index mỗi khi ghi.">
+          <fieldset>
+            <legend>Nhược điểm của việc đánh quá nhiều index là gì?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Truy vấn SELECT sai kết quả</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> Không thể tạo khóa ngoại</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> Thao tác ghi chậm hơn và tốn dung lượng</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Xác nhận</button>
+          <p class="quiz-feedback" data-quiz-feedback role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="transfer-card">
+        <span class="transfer-number" aria-hidden="true">↻</span>
+        <div>
+          <h3>Chuyển sang bài khác</h3>
+          <p>Index thường được đánh cho cột hay dùng để lọc và nối — xem lại các mẫu truy vấn đó ở <a href="syntax-reference.html">Tra cứu syntax</a>, và ôn cách chọn cột khóa ở <a href="foundations.html">Nền tảng</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>DATABASE STUDY DESK</span><span>Chặng 07 / 08</span></footer>
+</body>
+</html>

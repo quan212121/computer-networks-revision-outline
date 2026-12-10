@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nền tảng cơ sở dữ liệu · Database Study Desk</title>
+  <link rel="stylesheet" href="../assets/styles/site.css">
+  <script defer src="../assets/scripts/features/quiz.js"></script>
+  <script defer src="../assets/scripts/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html"><span class="brand-mark">DB</span><span>Study Desk <small>MYSQL 8 · ÔN THI CƠ SỞ DỮ LIỆU</small></span></a>
+    <nav class="site-nav" aria-label="Điều hướng bài học">
+      <a class="nav-link" href="../index.html">Lộ trình</a>
+      <a class="nav-link active" href="foundations.html" aria-current="page">Nền tảng</a>
+      <a class="nav-link" href="sql-method.html">Cách phân tích</a>
+      <a class="nav-link" href="library-sql.html">SQL thư viện</a>
+      <a class="nav-link" href="library-management.html">Thư viện EN</a>
+      <a class="nav-link" href="internship-evaluation.html">Thực tập</a>
+      <a class="nav-link" href="bookstore-management.html">Nhà sách</a>
+      <a class="nav-link" href="supermarket-erd.html">ERD siêu thị</a>
+      <a class="nav-link" href="keys-closure.html">Khóa &amp; bao đóng</a>
+      <a class="nav-link" href="normalization.html">Chuẩn hóa</a>
+      <a class="nav-link" href="index-tuning.html">Index</a>
+      <a class="nav-link" href="syntax-reference.html">Tra cứu syntax</a>
+    </nav>
+  </header>
+
+  <main class="lesson-main">
+    <a class="breadcrumb" href="../index.html">← Quay lại lộ trình</a>
+
+    <section class="lesson-intro">
+      <p class="eyebrow">CHẶNG 01 · NỀN TẢNG</p>
+      <h1>Đọc lược đồ trước khi viết SQL</h1>
+      <p>Trước khi gõ bất kỳ câu lệnh nào, bạn cần biết dữ liệu nằm ở bảng nào và các bảng nối với nhau bằng cột nào. Đây là kỹ năng quyết định giúp bạn làm đúng mọi bài tương tự, không chỉ bài thư viện.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="table-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">01 · ĐƠN VỊ DỮ LIỆU</p>
+        <h2 id="table-title">Bảng, dòng và cột</h2>
+        <p>Một <strong>bảng</strong> giống một trang tính: mỗi <strong>cột</strong> là một thuộc tính, mỗi <strong>dòng</strong> là một bản ghi. Ví dụ dưới đây là bảng <code>Sach</code> với ba bản ghi.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="schema-table">
+          <thead>
+            <tr><th>SachID</th><th>TenSach</th><th>NamXuatBan</th><th>MaTheLoai</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Truyện Kiều</td><td>1820</td><td>2</td></tr>
+            <tr><td>2</td><td>Số đỏ</td><td>1936</td><td>1</td></tr>
+            <tr><td>3</td><td>Dế Mèn phiêu lưu ký</td><td>1941</td><td>3</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">ĐỌC THEO CỘT</p>
+          <h3>Cột là câu hỏi</h3>
+          <p>Mỗi cột trả lời một câu hỏi: “sách này tên gì?”, “xuất bản năm nào?”. Khi đề nói “liệt kê tên sách”, bạn biết ngay cần cột <code>TenSach</code>.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">ĐỌC THEO DÒNG</p>
+          <h3>Dòng là một đối tượng</h3>
+          <p>Một dòng là một cuốn sách cụ thể. Mọi truy vấn trả về một tập dòng — bạn đang chọn ra những dòng nào và hiển thị cột nào.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="keys-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">02 · KHÓA</p>
+        <h2 id="keys-title">Khóa chính, khóa ngoại, khóa ghép</h2>
+        <p>Khóa là “địa chỉ” của dữ liệu. Hiểu khóa là hiểu cách các bảng trỏ vào nhau.</p>
+      </div>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">KHÓA CHÍNH · PK</p>
+          <h3>Định danh một dòng</h3>
+          <p>Khóa chính là cột (hoặc nhóm cột) không trùng và không rỗng, dùng để phân biệt mỗi dòng. Ví dụ <code>Sach.SachID</code>.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">KHÓA NGOẠI · FK</p>
+          <h3>Trỏ sang bảng khác</h3>
+          <p>Khóa ngoại là cột trỏ tới khóa chính của bảng khác. <code>Sach.MaTheLoai</code> trỏ tới <code>TheLoai.MaTheLoai</code> — đó chính là đường nối để JOIN.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">KHÓA GHÉP</p>
+          <h3>Nhiều cột hợp lại</h3>
+          <p>Khóa chính gồm hai cột trở lên. Dùng khi một cột không đủ phân biệt dòng, nhưng tổ hợp nhiều cột thì đủ.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">LIÊN KẾT 1:N</p>
+          <h3>Một bên trỏ sang nhiều bên</h3>
+          <p>Một thể loại có nhiều sách, nhưng mỗi sách thuộc một thể loại. Khóa ngoại luôn nằm ở phía “nhiều”.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="schema-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">03 · LƯỢC ĐỒ THƯ VIỆN</p>
+        <h2 id="schema-title">Các bảng và đường nối</h2>
+        <p>Toàn bộ câu a–h trong <a href="library-sql.html">bài SQL thư viện</a> đều dùng lược đồ này. Hãy thuộc đường nối trước khi làm bài.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="schema-table">
+          <thead>
+            <tr><th>Bảng</th><th>Khóa chính</th><th>Khóa ngoại</th><th>Cột quan trọng</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>TheLoai</code></td><td><code>MaTheLoai</code></td><td>—</td><td><code>TenTheLoai</code></td></tr>
+            <tr><td><code>TacGia</code></td><td><code>MaTacGia</code></td><td><code>SachID</code></td><td><code>TenTacGia</code></td></tr>
+            <tr><td><code>Sach</code></td><td><code>SachID</code></td><td><code>MaTheLoai</code></td><td><code>TenSach</code></td></tr>
+            <tr><td><code>Quyen</code></td><td><code>QuyenID</code></td><td><code>SachID</code></td><td><code>TinhTrang</code></td></tr>
+            <tr><td><code>DocGia</code></td><td><code>DocGiaID</code></td><td>—</td><td><code>TenDocGia</code>, <code>DienThoai</code></td></tr>
+            <tr><td><code>MuonTra</code></td><td><code>QuyenID</code> + <code>DocGiaID</code> + <code>NgayMuon</code></td><td><code>QuyenID</code>, <code>DocGiaID</code></td><td><code>NgayHenTra</code>, <code>NgayTra</code>, <code>TrangThai</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="key-path" role="group" aria-label="Đường nối giữa các bảng theo khóa ngoại">
+        <span class="schema-node">TacGia</span>
+        <span class="schema-arrow" aria-hidden="true">→</span>
+        <span class="schema-node">Sach</span>
+        <span class="schema-arrow" aria-hidden="true">→</span>
+        <span class="schema-node">Quyen</span>
+        <span class="schema-arrow" aria-hidden="true">→</span>
+        <span class="schema-node">MuonTra</span>
+        <span class="schema-arrow" aria-hidden="true">→</span>
+        <span class="schema-node">DocGia</span>
+      </div>
+      <p class="small-note">Mũi tên nghĩa là “khóa ngoại của bảng bên phải trỏ tới khóa chính của bảng bên trái”. Ví dụ <code>Quyen.SachID</code> trỏ tới <code>Sach.SachID</code>.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="composite-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">04 · VÌ SAO</p>
+        <h2 id="composite-title">Vì sao <code>MuonTra</code> cần khóa ghép</h2>
+        <p>Một độc giả có thể mượn cùng một quyển nhiều lần vào các ngày khác nhau. Vậy cột nào một mình định danh được một phiếu mượn?</p>
+      </div>
+
+      <article class="lesson-card">
+        <dl class="meaning-list">
+          <div><dt>Chỉ <code>QuyenID</code>?</dt><dd>Không — một quyển được mượn nhiều lần nên bị trùng.</dd></div>
+          <div><dt>Chỉ <code>DocGiaID</code>?</dt><dd>Không — một độc giả mượn nhiều quyển khác nhau.</dd></div>
+          <div><dt>Chỉ <code>NgayMuon</code>?</dt><dd>Không — cùng ngày nhiều người mượn.</dd></div>
+          <div><dt>Cả ba cột?</dt><dd>Đủ: một người mượn một quyển trong một ngày chỉ xảy ra một lần → dùng làm khóa chính ghép.</dd></div>
+        </dl>
+      </article>
+
+      <div class="practice-panel">
+        <div class="panel-heading">
+          <h3>Tự kiểm tra nhanh</h3>
+          <span class="syntax-chip">PK · FK</span>
+        </div>
+        <form class="quiz-card" data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Cột chỉ định danh dòng khi đứng một mình là khóa chính đơn."
+          data-try-message="Chưa đúng. Khóa chính phải không trùng và không rỗng cho cả bảng.">
+          <fieldset>
+            <legend>Trong bảng <code>DocGia</code>, <code>DienThoai</code> có thể làm khóa chính không?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Có, vì số điện thoại là duy nhất.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> Không, vì một số điện thoại có thể dùng chung hoặc để trống.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> Có, miễn là khai báo <code>UNIQUE</code>.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Xác nhận</button>
+          <p class="quiz-feedback" data-quiz-feedback role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="transfer-card">
+        <span class="transfer-number" aria-hidden="true">↻</span>
+        <div>
+          <h3>Chuyển sang bài khác</h3>
+          <p>Gặp lược đồ khác, hãy làm đúng ba bước: (1) tìm mỗi bảng một khóa chính; (2) tìm khóa ngoại để biết bảng nào nối bảng nào; (3) nếu một bảng chỉ toàn cặp khóa ngoại, đó gần như chắc chắn là bảng nối (khóa ghép của hai khóa ngoại).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>DATABASE STUDY DESK</span><span>Chặng 01 / 08</span></footer>
+</body>
+</html>

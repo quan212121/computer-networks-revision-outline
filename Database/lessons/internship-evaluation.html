@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đề đánh giá thực tập sinh · Database Study Desk</title>
+  <link rel="stylesheet" href="../assets/styles/site.css">
+  <script defer src="../assets/scripts/features/quiz.js"></script>
+  <script defer src="../assets/scripts/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html"><span class="brand-mark">DB</span><span>Study Desk <small>MYSQL 8 · ÔN THI CƠ SỞ DỮ LIỆU</small></span></a>
+    <nav class="site-nav" aria-label="Điều hướng bài học">
+      <a class="nav-link" href="../index.html">Lộ trình</a>
+      <a class="nav-link" href="foundations.html">Nền tảng</a>
+      <a class="nav-link" href="sql-method.html">Cách phân tích</a>
+      <a class="nav-link" href="library-sql.html">SQL thư viện</a>
+      <a class="nav-link" href="library-management.html">Thư viện EN</a>
+      <a class="nav-link active" href="internship-evaluation.html" aria-current="page">Thực tập</a>
+      <a class="nav-link" href="bookstore-management.html">Nhà sách</a>
+      <a class="nav-link" href="supermarket-erd.html">ERD siêu thị</a>
+      <a class="nav-link" href="keys-closure.html">Khóa &amp; bao đóng</a>
+      <a class="nav-link" href="normalization.html">Chuẩn hóa</a>
+      <a class="nav-link" href="index-tuning.html">Index</a>
+      <a class="nav-link" href="syntax-reference.html">Tra cứu syntax</a>
+    </nav>
+  </header>
+
+  <main class="lesson-main">
+    <a class="breadcrumb" href="../index.html">← Quay lại lộ trình</a>
+
+    <section class="lesson-intro">
+      <p class="eyebrow">ĐỀ MIDTERM 2025.2 · BẢN ANH</p>
+      <h1>Đề đánh giá kết quả thực tập</h1>
+      <p>Một doanh nghiệp cần quản lý kết quả đánh giá thực tập sinh (intern) qua nhiều vòng (round). Mỗi vòng chấm bốn tiêu chí trong khoảng [0,10], và <code>FinalScore</code> là trung bình cộng của bốn tiêu chí đó. Trang này giải Phần A (dựng ba bảng bằng DDL) và Phần B (mười câu thao tác: truy vấn, trigger, view, procedure, index, hàm trả-bảng và xóa dữ liệu).</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="schema-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">LƯỢC ĐỒ</p>
+        <h2 id="schema-title">Ba bảng Intern – Evaluation – Assess</h2>
+        <p>Toàn bộ câu hỏi đều dựa trên ba bảng này. Đọc kỹ khóa chính và khóa ngoại trước khi viết truy vấn, vì mọi đường JOIN đều xuất phát từ chúng.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="schema-table">
+          <thead>
+            <tr><th>Bảng</th><th>Khóa chính</th><th>Khóa ngoại</th><th>Cột quan trọng</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Intern</code></td><td><code>InternID</code></td><td>—</td><td><code>FullName</code>, <code>Gender</code>, <code>DoB</code>, <code>Email</code>, <code>University</code></td></tr>
+            <tr><td><code>Evaluation</code></td><td><code>EvaluationID</code></td><td>—</td><td><code>RoundNo</code>, <code>EvaluationDate</code>, <code>CompanyUnit</code></td></tr>
+            <tr><td><code>Assess</code></td><td><code>InternID</code> + <code>EvaluationID</code></td><td><code>InternID</code>, <code>EvaluationID</code></td><td><code>TechnicalSkill</code>, <code>Communication</code>, <code>Teamwork</code>, <code>Discipline</code>, <code>FinalScore</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="key-path" role="group" aria-label="Đường nối giữa các bảng theo khóa">
+        <span class="schema-node">Intern</span>
+        <span class="schema-arrow" aria-hidden="true">→</span>
+        <span class="schema-node">Assess</span>
+        <span class="schema-arrow" aria-hidden="true">←</span>
+        <span class="schema-node">Evaluation</span>
+      </div>
+      <p class="small-note"><code>Assess</code> là bảng nối thể hiện quan hệ N:N giữa <code>Intern</code> và <code>Evaluation</code>: một intern tham gia nhiều vòng, một vòng gồm nhiều intern. Các thuộc tính của quan hệ chính là bốn điểm tiêu chí cộng với <code>FinalScore</code>.</p>
+
+      <aside class="assumption-note" aria-labelledby="assumption-title">
+        <strong id="assumption-title">Giả định cần đối chiếu với đề của bạn</strong>
+        <p><code>DoB</code> và <code>EvaluationDate</code> dùng kiểu <code>DATE</code>, hiển thị dạng <code>mm/dd/yyyy</code>. Bốn cột điểm và <code>FinalScore</code> dùng <code>DECIMAL(3,1)</code> để chứa giá trị một chữ số thập phân. <code>FinalScore</code> được tính tự động bởi trigger khi thêm dòng vào <code>Assess</code>, nên khi nạp dữ liệu không cần điền tay.</p>
+      </aside>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="part-a-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN A · DDL</p>
+        <h2 id="part-a-title">Tạo ba bảng với đầy đủ ràng buộc</h2>
+        <p>Câu dựng nền: xác định khóa chính, khóa ngoại và miền giá trị hợp lệ của điểm trước khi viết bất kỳ truy vấn nào.</p>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Tạo ba bảng <code>Intern</code>, <code>Evaluation</code>, <code>Assess</code> với khóa chính, khóa ngoại và ràng buộc điểm nằm trong [0,10].</p>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">01 / KHÓA CỦA ASSESS</p>
+          <h3>Vì sao khóa ghép?</h3>
+          <p>Trong <code>Assess</code>, một mình <code>InternID</code> không duy nhất (một intern có nhiều vòng), một mình <code>EvaluationID</code> cũng không duy nhất (một vòng có nhiều intern). Chỉ tổ hợp <code>(InternID, EvaluationID)</code> mới định danh được một dòng đánh giá.</p>
+          <p class="small-note">Hai cột này vừa là khóa chính ghép, vừa lần lượt là khóa ngoại trỏ về <code>Intern</code> và <code>Evaluation</code>.</p>
+        </article>
+
+        <article class="lesson-card">
+          <p class="card-kicker">02 / RÀNG BUỘC ĐIỂM</p>
+          <h3>Giới hạn [0,10]</h3>
+          <p>Mỗi tiêu chí là điểm trong thang mười. Dùng <code>CHECK (… BETWEEN 0 AND 10)</code> để chặn dữ liệu ngoài miền ngay tại tầng cơ sở dữ liệu.</p>
+          <ul class="think-list">
+            <li>Điểm trung bình cũng nằm trong [0,10] nên không cần thêm <code>CHECK</code> cho <code>FinalScore</code>.</li>
+            <li><code>FinalScore</code> để trống được (<code>NULL</code>) vì sẽ do trigger tính khi ghi dòng.</li>
+          </ul>
+        </article>
+      </div>
+
+      <section class="practice-panel" aria-labelledby="part-a-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">03 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="part-a-practice-title">Viết ba lệnh CREATE TABLE</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Viết lần lượt: cột và kiểu dữ liệu, <code>PRIMARY KEY</code>, các <code>FOREIGN KEY</code>, rồi ràng buộc <code>CHECK</code>. Ô này chỉ là giấy nháp; nội dung không được chạy hay lưu.</p>
+        <label class="scratchpad-label" for="partA-draft">Câu SQL của bạn</label>
+        <textarea id="partA-draft" class="sql-scratchpad" rows="11" spellcheck="false" placeholder="CREATE TABLE Intern (&#10;    ...&#10;);&#10;&#10;CREATE TABLE Evaluation (&#10;    ...&#10;);&#10;&#10;CREATE TABLE Assess (&#10;    ...&#10;);"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#partA-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Tạo <code>Intern</code> và <code>Evaluation</code> trước, vì <code>Assess</code> có khóa ngoại trỏ về hai bảng này.</li>
+            <li>Khóa ngoại viết bằng <code>FOREIGN KEY (cột) REFERENCES Bảng(cột)</code>; cột hai bên phải cùng kiểu dữ liệu.</li>
+            <li>Khóa chính ghép của <code>Assess</code> đặt ở mức bảng: <code>PRIMARY KEY (InternID, EvaluationID)</code>.</li>
+            <li>Thêm bốn <code>CHECK (... BETWEEN 0 AND 10)</code> cho bốn tiêu chí.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <p>Ba lệnh DDL cho lược đồ đã nêu:</p>
+            <div class="code-heading">
+              <span>MYSQL 8 · TẠO BA BẢNG</span>
+              <button class="button button-copy" type="button" data-copy="#partA-solution" data-status="#partA-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="partA-solution">CREATE TABLE Intern (
+    InternID   INT         NOT NULL,
+    FullName   CHAR(40)    NOT NULL,
+    Gender     CHAR(8)     NOT NULL,
+    DoB        DATE        NOT NULL,
+    Email      CHAR(50)    NOT NULL,
+    University CHAR(40)    NOT NULL,
+    PRIMARY KEY (InternID),
+    CHECK (Gender IN ('Male', 'Female', 'Other'))
+);
+
+CREATE TABLE Evaluation (
+    EvaluationID   INT      NOT NULL,
+    RoundNo        INT      NOT NULL,
+    EvaluationDate DATE     NOT NULL,
+    CompanyUnit    CHAR(40) NOT NULL,
+    PRIMARY KEY (EvaluationID)
+);
+
+CREATE TABLE Assess (
+    InternID       INT          NOT NULL,
+    EvaluationID   INT          NOT NULL,
+    TechnicalSkill DECIMAL(3,1) NOT NULL,
+    Communication  DECIMAL(3,1) NOT NULL,
+    Teamwork       DECIMAL(3,1) NOT NULL,
+    Discipline     DECIMAL(3,1) NOT NULL,
+    FinalScore     DECIMAL(3,1),
+    PRIMARY KEY (InternID, EvaluationID),
+    FOREIGN KEY (InternID)     REFERENCES Intern(InternID),
+    FOREIGN KEY (EvaluationID) REFERENCES Evaluation(EvaluationID),
+    CHECK (TechnicalSkill BETWEEN 0 AND 10),
+    CHECK (Communication  BETWEEN 0 AND 10),
+    CHECK (Teamwork       BETWEEN 0 AND 10),
+    CHECK (Discipline     BETWEEN 0 AND 10)
+);</code></pre>
+            <p id="partA-copy-status" class="action-status" aria-live="polite"></p>
+            <div class="table-scroll">
+              <table class="clause-table">
+                <thead><tr><th>Phần SQL</th><th>Ý nghĩa</th><th>Cách tự đổi khi gặp đề khác</th></tr></thead>
+                <tbody>
+                  <tr><td><code>PRIMARY KEY (InternID, EvaluationID)</code></td><td>Tổ hợp hai cột mới duy nhất, nên khóa chính phải đặt ở mức bảng.</td><td>Đếm xem tổ hợp cột nào định danh được một dòng rồi đặt tổ hợp đó làm khóa.</td></tr>
+                  <tr><td><code>FOREIGN KEY … REFERENCES</code></td><td>Ràng buộc <code>InternID</code>/<code>EvaluationID</code> phải tồn tại trong bảng cha.</td><td>Mỗi FK lấy từ quan hệ 1:N trong lược đồ; kiểu dữ liệu phải khớp cột được tham chiếu.</td></tr>
+                  <tr><td><code>CHECK (… BETWEEN 0 AND 10)</code></td><td>Chặn điểm ngoài thang mười ngay tại tầng dữ liệu.</td><td>Đề cho miền giá trị nào thì chép đúng miền đó vào <code>CHECK</code>.</td></tr>
+                  <tr><td><code>FinalScore DECIMAL(3,1)</code></td><td>Không đặt <code>NOT NULL</code> vì sẽ do trigger điền.</td><td>Cột nào được tính tự động thì có thể cho phép <code>NULL</code> lúc chèn.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> tạo <code>Assess</code> trước khi tạo <code>Intern</code>/<code>Evaluation</code> sẽ khiến khóa ngoại báo lỗi vì bảng cha chưa tồn tại. Cũng đừng bỏ khóa chính ghép, vì khi đó một intern có thể bị thêm trùng nhiều lần cho cùng một vòng.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="part-a-quiz-title">
+        <p class="card-kicker">04 / TỰ KIỂM TRA</p>
+        <h3 id="part-a-quiz-title">Miền giá trị của điểm</h3>
+        <form data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Mỗi tiêu chí đều là điểm thang mười, nên cần CHECK xác nhận giá trị nằm trong [0,10]."
+          data-try-message="Chưa đúng. Hãy tự hỏi: làm sao chặn một điểm vô tình nhập giá trị 12 hay -1?">
+          <fieldset>
+            <legend>Ràng buộc nào đảm bảo điểm chỉ nằm trong [0,10]?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Chỉ cần kiểu <code>DECIMAL(3,1)</code> là đủ, không cần thêm ràng buộc.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> <code>CHECK (TechnicalSkill BETWEEN 0 AND 10)</code> trên từng tiêu chí.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> <code>PRIMARY KEY (InternID, EvaluationID)</code>.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="part-b-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">PHẦN B · TRUY VẤN &amp; THAO TÁC</p>
+        <h2 id="part-b-title">Mười câu theo đề</h2>
+        <p>Lần lượt làm từ truy vấn cơ bản tới trigger, view, procedure, index và xóa dữ liệu. Mỗi câu đều có ô tự viết, gợi ý và lời giải để bạn dựng lại được khi đề đổi tên bảng hoặc tham số.</p>
+      </div>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">CÂU 1 · TRUY VẤN LỌC</p>
+        <h3 id="q1-title">Intern sinh năm 2004</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Liệt kê tất cả intern sinh năm 2004.</p>
+
+      <section class="practice-panel" aria-labelledby="q1-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">01 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="q1-practice-title">Viết truy vấn lọc</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Lọc theo năm sinh bằng cách rút năm ra khỏi cột <code>DoB</code>.</p>
+        <label class="scratchpad-label" for="c1-draft">Câu SQL của bạn</label>
+        <textarea id="c1-draft" class="sql-scratchpad" rows="5" spellcheck="false" placeholder="SELECT ...&#10;FROM Intern&#10;WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c1-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Dữ liệu cần lấy: mọi cột của intern ⇒ <code>SELECT *</code>.</li>
+            <li>Bảng dữ liệu chỉ nằm ở <code>Intern</code>, không cần JOIN.</li>
+            <li>Dùng <code>YEAR(DoB)</code> để so sánh với 2004.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · INTERN SINH NĂM 2004</span>
+              <button class="button button-copy" type="button" data-copy="#c1-solution" data-status="#c1-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c1-solution">SELECT * FROM Intern WHERE YEAR(DoB) = 2004;</code></pre>
+            <p id="c1-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> so sánh <code>DoB = 2004</code> là sai vì <code>DoB</code> là ngày chứ không phải số. Phải rút năm bằng <code>YEAR(DoB)</code> rồi mới so sánh.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">CÂU 2 · ĐẾM</p>
+        <h3 id="q2-title">Đếm intern nữ</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Đếm số intern có giới tính là <em>'Female'</em>.</p>
+
+      <section class="practice-panel" aria-labelledby="q2-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">01 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="q2-practice-title">Viết truy vấn đếm</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <label class="scratchpad-label" for="c2-draft">Câu SQL của bạn</label>
+        <textarea id="c2-draft" class="sql-scratchpad" rows="5" spellcheck="false" placeholder="SELECT COUNT(*) AS ...&#10;FROM Intern&#10;WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c2-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Đầu ra là một con số ⇒ dùng <code>COUNT(*)</code>.</li>
+            <li>Điều kiện nằm trong <code>WHERE Gender = 'Female'</code>.</li>
+            <li>Đặt bí danh cột bằng <code>AS</code> cho dễ đọc.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · ĐẾM INTERN NỮ</span>
+              <button class="button button-copy" type="button" data-copy="#c2-solution" data-status="#c2-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c2-solution">SELECT COUNT(*) AS SoFemale FROM Intern WHERE Gender = 'Female';</code></pre>
+            <p id="c2-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> đếm bằng <code>COUNT(DoB)</code> hay <code>COUNT(Email)</code> sẽ bỏ qua các dòng có cột đó <code>NULL</code>. Muốn đếm số dòng thì dùng <code>COUNT(*)</code>.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">CÂU 3 · JOIN + COUNT</p>
+        <h3 id="q3-title">Số intern tham gia vòng số 8</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Cho biết có bao nhiêu intern tham gia vòng đánh giá số 8 (RoundNo = 8).</p>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">01 / ĐỌC ĐỀ</p>
+          <h3>Cái gì ở bảng nào?</h3>
+          <p>Đếm intern nằm ở <code>Assess</code>, nhưng điều kiện <code>RoundNo</code> lại nằm ở <code>Evaluation</code>. Hai bảng khác nhau ⇒ bắt buộc JOIN.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">02 / ĐƯỜNG NỐI</p>
+          <h3>Nối bằng cột nào?</h3>
+          <div class="schema-path" role="group" aria-label="Đường nối Assess và Evaluation">
+            <span class="schema-node">Assess</span>
+            <span class="schema-arrow" aria-hidden="true">→</span>
+            <span>EvaluationID</span>
+            <span class="schema-arrow" aria-hidden="true">→</span>
+            <span class="schema-node">Evaluation</span>
+          </div>
+        </article>
+      </div>
+
+      <section class="practice-panel" aria-labelledby="q3-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">03 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="q3-practice-title">Viết truy vấn đếm có JOIN</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <label class="scratchpad-label" for="c3-draft">Câu SQL của bạn</label>
+        <textarea id="c3-draft" class="sql-scratchpad" rows="6" spellcheck="false" placeholder="SELECT COUNT(DISTINCT ...) AS ...&#10;FROM Assess AS a&#10;JOIN Evaluation AS e ON ...&#10;WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c3-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Nối <code>Assess</code> với <code>Evaluation</code> qua <code>ON e.EvaluationID = a.EvaluationID</code>.</li>
+            <li>Lọc đúng vòng: <code>WHERE e.RoundNo = 8</code>.</li>
+            <li>Đếm số intern khác nhau bằng <code>COUNT(DISTINCT a.InternID)</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · SỐ INTERN Ở VÒNG 8</span>
+              <button class="button button-copy" type="button" data-copy="#c3-solution" data-status="#c3-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c3-solution">SELECT COUNT(DISTINCT a.InternID) AS SoIntern
+FROM Assess AS a
+JOIN Evaluation AS e ON e.EvaluationID = a.EvaluationID
+WHERE e.RoundNo = 8;</code></pre>
+            <p id="c3-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> dùng <code>COUNT(*)</code> vẫn đúng khi mỗi intern chỉ có một dòng cho vòng đó, nhưng <code>COUNT(DISTINCT a.InternID)</code> an toàn hơn và thể hiện rõ ý "đếm người khác nhau".</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">CÂU 4 · GROUP BY + HAVING</p>
+        <h3 id="q4-title">Intern tham gia ít nhất 3 vòng</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Liệt kê <code>InternID</code> của những intern đã tham gia ít nhất 3 vòng đánh giá.</p>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">01 / ĐỌC ĐỀ</p>
+          <h3>Tách yêu cầu</h3>
+          <ul class="think-list">
+            <li>Đầu ra: mã intern ⇒ <code>SELECT a.InternID</code>.</li>
+            <li>"tham gia ít nhất 3 vòng" ⇒ đếm theo từng intern và lọc trên kết quả đếm.</li>
+            <li>Đếm số vòng khác nhau ⇒ <code>COUNT(DISTINCT e.EvaluationID)</code>.</li>
+          </ul>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">02 / WHERE vs HAVING</p>
+          <h3>Lọc ở đâu?</h3>
+          <p>Điều kiện dựa trên hàm tổng hợp <code>COUNT</code> nên phải nằm ở <code>HAVING</code>, không được đặt trong <code>WHERE</code>.</p>
+        </article>
+      </div>
+
+      <section class="practice-panel" aria-labelledby="q4-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">03 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="q4-practice-title">Viết truy vấn gom nhóm</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <label class="scratchpad-label" for="c4-draft">Câu SQL của bạn</label>
+        <textarea id="c4-draft" class="sql-scratchpad" rows="7" spellcheck="false" placeholder="SELECT ...&#10;FROM ...&#10;JOIN ... ON ...&#10;GROUP BY ...&#10;HAVING ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c4-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Nối <code>Assess</code> với <code>Evaluation</code> để có thông tin vòng.</li>
+            <li><code>GROUP BY a.InternID</code>.</li>
+            <li>Lọc bằng <code>HAVING COUNT(DISTINCT e.EvaluationID) &gt;= 3</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · INTERN TỪ 3 VÒNG TRỞ LÊN</span>
+              <button class="button button-copy" type="button" data-copy="#c4-solution" data-status="#c4-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c4-solution">SELECT a.InternID
+FROM Assess AS a
+JOIN Evaluation AS e ON e.EvaluationID = a.EvaluationID
+GROUP BY a.InternID
+HAVING COUNT(DISTINCT e.EvaluationID) &gt;= 3;</code></pre>
+            <p id="c4-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> đặt <code>COUNT(...) &gt;= 3</code> trong <code>WHERE</code> sẽ lỗi cú pháp, vì hàm tổng hợp chỉ lọc được ở <code>HAVING</code>.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="q4-quiz-title">
+        <p class="card-kicker">04 / TỰ KIỂM TRA</p>
+        <h3 id="q4-quiz-title">Lọc trên kết quả gom nhóm</h3>
+        <form data-quiz-form data-expected="b"
+          data-correct-message="Đúng. Điều kiện đếm trên kết quả gom nhóm phải dùng HAVING, và đếm DISTINCT EvaluationID mới là số vòng khác nhau."
+          data-try-message="Chưa đúng. Hàm tổng hợp không lọc được trong WHERE, và cần đếm số vòng khác nhau chứ không phải số dòng.">
+          <fieldset>
+            <legend>Điều kiện nào đúng cho "ít nhất 3 vòng"?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> <code>WHERE COUNT(DISTINCT e.EvaluationID) &gt;= 3</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> <code>HAVING COUNT(DISTINCT e.EvaluationID) &gt;= 3</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> <code>HAVING COUNT(*) &gt;= 3</code></label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">CÂU 5 · TRIGGER</p>
+        <h3 id="q5-title">Trigger tự tính FinalScore</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Viết trigger tự động tính và cập nhật <code>FinalScore</code> (trung bình cộng bốn tiêu chí) khi thêm một dòng vào bảng <code>Assess</code>.</p>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">01 / ĐỌC ĐỀ</p>
+          <h3>Trigger loại nào?</h3>
+          <p>Giá trị <code>FinalScore</code> phải được gán <em>trước khi</em> dòng được ghi vào bảng, nên dùng <code>BEFORE INSERT</code> và gán vào <code>NEW.FinalScore</code>.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">02 / DELIMITER</p>
+          <h3>Vì sao đổi dấu chấm phẩy?</h3>
+          <p>Thân trigger chứa nhiều dấu <code>;</code>. Dùng <code>DELIMITER //</code> để MySQL không kết thúc câu lệnh giữa thân, rồi trả lại <code>DELIMITER ;</code>.</p>
+        </article>
+      </div>
+
+      <section class="practice-panel" aria-labelledby="q5-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">03 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="q5-practice-title">Viết trigger</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <label class="scratchpad-label" for="c5-draft">Câu SQL của bạn</label>
+        <textarea id="c5-draft" class="sql-scratchpad" rows="9" spellcheck="false" placeholder="DELIMITER //&#10;CREATE TRIGGER ...&#10;BEFORE INSERT ON ...&#10;FOR EACH ROW&#10;BEGIN&#10;    ...&#10;END //&#10;DELIMITER ;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c5-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Mở bằng <code>DELIMITER //</code>.</li>
+            <li><code>CREATE TRIGGER ten_trigger BEFORE INSERT ON Assess FOR EACH ROW</code>.</li>
+            <li>Trong <code>BEGIN … END</code> gán <code>SET NEW.FinalScore = (…)/4</code>.</li>
+            <li>Kết thúc bằng <code>END //</code> rồi <code>DELIMITER ;</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · TRIGGER TÍNH FINALSCORE</span>
+              <button class="button button-copy" type="button" data-copy="#c5-solution" data-status="#c5-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c5-solution">DELIMITER //
+CREATE TRIGGER trg_Assess_FinalScore
+BEFORE INSERT ON Assess
+FOR EACH ROW
+BEGIN
+    SET NEW.FinalScore = (NEW.TechnicalSkill + NEW.Communication + NEW.Teamwork + NEW.Discipline) / 4;
+END //
+DELIMITER ;</code></pre>
+            <p id="c5-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> dùng <code>UPDATE Assess SET FinalScore = ...</code> thay cho <code>SET NEW.FinalScore</code> sẽ khiến việc gán chạy sai thời điểm. Trong trigger, luôn thao tác trên <code>NEW.&lt;cột&gt;</code> với <code>BEFORE INSERT</code>.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="q5-quiz-title">
+        <p class="card-kicker">04 / TỰ KIỂM TRA</p>
+        <h3 id="q5-quiz-title">Chọn thời điểm trigger</h3>
+        <form data-quiz-form data-expected="a"
+          data-correct-message="Đúng. BEFORE INSERT cho phép gán NEW.FinalScore trước khi dòng được ghi vào bảng."
+          data-try-message="Chưa đúng. Cần gán giá trị vào NEW trước khi dòng được lưu, nên phải là BEFORE INSERT.">
+          <fieldset>
+            <legend>Vì sao trigger phải là <code>BEFORE INSERT</code>?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Vì cần gán <code>NEW.FinalScore</code> trước khi dòng được ghi vào bảng.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> Vì <code>AFTER INSERT</code> không được phép dùng trên bảng <code>Assess</code>.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> Vì <code>BEFORE INSERT</code> chạy nhanh hơn <code>AFTER INSERT</code>.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">CÂU 6 · VIEW</p>
+        <h3 id="q6-title">View kết quả vòng số 6</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Tạo VIEW hiển thị kết quả đánh giá của vòng số 6, gồm thông tin intern, bốn tiêu chí, <code>FinalScore</code> và ngày đánh giá.</p>
+
+      <section class="practice-panel" aria-labelledby="q6-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">01 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="q6-practice-title">Viết CREATE VIEW</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Bên trong view là một câu <code>SELECT</code> nối ba bảng và lọc theo vòng.</p>
+        <label class="scratchpad-label" for="c6-draft">Câu SQL của bạn</label>
+        <textarea id="c6-draft" class="sql-scratchpad" rows="9" spellcheck="false" placeholder="CREATE VIEW ... AS&#10;SELECT ...&#10;FROM Intern AS i&#10;JOIN ... ON ...&#10;JOIN ... ON ...&#10;WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c6-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Cần dữ liệu từ cả ba bảng: <code>Intern</code>, <code>Assess</code>, <code>Evaluation</code>.</li>
+            <li>Nối <code>Assess</code> với hai bảng cha qua hai khóa ngoại.</li>
+            <li>Lọc vòng bằng <code>WHERE e.RoundNo = 6</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · VIEW VÒNG 6</span>
+              <button class="button button-copy" type="button" data-copy="#c6-solution" data-status="#c6-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c6-solution">CREATE VIEW v_Round6_Results AS
+SELECT i.InternID, i.FullName, i.Gender, i.DoB,
+       a.TechnicalSkill, a.Communication, a.Teamwork, a.Discipline,
+       a.FinalScore, e.EvaluationDate
+FROM Intern AS i
+JOIN Assess AS a     ON a.InternID = i.InternID
+JOIN Evaluation AS e ON e.EvaluationID = a.EvaluationID
+WHERE e.RoundNo = 6;</code></pre>
+            <p id="c6-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="small-note">Sau khi tạo, có thể truy vấn như một bảng: <code>SELECT * FROM v_Round6_Results;</code></p>
+          </div>
+        </details>
+      </div>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">CÂU 7 · STORED PROCEDURE</p>
+        <h3 id="q7-title">Procedure in kết quả theo InternID</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Viết stored procedure nhận <code>InternID</code> và in ra mọi kết quả đánh giá của intern đó.</p>
+
+      <section class="practice-panel" aria-labelledby="q7-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">01 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="q7-practice-title">Viết thủ tục</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <label class="scratchpad-label" for="c7-draft">Câu SQL của bạn</label>
+        <textarea id="c7-draft" class="sql-scratchpad" rows="10" spellcheck="false" placeholder="DELIMITER //&#10;CREATE PROCEDURE ...(IN p_InternID INT)&#10;BEGIN&#10;    SELECT ...&#10;    FROM ...&#10;    WHERE ...;&#10;END //&#10;DELIMITER ;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c7-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Tham số vào khai báo <code>IN p_InternID INT</code>.</li>
+            <li>Trong thân, <code>SELECT</code> nối ba bảng rồi lọc <code>WHERE i.InternID = p_InternID</code>.</li>
+            <li>Sắp xếp theo vòng cho dễ đọc: <code>ORDER BY e.RoundNo</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · PROCEDURE THEO INTERN</span>
+              <button class="button button-copy" type="button" data-copy="#c7-solution" data-status="#c7-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c7-solution">DELIMITER //
+CREATE PROCEDURE GetInternResults(IN p_InternID INT)
+BEGIN
+    SELECT i.InternID, i.FullName, e.RoundNo, e.EvaluationDate, e.CompanyUnit,
+           a.TechnicalSkill, a.Communication, a.Teamwork, a.Discipline, a.FinalScore
+    FROM Intern AS i
+    JOIN Assess AS a     ON a.InternID = i.InternID
+    JOIN Evaluation AS e ON e.EvaluationID = a.EvaluationID
+    WHERE i.InternID = p_InternID
+    ORDER BY e.RoundNo;
+END //
+DELIMITER ;</code></pre>
+            <p id="c7-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="small-note">Cách gọi: <code>CALL GetInternResults(1);</code></p>
+          </div>
+        </details>
+      </div>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">CÂU 8 · UNIQUE INDEX</p>
+        <h3 id="q8-title">Đặt chỉ mục duy nhất cho Email</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Tạo UNIQUE INDEX trên cột <code>Email</code> của bảng <code>Intern</code>, nhưng phải kiểm tra dữ liệu trùng trước.</p>
+
+      <section class="practice-panel" aria-labelledby="q8-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">01 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="q8-practice-title">Kiểm tra rồi tạo index</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <label class="scratchpad-label" for="c8-draft">Câu SQL của bạn</label>
+        <textarea id="c8-draft" class="sql-scratchpad" rows="8" spellcheck="false" placeholder="-- Bước 1: kiểm tra email trùng&#10;SELECT ...&#10;GROUP BY ...&#10;HAVING ...;&#10;&#10;-- Bước 2: tạo index&#10;CREATE UNIQUE INDEX ... ON ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c8-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Gom nhóm theo <code>Email</code> và đếm số lần xuất hiện.</li>
+            <li>Giữ lại các email xuất hiện nhiều hơn một lần bằng <code>HAVING COUNT(*) &gt; 1</code>.</li>
+            <li>Nếu kết quả bước 1 rỗng thì mới chạy <code>CREATE UNIQUE INDEX</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · UNIQUE INDEX TRÊN EMAIL</span>
+              <button class="button button-copy" type="button" data-copy="#c8-solution" data-status="#c8-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c8-solution">-- Bước 1: kiểm tra email trùng
+SELECT Email, COUNT(*) AS SoLan
+FROM Intern
+GROUP BY Email
+HAVING COUNT(*) &gt; 1;
+
+-- Bước 2: nếu không còn dòng trùng thì tạo index
+CREATE UNIQUE INDEX idx_Intern_Email ON Intern(Email);</code></pre>
+            <p id="c8-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> chạy thẳng <code>CREATE UNIQUE INDEX</code> khi dữ liệu còn email trùng sẽ khiến lệnh thất bại. Luôn kiểm tra trùng trước rồi mới tạo chỉ mục.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="q8-quiz-title">
+        <p class="card-kicker">04 / TỰ KIỂM TRA</p>
+        <h3 id="q8-quiz-title">Vì sao kiểm tra trùng trước?</h3>
+        <form data-quiz-form data-expected="b"
+          data-correct-message="Đúng. UNIQUE INDEX từ chối tạo nếu dữ liệu hiện có đã vi phạm tính duy nhất."
+          data-try-message="Chưa đúng. Hãy nghĩ xem điều gì xảy ra khi cột đã có sẵn hai dòng trùng giá trị.">
+          <fieldset>
+            <legend>Vì sao phải kiểm tra email trùng trước khi tạo UNIQUE INDEX?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> Vì UNIQUE INDEX chỉ chấp nhận cột cho phép giá trị rỗng.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> Vì nếu còn dữ liệu trùng, lệnh <code>CREATE UNIQUE INDEX</code> sẽ thất bại.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> Vì MySQL tự động xóa các email trùng khi tạo index.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">CÂU 9 · HÀM TRẢ-BẢNG</p>
+        <h3 id="q9-title">Trả về intern theo khoảng ngày</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Viết hàm trả-bảng (Table-Valued Function) nhận <code>StartDate</code>, <code>EndDate</code> và trả về <code>InternID</code>, <code>FullName</code>, <code>FinalScore</code> của những intern được đánh giá trong khoảng ngày đó.</p>
+
+      <aside class="assumption-note" aria-labelledby="q9-assumption-title">
+        <strong id="q9-assumption-title">Ghi chú quan trọng</strong>
+        <p>"Table-Valued Function" là khái niệm của SQL Server; MySQL 8 KHÔNG có TVF. Vì vậy bên dưới trình bày (a) cách tương đương trong MySQL 8 bằng stored procedure, và (b) bản đúng bản chất TVF nếu đề dùng SQL Server.</p>
+      </aside>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">01 / TƯƠNG ĐƯƠNG MYSQL 8</p>
+          <h3>Dùng stored procedure</h3>
+          <p>Trong MySQL 8, thay TVF bằng stored procedure nhận hai tham số ngày và mở một <code>SELECT</code>.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">02 / SQL SERVER</p>
+          <h3>Bản TVF thật</h3>
+          <p>Nếu đề theo SQL Server, dùng <code>CREATE FUNCTION … RETURNS TABLE AS RETURN (…)</code>; tham số bắt đầu bằng <code>@</code> và gọi trong <code>FROM</code>.</p>
+        </article>
+      </div>
+
+      <section class="practice-panel" aria-labelledby="q9-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">03 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="q9-practice-title">Viết hàm/procedure theo khoảng ngày</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <label class="scratchpad-label" for="c9-draft">Câu SQL của bạn</label>
+        <textarea id="c9-draft" class="sql-scratchpad" rows="10" spellcheck="false" placeholder="DELIMITER //&#10;CREATE PROCEDURE ...(IN p_Start DATE, IN p_End DATE)&#10;BEGIN&#10;    SELECT DISTINCT ...&#10;    FROM ...&#10;    WHERE ... BETWEEN ... AND ...;&#10;END //&#10;DELIMITER ;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c9-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Điều kiện khoảng ngày nằm ở <code>EvaluationDate</code> ⇒ cần nối tới <code>Evaluation</code>.</li>
+            <li>Dùng <code>BETWEEN p_Start AND p_End</code> với hai tham số ngày.</li>
+            <li>Thêm <code>DISTINCT</code> để mỗi intern chỉ hiện một lần nếu tham gia nhiều vòng trong khoảng.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <p>(a) Cách tương đương trong MySQL 8 bằng stored procedure:</p>
+            <div class="code-heading">
+              <span>MYSQL 8 · PROCEDURE THEO KHOẢNG NGÀY</span>
+              <button class="button button-copy" type="button" data-copy="#c9-solution" data-status="#c9-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c9-solution">DELIMITER //
+CREATE PROCEDURE GetInternsByDateRange(IN p_Start DATE, IN p_End DATE)
+BEGIN
+    SELECT DISTINCT i.InternID, i.FullName, a.FinalScore
+    FROM Intern AS i
+    JOIN Assess AS a     ON a.InternID = i.InternID
+    JOIN Evaluation AS e ON e.EvaluationID = a.EvaluationID
+    WHERE e.EvaluationDate BETWEEN p_Start AND p_End;
+END //
+DELIMITER ;</code></pre>
+            <p id="c9-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="small-note">Cách gọi: <code>CALL GetInternsByDateRange('2025-01-01', '2025-06-30');</code></p>
+            <p>(b) Nếu đề dùng SQL Server (đúng bản chất TVF):</p>
+            <div class="code-heading">
+              <span>SQL SERVER · TVF THEO KHOẢNG NGÀY</span>
+              <button class="button button-copy" type="button" data-copy="#c9-solution-mssql" data-status="#c9-copy-status-mssql">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c9-solution-mssql">CREATE FUNCTION GetInternsByDateRange(@StartDate DATE, @EndDate DATE)
+RETURNS TABLE AS
+RETURN (
+    SELECT DISTINCT i.InternID, i.FullName, a.FinalScore
+    FROM Intern AS i
+    JOIN Assess AS a     ON a.InternID = i.InternID
+    JOIN Evaluation AS e ON e.EvaluationID = a.EvaluationID
+    WHERE e.EvaluationDate BETWEEN @StartDate AND @EndDate
+);</code></pre>
+            <p id="c9-copy-status-mssql" class="action-status" aria-live="polite"></p>
+          </div>
+        </details>
+      </div>
+
+      <div class="lesson-section-heading">
+        <p class="eyebrow">CÂU 10 · XÓA DỮ LIỆU</p>
+        <h3 id="q10-title">Xóa toàn bộ vòng EvaluationID = 420</h3>
+      </div>
+
+      <p class="exercise-task"><strong>Đề:</strong> Xóa toàn bộ dữ liệu đánh giá của vòng có <code>EvaluationID = 420</code>.</p>
+
+      <section class="practice-panel" aria-labelledby="q10-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">01 / TỰ VIẾT TRƯỚC</p>
+            <h3 id="q10-practice-title">Viết lệnh xóa</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Nhớ thứ tự: bảng con trước, bảng cha sau.</p>
+        <label class="scratchpad-label" for="c10-draft">Câu SQL của bạn</label>
+        <textarea id="c10-draft" class="sql-scratchpad" rows="6" spellcheck="false" placeholder="DELETE FROM ... WHERE ...;&#10;DELETE FROM ... WHERE ...;"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#c10-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Dòng đánh giá nằm ở bảng con <code>Assess</code> ⇒ xóa ở đây trước.</li>
+            <li>Vòng nằm ở bảng cha <code>Evaluation</code> ⇒ xóa sau.</li>
+            <li>Nếu xóa cha trước sẽ vi phạm khóa ngoại.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · XÓA VÒNG 420</span>
+              <button class="button button-copy" type="button" data-copy="#c10-solution" data-status="#c10-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="c10-solution">DELETE FROM Assess     WHERE EvaluationID = 420;
+DELETE FROM Evaluation WHERE EvaluationID = 420;</code></pre>
+            <p id="c10-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> xóa <code>Evaluation</code> trước sẽ bị chặn bởi ràng buộc khóa ngoại vì vẫn còn dòng trong <code>Assess</code> tham chiếu tới nó. Luôn xóa bảng con <code>Assess</code> trước.</p>
+          </div>
+        </details>
+      </div>
+
+      <aside class="transfer-card">
+        <span class="transfer-number">+</span>
+        <div>
+          <p class="card-kicker">MANG SANG ĐỀ MỚI</p>
+          <h3>Nếu đề thêm điều kiện?</h3>
+          <p>Giữ nguyên cấu trúc rồi thêm bộ lọc: "chỉ những intern đạt <code>FinalScore &gt;= 8</code>" thì thêm <code>AND a.FinalScore &gt;= 8</code> vào <code>WHERE</code>; "vòng có <code>RoundNo &lt;= 5</code>" thì thêm <code>AND e.RoundNo &lt;= 5</code>. Đổi điều kiện lọc ở <code>WHERE</code>, giữ nguyên phần JOIN và nhóm.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>DATABASE STUDY DESK</span><span>Đề thực tập sinh</span></footer>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14243b">
+  <meta name="description" content="Học cách suy luận SQL và thiết kế ERD từ đề thi Cơ sở dữ liệu.">
+  <title>Database Study Desk · MySQL 8</title>
+  <link rel="stylesheet" href="assets/styles/site.css">
+  <script defer src="assets/scripts/features/quiz.js"></script>
+  <script defer src="assets/scripts/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Database Study Desk, trang chủ">
+      <span class="brand-mark">DB</span>
+      <span>Study Desk <small>MYSQL 8 · ÔN THI CƠ SỞ DỮ LIỆU</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Điều hướng bài học">
+      <a class="nav-link active" href="index.html" aria-current="page">Lộ trình</a>
+      <a class="nav-link" href="lessons/foundations.html">Nền tảng</a>
+      <a class="nav-link" href="lessons/sql-method.html">Cách phân tích</a>
+      <a class="nav-link" href="lessons/library-sql.html">SQL thư viện</a>
+      <a class="nav-link" href="lessons/library-management.html">Thư viện EN</a>
+      <a class="nav-link" href="lessons/internship-evaluation.html">Thực tập</a>
+      <a class="nav-link" href="lessons/bookstore-management.html">Nhà sách</a>
+      <a class="nav-link" href="lessons/supermarket-erd.html">ERD siêu thị</a>
+      <a class="nav-link" href="lessons/keys-closure.html">Khóa &amp; bao đóng</a>
+      <a class="nav-link" href="lessons/normalization.html">Chuẩn hóa</a>
+      <a class="nav-link" href="lessons/index-tuning.html">Index</a>
+      <a class="nav-link" href="lessons/syntax-reference.html">Tra cứu syntax</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow"><span class="eyebrow-line"></span> HỌC BẰNG CÁCH TỰ SUY LUẬN</p>
+      <h1>Từ đề thi<br><em>đến tư duy dữ liệu.</em></h1>
+      <p class="hero-copy">Một bàn học tương tác để đọc đề, lần theo bảng và khóa, tự viết SQL rồi hiểu vì sao lời giải đúng. Không cần cài MySQL để học.</p>
+      <div class="hero-meta">
+        <span><b>01</b> Lược đồ & khóa</span>
+        <span><b>02</b> Truy vấn SQL</span>
+        <span><b>03</b> Mô hình ERD</span>
+        <span><b>04</b> Chuẩn hóa & tối ưu</span>
+      </div>
+    </section>
+
+    <section class="learning-path" aria-labelledby="path-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LỘ TRÌNH HỌC</p>
+          <h2 id="path-title">Chọn một chặng để bắt đầu</h2>
+        </div>
+        <span class="section-index">11 CHẶNG</span>
+      </div>
+
+      <div class="path-grid">
+        <a class="path-card path-card-featured" href="lessons/foundations.html">
+          <span class="path-number">01</span>
+          <span class="path-kind">BẮT ĐẦU TỪ ĐỀ</span>
+          <h3>Đọc lược đồ cho đúng</h3>
+          <p>Hiểu bảng, thuộc tính, PK, FK và khóa ghép trước khi viết truy vấn.</p>
+          <span class="path-action">Vào bài học <b aria-hidden="true">↗</b></span>
+        </a>
+        <a class="path-card" href="lessons/sql-method.html">
+          <span class="path-number">02</span>
+          <span class="path-kind">TƯ DUY GIẢI BÀI</span>
+          <h3>Phân tích đề SQL</h3>
+          <p>Đầu ra → bảng → đường JOIN → điều kiện → nhóm.</p>
+          <span class="path-action">Vào bài học <b aria-hidden="true">↗</b></span>
+        </a>
+        <a class="path-card" href="lessons/library-sql.html">
+          <span class="path-number">03</span>
+          <span class="path-kind">THỰC HÀNH</span>
+          <h3>Bài toán thư viện</h3>
+          <p>Tạo bảng mượn trả rồi luyện các câu truy vấn a–h của đề.</p>
+          <span class="path-action">Vào bài học <b aria-hidden="true">↗</b></span>
+        </a>
+        <a class="path-card" href="lessons/library-management.html">
+          <span class="path-number">04</span>
+          <span class="path-kind">LUYỆN ĐỀ · THƯ VIỆN</span>
+          <h3>Đề Thư viện (bản Anh)</h3>
+          <p>ERD, DDL và 6 câu truy vấn theo đề Midterm 2023.1, tên bảng/cột tiếng Anh.</p>
+          <span class="path-action">Vào bài học <b aria-hidden="true">↗</b></span>
+        </a>
+        <a class="path-card" href="lessons/internship-evaluation.html">
+          <span class="path-number">05</span>
+          <span class="path-kind">LUYỆN ĐỀ · THỰC TẬP</span>
+          <h3>Đề Đánh giá Thực tập (bản Anh)</h3>
+          <p>DDL, trigger, VIEW, procedure, unique index theo đề Midterm 2025.2.</p>
+          <span class="path-action">Vào bài học <b aria-hidden="true">↗</b></span>
+        </a>
+        <a class="path-card" href="lessons/bookstore-management.html">
+          <span class="path-number">06</span>
+          <span class="path-kind">LUYỆN ĐỀ · NHÀ SÁCH</span>
+          <h3>Đề Nhà sách (bản Anh)</h3>
+          <p>ERD, DDL, 5 câu truy vấn và thủ tục thống kê theo đề Midterm 2022.2.</p>
+          <span class="path-action">Vào bài học <b aria-hidden="true">↗</b></span>
+        </a>
+        <a class="path-card" href="lessons/supermarket-erd.html">
+          <span class="path-number">07</span>
+          <span class="path-kind">MÔ HÌNH HÓA</span>
+          <h3>ERD siêu thị mini</h3>
+          <p>Từ mô tả nghiệp vụ đến thực thể, lực lượng quan hệ và bảng nối.</p>
+          <span class="path-action">Vào bài học <b aria-hidden="true">↗</b></span>
+        </a>
+        <a class="path-card" href="lessons/keys-closure.html">
+          <span class="path-number">08</span>
+          <span class="path-kind">LÝ THUYẾT KHÓA</span>
+          <h3>Khóa &amp; bao đóng</h3>
+          <p>Phụ thuộc hàm, bao đóng X⁺, siêu khóa và cách tìm khóa tối thiểu.</p>
+          <span class="path-action">Vào bài học <b aria-hidden="true">↗</b></span>
+        </a>
+        <a class="path-card" href="lessons/normalization.html">
+          <span class="path-number">09</span>
+          <span class="path-kind">CHUẨN HÓA</span>
+          <h3>Chuẩn hóa 1NF → 3NF</h3>
+          <p>Ba dị thường, cách tách bảng qua 1NF, 2NF, 3NF kèm ví dụ thư viện.</p>
+          <span class="path-action">Vào bài học <b aria-hidden="true">↗</b></span>
+        </a>
+        <a class="path-card" href="lessons/index-tuning.html">
+          <span class="path-number">10</span>
+          <span class="path-kind">HIỆU NĂNG</span>
+          <h3>Index &amp; tối ưu</h3>
+          <p>Khi nào nên đánh index, cú pháp MySQL 8 và cách đọc EXPLAIN.</p>
+          <span class="path-action">Vào bài học <b aria-hidden="true">↗</b></span>
+        </a>
+        <a class="path-card path-card-reference" href="lessons/syntax-reference.html">
+          <span class="path-number">11</span>
+          <span class="path-kind">MỞ NHANH KHI ÔN</span>
+          <h3>Bảng tra cú pháp MySQL 8</h3>
+          <p>Mẫu lệnh ngắn cho JOIN, ngày tháng, gom nhóm và ràng buộc.</p>
+          <span class="path-action">Mở bảng tra <b aria-hidden="true">↗</b></span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>DATABASE STUDY DESK</span>
+    <span>Học cách nghĩ, không học thuộc câu trả lời.</span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tra cứu syntax MySQL 8 · Database Study Desk</title>
+  <link rel="stylesheet" href="../assets/styles/site.css">
+  <script defer src="../assets/scripts/features/quiz.js"></script>
+  <script defer src="../assets/scripts/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html"><span class="brand-mark">DB</span><span>Study Desk <small>MYSQL 8 · ÔN THI CƠ SỞ DỮ LIỆU</small></span></a>
+    <nav class="site-nav" aria-label="Điều hướng bài học">
+      <a class="nav-link" href="../index.html">Lộ trình</a>
+      <a class="nav-link" href="foundations.html">Nền tảng</a>
+      <a class="nav-link" href="sql-method.html">Cách phân tích</a>
+      <a class="nav-link" href="library-sql.html">SQL thư viện</a>
+      <a class="nav-link" href="library-management.html">Thư viện EN</a>
+      <a class="nav-link" href="internship-evaluation.html">Thực tập</a>
+      <a class="nav-link" href="bookstore-management.html">Nhà sách</a>
+      <a class="nav-link" href="supermarket-erd.html">ERD siêu thị</a>
+      <a class="nav-link" href="keys-closure.html">Khóa &amp; bao đóng</a>
+      <a class="nav-link" href="normalization.html">Chuẩn hóa</a>
+      <a class="nav-link" href="index-tuning.html">Index</a>
+      <a class="nav-link active" href="syntax-reference.html" aria-current="page">Tra cứu syntax</a>
+    </nav>
+  </header>
+
+  <main class="lesson-main">
+    <a class="breadcrumb" href="../index.html">← Quay lại lộ trình</a>
+
+    <section class="lesson-intro">
+      <p class="eyebrow">CHẶNG 11 · TRA CỨU</p>
+      <h1>Thẻ cú pháp MySQL 8</h1>
+      <p>Tra nhanh khi đang làm bài. Mỗi thẻ gồm cách dùng, một ví dụ nhỏ và lưu ý dễ sai. Tất cả đều là cú pháp MySQL 8.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="common-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">THƯỜNG DÙNG NHẤT</p>
+        <h2 id="common-title">Truy vấn và lọc dữ liệu</h2>
+      </div>
+
+      <div class="syntax-grid">
+        <article class="syntax-card">
+          <h3>SELECT và đặt tên cột</h3>
+          <p class="syntax-use">Chọn cột để hiển thị; dùng <code>AS</code> đổi tên hiển thị.</p>
+          <pre class="sql-block"><code>SELECT s.TenSach AS Ten, s.NamXuatBan
+FROM Sach s;</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>FROM và bí danh bảng</h3>
+          <p class="syntax-use">Bí danh (alias) giúp câu lệnh ngắn và tránh trùng tên cột giữa các bảng.</p>
+          <pre class="sql-block"><code>FROM Sach s
+JOIN TheLoai tl ON tl.MaTheLoai = s.MaTheLoai</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>JOIN … ON</h3>
+          <p class="syntax-use">Nối bảng theo khóa: khóa ngoại bằng khóa chính. Mỗi chặng một JOIN.</p>
+          <pre class="sql-block"><code>SELECT s.TenSach
+FROM Sach s
+JOIN TacGia tg ON tg.SachID = s.SachID
+WHERE tg.TenTacGia = 'Nguyễn Du';</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>WHERE</h3>
+          <p class="syntax-use">Lọc từng dòng trước khi gom nhóm.</p>
+          <pre class="sql-block"><code>WHERE mt.TrangThai = 'Đang mượn'
+  AND mt.NgayTra IS NULL
+  AND mt.NgayHenTra &lt; CURDATE()</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>IN và BETWEEN</h3>
+          <p class="syntax-use">“thuộc một trong các giá trị” và “nằm trong khoảng”.</p>
+          <pre class="sql-block"><code>WHERE dg.TenDocGia IN ('An', 'Bình')
+
+WHERE mt.NgayMuon BETWEEN '2015-07-01' AND '2015-07-31'</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>ORDER BY và LIMIT</h3>
+          <p class="syntax-use">Sắp xếp cuối cùng; <code>LIMIT</code> để lấy top đầu.</p>
+          <pre class="sql-block"><code>ORDER BY SoLuotMuon DESC
+LIMIT 3;</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="group-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">GOM NHÓM</p>
+        <h2 id="group-title">Đếm, gom nhóm và đếm duy nhất</h2>
+      </div>
+
+      <div class="syntax-grid">
+        <article class="syntax-card">
+          <h3>GROUP BY</h3>
+          <p class="syntax-use">Gom các dòng cùng giá trị thành một nhóm, thường đi kèm hàm đếm.</p>
+          <pre class="sql-block"><code>SELECT tl.TenTheLoai, COUNT(*) AS SoLuot
+FROM MuonTra mt
+JOIN Quyen q    ON q.QuyenID = mt.QuyenID
+JOIN Sach  s    ON s.SachID  = q.SachID
+JOIN TheLoai tl ON tl.MaTheLoai = s.MaTheLoai
+GROUP BY tl.MaTheLoai, tl.TenTheLoai;</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>HAVING</h3>
+          <p class="syntax-use">Lọc nhóm sau khi đã đếm — nơi được dùng hàm tổng hợp.</p>
+          <pre class="sql-block"><code>GROUP BY tl.MaTheLoai, tl.TenTheLoai
+HAVING COUNT(*) &gt;= 5;</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>COUNT(*) và COUNT(cột)</h3>
+          <p class="syntax-use"><code>COUNT(*)</code> đếm số dòng; <code>COUNT(cột)</code> bỏ qua giá trị NULL.</p>
+          <pre class="sql-block"><code>COUNT(*)              -- đếm mọi dòng
+COUNT(mt.NgayTra)     -- đếm dòng có ngày trả</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>COUNT(DISTINCT …)</h3>
+          <p class="syntax-use">Đếm số giá trị khác nhau — dùng cho “có bao nhiêu độc giả khác nhau”.</p>
+          <pre class="sql-block"><code>HAVING COUNT(DISTINCT mt.DocGiaID) = 2</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>DISTINCT</h3>
+          <p class="syntax-use">Bỏ dòng trùng trong kết quả (một sách nhiều tác giả vẫn chỉ liệt kê một lần).</p>
+          <pre class="sql-block"><code>SELECT DISTINCT s.TenSach
+FROM Sach s
+JOIN TacGia tg ON tg.SachID = s.SachID;</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="exists-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">TỒN TẠI</p>
+        <h2 id="exists-title">EXISTS và NOT EXISTS</h2>
+        <p>Dùng khi đề nói “có / không có” một loại dòng liên quan. Đây là truy vấn con <em>tương quan</em>: dòng trong cùng phải tham chiếu dòng đang xét ở truy vấn ngoài.</p>
+      </div>
+
+      <div class="syntax-grid">
+        <article class="syntax-card">
+          <h3>NOT EXISTS</h3>
+          <p class="syntax-use">“Thể loại không có quyển nào đang được mượn.”</p>
+          <pre class="sql-block"><code>SELECT tl.TenTheLoai
+FROM TheLoai tl
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM Sach s
+  JOIN Quyen q    ON q.SachID = s.SachID
+  JOIN MuonTra mt ON mt.QuyenID = q.QuyenID
+  WHERE s.MaTheLoai = tl.MaTheLoai
+    AND mt.NgayTra IS NULL
+);</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>EXISTS</h3>
+          <p class="syntax-use">Ngược lại: chỉ lấy thể loại có ít nhất một lượt đang mượn.</p>
+          <pre class="sql-block"><code>WHERE EXISTS (
+  SELECT 1 FROM ... WHERE ... = tl.MaTheLoai
+)</code></pre>
+        </article>
+      </div>
+
+      <p class="warning-note"><strong>Điểm dễ sai:</strong> điều kiện nối truy vấn con với truy vấn ngoài (<code>s.MaTheLoai = tl.MaTheLoai</code>) phải nằm <em>trong</em> truy vấn con. Thiếu dòng này, <code>NOT EXISTS</code> sẽ luôn đúng hoặc luôn sai.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="date-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">NGÀY THÁNG</p>
+        <h2 id="date-title">Hàm ngày của MySQL 8</h2>
+      </div>
+
+      <div class="syntax-grid">
+        <article class="syntax-card">
+          <h3>CURDATE()</h3>
+          <p class="syntax-use">Ngày hiện tại. Dùng để so “quá hạn”.</p>
+          <pre class="sql-block"><code>WHERE mt.NgayHenTra &lt; CURDATE()
+  AND mt.NgayTra IS NULL</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>DATEDIFF(a, b)</h3>
+          <p class="syntax-use">Số ngày từ <code>b</code> đến <code>a</code> (a − b). Nhân với đơn giá ra tiền phạt.</p>
+          <pre class="sql-block"><code>SELECT mt.QuyenID,
+       DATEDIFF(mt.NgayTra, mt.NgayHenTra) * 5000 AS TienPhat
+FROM MuonTra mt
+WHERE mt.NgayTra IS NOT NULL
+  AND mt.NgayTra &gt; mt.NgayHenTra;</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>Lọc theo tháng an toàn</h3>
+          <p class="syntax-use">Dùng “đầu kỳ ≤ ngày &lt; đầu kỳ sau” để không sót ngày cuối tháng và không sót giờ.</p>
+          <pre class="sql-block"><code>WHERE mt.NgayMuon &gt;= '2015-07-01'
+  AND mt.NgayMuon &lt;  '2015-08-01'</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>Xử lý NULL</h3>
+          <p class="syntax-use">Không dùng <code>= NULL</code>. Dùng <code>IS NULL</code> / <code>IS NOT NULL</code>.</p>
+          <pre class="sql-block"><code>mt.NgayTra IS NULL        -- chưa trả
+mt.NgayTra IS NOT NULL    -- đã trả</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="ddl-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">TẠO BẢNG</p>
+        <h2 id="ddl-title">Kiểu dữ liệu và ràng buộc</h2>
+        <p>Dùng khi đề yêu cầu “tạo bảng”. Nhớ: khóa chính có thể gồm nhiều cột (khóa ghép), khóa ngoại phải cùng kiểu với cột nó trỏ tới.</p>
+      </div>
+
+      <div class="syntax-grid">
+        <article class="syntax-card">
+          <h3>Kiểu dữ liệu thường gặp</h3>
+          <p class="syntax-use">Chọn đúng kiểu theo dữ liệu thực tế.</p>
+          <pre class="sql-block"><code>INT              -- số nguyên, mã
+DECIMAL(12,2)    -- tiền, 2 chữ số thập phân
+VARCHAR(100)     -- chuỗi ngắn
+DATE             -- ngày (không giờ)</code></pre>
+        </article>
+
+        <article class="syntax-card">
+          <h3>Khóa ghép + khóa ngoại</h3>
+          <p class="syntax-use">Bảng nối dùng khóa chính gồm hai khóa ngoại.</p>
+          <pre class="sql-block"><code>CREATE TABLE MuonTra (
+  QuyenID    INT  NOT NULL,
+  DocGiaID   INT  NOT NULL,
+  NgayMuon   DATE NOT NULL,
+  NgayHenTra DATE NOT NULL,
+  NgayTra    DATE NULL,
+  PRIMARY KEY (QuyenID, DocGiaID, NgayMuon),
+  FOREIGN KEY (QuyenID)  REFERENCES Quyen(QuyenID),
+  FOREIGN KEY (DocGiaID) REFERENCES DocGia(DocGiaID)
+);</code></pre>
+        </article>
+      </div>
+
+      <div class="practice-panel">
+        <div class="panel-heading">
+          <h3>Tự kiểm tra nhanh</h3>
+          <span class="syntax-chip">NULL</span>
+        </div>
+        <form class="quiz-card" data-quiz-form data-expected="b"
+          data-correct-message="Đúng. So sánh với NULL luôn dùng IS NULL / IS NOT NULL."
+          data-try-message="Chưa đúng. Trong SQL, = NULL không bao giờ đúng.">
+          <fieldset>
+            <legend>Muốn lọc những phiếu <em>chưa trả</em>, viết điều kiện nào?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> <code>WHERE mt.NgayTra = NULL</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> <code>WHERE mt.NgayTra IS NULL</code></label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> <code>WHERE mt.NgayTra = ''</code></label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Xác nhận</button>
+          <p class="quiz-feedback" data-quiz-feedback role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="transfer-card">
+        <span class="transfer-number" aria-hidden="true">↻</span>
+        <div>
+          <h3>Chuyển sang bài khác</h3>
+          <p>Cần xem cách sáu mệnh đề ráp lại thành một truy vấn hoàn chỉnh, quay lại <a href="sql-method.html">Cách phân tích</a>. Cần luyện trên đề thật, vào <a href="library-sql.html">SQL thư viện</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>DATABASE STUDY DESK</span><span>Chặng 08 / 08</span></footer>
+</body>
+</html>

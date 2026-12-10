@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ERD siêu thị mini · Database Study Desk</title>
+  <link rel="stylesheet" href="../assets/styles/site.css">
+  <script defer src="../assets/scripts/features/quiz.js"></script>
+  <script defer src="../assets/scripts/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html"><span class="brand-mark">DB</span><span>Study Desk <small>MYSQL 8 · ÔN THI CƠ SỞ DỮ LIỆU</small></span></a>
+    <nav class="site-nav" aria-label="Điều hướng bài học">
+      <a class="nav-link" href="../index.html">Lộ trình</a>
+      <a class="nav-link" href="foundations.html">Nền tảng</a>
+      <a class="nav-link" href="sql-method.html">Cách phân tích</a>
+      <a class="nav-link" href="library-sql.html">SQL thư viện</a>
+      <a class="nav-link" href="library-management.html">Thư viện EN</a>
+      <a class="nav-link" href="internship-evaluation.html">Thực tập</a>
+      <a class="nav-link" href="bookstore-management.html">Nhà sách</a>
+      <a class="nav-link active" href="supermarket-erd.html" aria-current="page">ERD siêu thị</a>
+      <a class="nav-link" href="keys-closure.html">Khóa &amp; bao đóng</a>
+      <a class="nav-link" href="normalization.html">Chuẩn hóa</a>
+      <a class="nav-link" href="index-tuning.html">Index</a>
+      <a class="nav-link" href="syntax-reference.html">Tra cứu syntax</a>
+    </nav>
+  </header>
+
+  <main class="lesson-main">
+    <a class="breadcrumb" href="../index.html">← Quay lại lộ trình</a>
+
+    <section class="lesson-intro">
+      <p class="eyebrow">CHẶNG 07 · MÔ HÌNH HÓA</p>
+      <h1>Thiết kế ERD siêu thị mini</h1>
+      <p>Bài toán ngược với SQL: từ một đoạn mô tả nghiệp vụ, ta rút ra thực thể, thuộc tính, khóa và lực lượng quan hệ, rồi chuyển thành lược đồ quan hệ. Bài này <strong>không đưa sẵn bảng kết quả</strong> — ta đi từng bước và nói rõ mỗi bảng, mỗi cột <em>vì sao</em> lại ra như vậy.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="erd-scenario-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">BƯỚC 0 · ĐỌC ĐỀ</p>
+        <h2 id="erd-scenario-title">Bóc tách câu chữ của đề</h2>
+        <p>Đừng đọc đề rồi đoán. Hãy gạch chân hai loại từ: <strong>danh từ</strong> (ứng viên thực thể) và <strong>động từ chỉ quan hệ</strong> (ứng viên liên kết). Sau đó mới lọc.</p>
+      </div>
+
+      <aside class="assumption-note" aria-labelledby="erd-assumption-title">
+        <strong id="erd-assumption-title">Mô tả dùng trong bài (bản dựng lại)</strong>
+        <p>Một siêu thị mini bán nhiều mặt hàng. Mỗi mặt hàng thuộc một nhóm hàng. Hàng được lưu ở một hay nhiều kho, mỗi kho có số lượng tồn riêng. Khách hàng mua hàng qua các hoá đơn; mỗi hoá đơn do một nhân viên lập. Mỗi dòng hoá đơn ghi một mặt hàng với số lượng, đơn giá bán và phần trăm khuyến mãi tại thời điểm bán.</p>
+      </aside>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">MẸO 1</p>
+          <h3>Danh từ → thực thể</h3>
+          <p>Các danh từ “đóng gói được” (có nhiều bản ghi, có thuộc tính) thường là thực thể: nhóm hàng, mặt hàng, kho, khách hàng, nhân viên, hoá đơn.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">MẸO 2</p>
+          <h3>Động từ → quan hệ</h3>
+          <p>Các động từ chỉ quan hệ giữa hai thực thể: “thuộc”, “lưu ở”, “mua”, “lập”, “ghi” — mỗi động từ cho biết hai thực thể nào đang liên kết và theo chiều nào.</p>
+        </article>
+      </div>
+
+      <p>Tôi lần lượt lấy từng cụm từ trong đề và tự hỏi “nó sinh ra cái gì?”. Kết quả bóc tách như sau:</p>
+
+      <div class="table-scroll">
+        <table class="clause-table">
+          <thead>
+            <tr><th>Cụm từ trong đề</th><th>Loại</th><th>Suy ra</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>“mặt hàng”</td><td>danh từ</td><td>thực thể <code>MAT_HANG</code></td></tr>
+            <tr><td>“nhóm hàng”</td><td>danh từ</td><td>thực thể <code>NHOM_HANG</code></td></tr>
+            <tr><td>“kho”</td><td>danh từ</td><td>thực thể <code>KHO</code></td></tr>
+            <tr><td>“khách hàng”</td><td>danh từ</td><td>thực thể <code>KHACH_HANG</code></td></tr>
+            <tr><td>“nhân viên”</td><td>danh từ</td><td>thực thể <code>NHAN_VIEN</code></td></tr>
+            <tr><td>“hoá đơn”</td><td>danh từ</td><td>thực thể <code>HOA_DON</code></td></tr>
+            <tr><td>“mỗi kho có số lượng tồn riêng”</td><td>cụm mô tả thuộc tính của cặp (hàng, kho)</td><td>bảng nối <code>TON_KHO</code> + thuộc tính <code>SoLuongTon</code></td></tr>
+            <tr><td>“mỗi dòng hoá đơn ghi một mặt hàng…”</td><td>cụm mô tả một dòng chi tiết</td><td>bảng nối <code>CHI_TIET_HOA_DON</code> + các thuộc tính dòng</td></tr>
+            <tr><td>“thuộc”</td><td>động từ</td><td>quan hệ <code>NHOM_HANG</code> – <code>MAT_HANG</code></td></tr>
+            <tr><td>“lưu ở”</td><td>động từ</td><td>quan hệ <code>MAT_HANG</code> – <code>KHO</code></td></tr>
+            <tr><td>“mua”</td><td>động từ</td><td>quan hệ <code>KHACH_HANG</code> – <code>HOA_DON</code></td></tr>
+            <tr><td>“lập”</td><td>động từ</td><td>quan hệ <code>NHAN_VIEN</code> – <code>HOA_DON</code></td></tr>
+            <tr><td>“ghi”</td><td>động từ</td><td>quan hệ <code>HOA_DON</code> – <code>MAT_HANG</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="small-note"><strong>Quy tắc lọc quan trọng:</strong> một danh từ chỉ thành thực thể nếu nó “đóng gói được” — có nhiều bản ghi và có thuộc tính riêng đáng lưu. “Số lượng tồn”, “đơn giá” <em>không</em> thành thực thể vì chúng là <em>thuộc tính</em> gắn vào một cặp đối tượng khác. Đây là chỗ nhiều bạn biến mọi danh từ thành bảng rồi rối.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="erd-entities-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">BƯỚC 1 · TỪ DANH TỪ RA BẢNG</p>
+        <h2 id="erd-entities-title">Mỗi thực thể ra đời thế nào?</h2>
+        <p>Với mỗi thực thể ở Bước 0, trả lời đúng ba câu: (1) nó đại diện cho cái gì? (2) nó cần lưu thuộc tính nào và <em>vì sao</em>? (3) cái gì định danh duy nhất một dòng? Bảng dưới là toàn bộ lập luận đó.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="clause-table">
+          <thead>
+            <tr><th>Thực thể</th><th>Vì sao có mặt</th><th>Thuộc tính &amp; lý do</th><th>Khóa</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>NHOM_HANG</code></td>
+              <td>Đề nói “mỗi mặt hàng thuộc một nhóm hàng” ⇒ cần một danh mục nhóm tách riêng để không lặp tên nhóm ở mọi mặt hàng.</td>
+              <td><code>MaNhomHang</code> (mã để tham chiếu), <code>TenNhomHang</code> (tên hiển thị).</td>
+              <td><code>MaNhomHang</code> — mỗi nhóm một dòng; tên nhóm có thể trùng nên không dùng làm khóa.</td>
+            </tr>
+            <tr>
+              <td><code>MAT_HANG</code></td>
+              <td>“Bán nhiều mặt hàng” ⇒ mỗi mặt hàng là một dòng.</td>
+              <td><code>MaMatHang</code>, <code>TenMatHang</code>, và <code>MaNhomHang</code> — cột cuối là <strong>FK</strong> vì đề nói “thuộc một nhóm”.</td>
+              <td><code>MaMatHang</code> — tên mặt hàng có thể trùng.</td>
+            </tr>
+            <tr>
+              <td><code>KHO</code></td>
+              <td>“Hàng được lưu ở một hay nhiều kho” ⇒ kho là đối tượng độc lập có địa chỉ riêng.</td>
+              <td><code>MaKho</code>, <code>TenKho</code>, <code>DiaChi</code>.</td>
+              <td><code>MaKho</code>.</td>
+            </tr>
+            <tr>
+              <td><code>TON_KHO</code> <span class="bridge-tag">NỐI</span></td>
+              <td>“Mỗi kho có số lượng tồn <em>riêng</em>” ⇒ con số tồn không thuộc về mặt hàng, cũng không thuộc về kho, mà thuộc về <strong>cặp</strong> (mặt hàng, kho).</td>
+              <td><code>MaMatHang</code> + <code>MaKho</code> (khóa ghép), <code>SoLuongTon</code> (số tồn của cặp đó).</td>
+              <td><code>(MaMatHang, MaKho)</code> — phải biết <em>cả hai</em> mới ra một con số tồn.</td>
+            </tr>
+            <tr>
+              <td><code>KHACH_HANG</code></td>
+              <td>“Khách hàng mua hàng” ⇒ khách là đối tượng được lưu để gắn vào hoá đơn.</td>
+              <td><code>MaKhachHang</code>, <code>TenKhachHang</code>, <code>DienThoai</code>.</td>
+              <td><code>MaKhachHang</code> — tên người có thể trùng.</td>
+            </tr>
+            <tr>
+              <td><code>NHAN_VIEN</code></td>
+              <td>“Mỗi hoá đơn do một nhân viên lập” ⇒ nhân viên là đối tượng được tham chiếu.</td>
+              <td><code>MaNhanVien</code>, <code>TenNhanVien</code>.</td>
+              <td><code>MaNhanVien</code>.</td>
+            </tr>
+            <tr>
+              <td><code>HOA_DON</code></td>
+              <td>“Khách mua qua các hoá đơn; mỗi hoá đơn do một nhân viên lập” ⇒ mỗi hoá đơn là một dòng, gắn với một khách và một nhân viên.</td>
+              <td><code>MaHD</code>, <code>NgayLap</code>, <code>MaKhachHang</code> (FK), <code>MaNhanVien</code> (FK).</td>
+              <td><code>MaHD</code> — mỗi hoá đơn một mã.</td>
+            </tr>
+            <tr>
+              <td><code>CHI_TIET_HOA_DON</code> <span class="bridge-tag">NỐI</span></td>
+              <td>“Mỗi dòng hoá đơn ghi một mặt hàng…” ⇒ một hoá đơn gồm nhiều dòng, mỗi dòng là một mặt hàng.</td>
+              <td><code>MaHD</code> + <code>MaMatHang</code> (khóa ghép), <code>SoLuong</code>, <code>DonGiaBan</code>, <code>PhanTramKhuyenMai</code> — tất cả là dữ liệu <em>tại thời điểm bán</em>.</td>
+              <td><code>(MaHD, MaMatHang)</code> — một mặt hàng chỉ xuất hiện một lần trong một hoá đơn.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="small-note">Tên khóa đặt theo công thức dễ nhớ: <code>Ma</code> + tên thực thể. <code>NgayLap</code> là thuộc tính <em>suy ra hợp lý</em>: một hoá đơn luôn cần ngày lập, dù đề không nói to.</p>
+
+      <aside class="warning-note" aria-labelledby="erd-derived-title">
+        <strong id="erd-derived-title">Thuộc tính nào KHÔNG lưu?</strong>
+        <p>Đừng tạo cột <code>ThanhTien</code> (từng dòng) hay <code>TongTien</code> (cả hoá đơn). Cả hai đều <strong>tính lại được</strong>: <code>SoLuong × DonGiaBan × (1 − PhanTramKhuyenMai/100)</code> rồi cộng dồn. Lưu chúng là lưu thừa, dễ lệch với công thức gốc. Quy tắc: <em>cái gì suy ra được thì không lưu.</em></p>
+      </aside>
+
+      <p>Tạm gác phần cột, ta vẽ ERD ở mức <strong>khái niệm</strong>: mỗi <strong>thực thể</strong> là một ô, nối với nhau bằng <strong>quan hệ</strong>, và hai đầu dây ghi <strong>bản số</strong> (1 hoặc N).</p>
+
+      <div class="erd-figure">
+        <svg class="erd-svg" viewBox="0 0 1120 680" role="img" aria-labelledby="erd-fig-title erd-fig-desc" xmlns="http://www.w3.org/2000/svg">
+          <title id="erd-fig-title">ERD khái niệm hệ thống siêu thị mini</title>
+          <desc id="erd-fig-desc">Tám thực thể nối bằng bảy quan hệ 1:N; hai quan hệ N:N được tách qua bảng nối TON_KHO và CHI_TIET_HOA_DON.</desc>
+          <g class="erd-edges">
+            <line x1="128" y1="310" x2="388" y2="100"/>
+            <line x1="128" y1="310" x2="388" y2="310"/>
+            <line x1="388" y1="310" x2="708" y2="310"/>
+            <line x1="128" y1="310" x2="388" y2="520"/>
+            <line x1="388" y1="520" x2="708" y2="520"/>
+            <line x1="708" y1="520" x2="988" y2="440"/>
+            <line x1="708" y1="520" x2="988" y2="600"/>
+          </g>
+          <g class="erd-nodes">
+            <g class="node"><rect x="40" y="285" width="176" height="50" rx="8"/><text x="128" y="315">MAT_HANG</text></g>
+            <g class="node"><rect x="300" y="75" width="176" height="50" rx="8"/><text x="388" y="105">NHOM_HANG</text></g>
+            <g class="node"><rect x="300" y="285" width="176" height="50" rx="8"/><text x="388" y="315">TON_KHO</text></g>
+            <g class="node"><rect x="300" y="495" width="176" height="50" rx="8"/><text x="388" y="525">CHI_TIET_HOA_DON</text></g>
+            <g class="node"><rect x="620" y="285" width="176" height="50" rx="8"/><text x="708" y="315">KHO</text></g>
+            <g class="node"><rect x="620" y="495" width="176" height="50" rx="8"/><text x="708" y="525">HOA_DON</text></g>
+            <g class="node"><rect x="900" y="415" width="176" height="50" rx="8"/><text x="988" y="445">KHACH_HANG</text></g>
+            <g class="node"><rect x="900" y="575" width="176" height="50" rx="8"/><text x="988" y="605">NHAN_VIEN</text></g>
+          </g>
+          <g class="erd-labels">
+            <text x="222" y="232">N</text>
+            <text x="293" y="180">1</text>
+            <text x="228" y="302">1</text>
+            <text x="288" y="302">N</text>
+            <text x="488" y="302">N</text>
+            <text x="608" y="302">1</text>
+            <text x="222" y="389">1</text>
+            <text x="293" y="442">N</text>
+            <text x="488" y="512">N</text>
+            <text x="608" y="512">1</text>
+            <text x="814" y="490">N</text>
+            <text x="882" y="470">1</text>
+            <text x="814" y="550">N</text>
+            <text x="882" y="570">1</text>
+          </g>
+        </svg>
+        <p class="erd-caption"><strong>Đọc sơ đồ:</strong> số <strong>1</strong> / <strong>N</strong> ở hai đầu mỗi đường là bản số; khóa ngoại luôn đặt ở phía <strong>N</strong>. Hai quan hệ N:N được tách qua bảng nối <code>TON_KHO</code> (MAT_HANG ↔ KHO) và <code>CHI_TIET_HOA_DON</code> (HOA_DON ↔ MAT_HANG).</p>
+      </div>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="erd-relations-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">BƯỚC 2 · TỪ ĐỘNG TỪ RA QUAN HỆ</p>
+        <h2 id="erd-relations-title">Xác định 1:N và N:N</h2>
+        <p>Với mỗi động từ ở Bước 0, tự hỏi <em>hai</em> câu: “một bên trái có bao nhiêu bên phải?” và “một bên phải có bao nhiêu bên trái?”. Nếu một bên chỉ có <em>một</em> ⇒ 1:N; nếu cả hai bên đều <em>nhiều</em> ⇒ N:N (phải tách bảng nối).</p>
+      </div>
+
+      <ul class="rel-list">
+        <li>
+          <span>NHOM_HANG</span><span class="rel-card">1 : N</span><span>MAT_HANG</span>
+          <span class="small-note">Hỏi: một nhóm có bao nhiêu mặt hàng? → <em>nhiều</em>. Một mặt hàng thuộc bao nhiêu nhóm? → <em>một</em> (“mỗi mặt hàng thuộc một nhóm”). Vậy 1:N ⇒ FK <code>MaNhomHang</code> nằm ở bảng <strong>nhiều</strong> là <code>MAT_HANG</code>.</span>
+        </li>
+        <li>
+          <span>KHACH_HANG</span><span class="rel-card">1 : N</span><span>HOA_DON</span>
+          <span class="small-note">Một khách có bao nhiêu hoá đơn? → <em>nhiều</em> (“mua qua các hoá đơn”). Một hoá đơn thuộc bao nhiêu khách? → <em>một</em>. Vậy FK <code>MaKhachHang</code> nằm ở <code>HOA_DON</code>.</span>
+        </li>
+        <li>
+          <span>NHAN_VIEN</span><span class="rel-card">1 : N</span><span>HOA_DON</span>
+          <span class="small-note">Một nhân viên lập bao nhiêu hoá đơn? → <em>nhiều</em>. Một hoá đơn do bao nhiêu nhân viên lập? → <em>một</em> (“do một nhân viên lập”). Vậy FK <code>MaNhanVien</code> nằm ở <code>HOA_DON</code>.</span>
+        </li>
+        <li>
+          <span>MAT_HANG</span><span class="rel-card">N : N</span><span>KHO</span>
+          <span class="small-note">Một mặt hàng nằm ở bao nhiêu kho? → <em>nhiều</em> (“lưu ở một hay nhiều kho”). Một kho chứa bao nhiêu mặt hàng? → <em>nhiều</em>. Hai bên đều nhiều ⇒ N:N ⇒ tách bảng nối <code>TON_KHO</code>.</span>
+        </li>
+        <li>
+          <span>HOA_DON</span><span class="rel-card">N : N</span><span>MAT_HANG</span>
+          <span class="small-note">Một hoá đơn có bao nhiêu mặt hàng? → <em>nhiều</em>. Một mặt hàng nằm trong bao nhiêu hoá đơn? → <em>nhiều</em>. ⇒ N:N ⇒ tách bảng nối <code>CHI_TIET_HOA_DON</code>.</span>
+        </li>
+      </ul>
+
+      <p class="warning-note"><strong>Vì sao phải tách N:N?</strong> Nếu gắn <code>MaMatHang</code> trực tiếp vào <code>HOA_DON</code>, một hoá đơn chỉ chứa được một mặt hàng. Ngược lại gắn <code>MaHD</code> vào <code>MAT_HANG</code> thì một mặt hàng chỉ thuộc một hoá đơn. Chỉ bảng nối mới lưu được “nhiều–nhiều”, và khóa của nó là <em>ghép hai khóa ngoại</em>.</p>
+    </section>
+
+    <section class="lesson-content" aria-labelledby="erd-bridge-title">
+      <div class="lesson-section-heading">
+        <p class="eyebrow">BƯỚC 3 · BẢNG NỐI</p>
+        <h2 id="erd-bridge-title">Thuộc tính nào thuộc dòng hoá đơn?</h2>
+        <p>Đây là phần ăn điểm: phân biệt thuộc tính của <em>mặt hàng nói chung</em> với thuộc tính của <em>mặt hàng trong một hoá đơn cụ thể</em>. Cách làm: hỏi “giá trị này có <strong>đổi theo từng lần giao dịch</strong> không?”</p>
+      </div>
+
+      <div class="lesson-grid">
+        <article class="lesson-card">
+          <p class="card-kicker">SO SÁNH</p>
+          <h3>Giá bán để ở đâu?</h3>
+          <p>Giá niêm yết có thể đổi theo thời gian. Nếu lưu giá vào <code>MAT_HANG</code>, sửa giá hôm nay sẽ làm sai toàn bộ hoá đơn cũ.</p>
+          <p>Vì vậy <code>DonGiaBan</code> phải nằm ở <code>CHI_TIET_HOA_DON</code>: nó là giá <em>tại thời điểm bán</em> của mặt hàng đó trong hoá đơn đó.</p>
+        </article>
+        <article class="lesson-card">
+          <p class="card-kicker">TƯƠNG TỰ</p>
+          <h3>Khuyến mãi &amp; số lượng</h3>
+          <p><code>PhanTramKhuyenMai</code> và <code>SoLuong</code> cũng là dữ liệu của từng dòng hoá đơn, không phải thuộc tính cố định của mặt hàng. Đây chính là lý do bảng nối cần nhiều cột hơn “hai khóa ngoại”.</p>
+        </article>
+      </div>
+
+      <p class="small-note">Cùng câu hỏi đó cho <code>TON_KHO</code>: số lượng tồn đổi theo <em>từng kho</em>, nên <code>SoLuongTon</code> gắn vào cặp (mặt hàng, kho) chứ không nằm ở <code>MAT_HANG</code>.</p>
+
+      <section class="practice-panel" aria-labelledby="erd-practice-title">
+        <div class="panel-heading">
+          <div>
+            <p class="card-kicker">TỰ VIẾT TRƯỚC</p>
+            <h3 id="erd-practice-title">Viết CREATE TABLE cho bảng nối</h3>
+          </div>
+          <span class="syntax-chip">MySQL 8</span>
+        </div>
+        <p>Viết bảng <code>CHI_TIET_HOA_DON</code> với khóa chính ghép và hai khóa ngoại. Ô này chỉ là giấy nháp; nội dung không được chạy hay lưu.</p>
+        <label class="scratchpad-label" for="erd-draft">Câu SQL của bạn</label>
+        <textarea id="erd-draft" class="sql-scratchpad" rows="9" spellcheck="false" placeholder="CREATE TABLE CHI_TIET_HOA_DON (&#10;    ...&#10;);"></textarea>
+        <button class="button button-quiet" type="button" data-clear="#erd-draft">Xóa ô nháp</button>
+      </section>
+
+      <div class="reveal-grid">
+        <details class="reveal-card">
+          <summary>Gợi ý theo từng bước</summary>
+          <ol class="hint-list">
+            <li>Hai khóa ngoại là <code>MaHD</code> và <code>MaMatHang</code> — cùng kiểu dữ liệu với khóa chính mà chúng tham chiếu.</li>
+            <li>Khóa chính ghép: <code>PRIMARY KEY (MaHD, MaMatHang)</code>.</li>
+            <li>Thuộc tính riêng của dòng hoá đơn: <code>SoLuong</code>, <code>DonGiaBan</code>, <code>PhanTramKhuyenMai</code>.</li>
+          </ol>
+        </details>
+
+        <details class="reveal-card solution-card">
+          <summary>Mở lời giải và giải thích</summary>
+          <div class="solution-body">
+            <div class="code-heading">
+              <span>MYSQL 8 · BẢNG CHI TIẾT HOÁ ĐƠN</span>
+              <button class="button button-copy" type="button" data-copy="#erd-solution" data-status="#erd-copy-status">Sao chép SQL</button>
+            </div>
+            <pre class="sql-block"><code id="erd-solution">CREATE TABLE CHI_TIET_HOA_DON (
+    MaHD              INT           NOT NULL,
+    MaMatHang         INT           NOT NULL,
+    SoLuong           INT           NOT NULL,
+    DonGiaBan         DECIMAL(12,2) NOT NULL,
+    PhanTramKhuyenMai DECIMAL(5,2)  NOT NULL DEFAULT 0,
+    PRIMARY KEY (MaHD, MaMatHang),
+    FOREIGN KEY (MaHD)      REFERENCES HOA_DON(MaHD),
+    FOREIGN KEY (MaMatHang) REFERENCES MAT_HANG(MaMatHang)
+);
+
+CREATE TABLE TON_KHO (
+    MaMatHang  INT NOT NULL,
+    MaKho      INT NOT NULL,
+    SoLuongTon INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (MaMatHang, MaKho),
+    FOREIGN KEY (MaMatHang) REFERENCES MAT_HANG(MaMatHang),
+    FOREIGN KEY (MaKho)     REFERENCES KHO(MaKho)
+);</code></pre>
+            <p id="erd-copy-status" class="action-status" aria-live="polite"></p>
+            <p class="warning-note"><strong>Lỗi hay gặp:</strong> đặt tiền tệ bằng <code>FLOAT</code>/<code>DOUBLE</code> gây sai số khi cộng tiền; hãy dùng <code>DECIMAL</code>. Và đừng quên bảng nối cần <code>PRIMARY KEY</code> ghép, nếu không sẽ cho phép cùng một mặt hàng xuất hiện hai lần trong một hoá đơn.</p>
+          </div>
+        </details>
+      </div>
+
+      <section class="quiz-card" aria-labelledby="erd-quiz-title">
+        <p class="card-kicker">TỰ KIỂM TRA</p>
+        <h3 id="erd-quiz-title">Chọn vị trí cho cột giá bán</h3>
+        <form data-quiz-form data-expected="b"
+          data-correct-message="Đúng. DonGiaBan là giá tại thời điểm bán, nên thuộc dòng hoá đơn — tức bảng nối CHI_TIET_HOA_DON."
+          data-try-message="Chưa đúng. Nếu để giá ở MAT_HANG, sửa giá hôm nay sẽ làm sai mọi hoá đơn cũ.">
+          <fieldset>
+            <legend>Cột <code>DonGiaBan</code> nên nằm ở bảng nào?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> <code>MAT_HANG</code>, vì giá là thuộc tính của mặt hàng.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> <code>CHI_TIET_HOA_DON</code>, vì giá được chốt tại thời điểm bán.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> <code>HOA_DON</code>, vì hoá đơn mới có tổng tiền.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="quiz-card" aria-labelledby="erd-quiz2-title">
+        <p class="card-kicker">TỰ KIỂM TRA</p>
+        <h3 id="erd-quiz2-title">Nhận diện quan hệ N:N</h3>
+        <form data-quiz-form data-expected="c"
+          data-correct-message="Đúng. Một hoá đơn có nhiều mặt hàng và một mặt hàng nằm trong nhiều hoá đơn ⇒ N:N, phải tách bằng bảng nối."
+          data-try-message="Chưa đúng. Hãy hỏi: một bên A có nhiều bên B không, và ngược lại B có nhiều A không?">
+          <fieldset>
+            <legend>Quan hệ giữa <code>HOA_DON</code> và <code>MAT_HANG</code> là gì?</legend>
+            <label class="quiz-option"><input type="radio" name="answer" value="a"> 1:N, thêm <code>MaMatHang</code> vào <code>HOA_DON</code>.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="b"> 1:1, gộp hai bảng làm một.</label>
+            <label class="quiz-option"><input type="radio" name="answer" value="c"> N:N, tách bằng bảng nối <code>CHI_TIET_HOA_DON</code>.</label>
+          </fieldset>
+          <button class="button button-primary" type="submit">Kiểm tra đáp án</button>
+          <p class="quiz-feedback" data-quiz-feedback aria-live="polite"></p>
+        </form>
+      </section>
+
+      <aside class="transfer-card">
+        <span class="transfer-number">+</span>
+        <div>
+          <p class="card-kicker">MANG SANG ĐỀ MỚI</p>
+          <h3>Quy trình 5 bước khi gặp đề ERD khác</h3>
+          <p>1) Gạch chân danh từ → ứng viên thực thể; gạch chân động từ → ứng viên quan hệ. 2) Lọc danh từ: chỉ giữ cái “đóng gói được” (có nhiều bản ghi, có thuộc tính riêng). 3) Với mỗi thực thể: viết thuộc tính và chọn khóa định danh một dòng. 4) Với mỗi động từ, tự hỏi “một–bao nhiêu” để suy ra 1:N hay N:N; tách mọi N:N thành bảng nối có khóa ghép. 5) Thêm vào bảng nối những thuộc tính <em>riêng của từng lần giao dịch</em> (số lượng, giá tại thời điểm bán…), và bỏ các thuộc tính <em>tính lại được</em>.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>DATABASE STUDY DESK</span><span>Chặng 04 / 08</span></footer>
+</body>
+</html>
